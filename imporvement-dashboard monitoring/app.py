@@ -4950,6 +4950,7 @@ def api_approval_batch_detail(batch_id):
                     br.request_id,
                     br.request_date,
                     br.request_amount,
+                    br.budget_id,
                     br.shortage_amount,
                     bm.available_amount AS live_available,
                     bm.current_budget AS live_current,
@@ -5001,18 +5002,17 @@ def api_approval_batch_detail(batch_id):
         request_items = []
         for row in rows:
             item = serialize(row)
-            for key in ("live_available", "live_current", "live_consumable"):
+            for key in ("budget_id", "live_available", "live_current", "live_consumable"):
                 item.pop(key, None)
-            if row["request_status"] == "Pending":
-                try:
-                    plan = budget_plan(row["request_amount"], row["live_available"],
-                                       row["live_current"], row["live_consumable"])
-                    item.update(_batch_plan_display(plan))
-                except (ApprovalEngineError, InvalidOperation, TypeError, ValueError):
-                    item["mode"] = "unavailable"
-                    item["message"] = "Data budget belum tersedia atau tidak valid."
             request_items.append(item)
-        return jsonify({"batch": batch_data, "items": request_items, "total": len(request_items)})
+        mass_plan = _stage_batch_plan(rows)
+        by_id = {item["request_id"]: item for item in mass_plan["items"]}
+        for item in request_items:
+            if item["request_id"] in by_id:
+                plan_item = by_id[item["request_id"]]
+                item.update({k: v for k, v in plan_item.items() if k != "budget_id"})
+        return jsonify({"batch": batch_data, "items": request_items, "total": len(request_items),
+                        "mass_plan": mass_plan})
     except psycopg2.Error:
         app.logger.exception("Gagal memuat detail batch approval %s", batch_id)
         return jsonify({"error": "Detail Batch Approval gagal dimuat."}), 500
@@ -5080,6 +5080,145 @@ def _batch_preview_rows(rows, ids, batch_id):
                 item["message"] = "Data budget belum tersedia atau tidak valid."
         result.append(item)
     return result
+
+
+# Approval massal bertahap: Approve -> Open Budget -> Detail realokasi.
+# Preview bersifat read-only; seluruh saldo dihitung menurut budget_id,
+# bukan menurut jumlah baris maupun kode mapping yang ditampilkan.
+def _stage_batch_plan(rows):
+    pending = sorted(
+        (r for r in rows if r["request_status"] == "Pending"),
+        key=lambda r: (r["request_date"] is None, str(r["request_date"] or ""), r["request_id"])
+    )
+    balances, items = {}, {}
+    stages = {m: [] for m in ("approve", "open", "reallocate", "unavailable")}
+
+    def get_plan(row):
+        bid = row["budget_id"]
+        if bid is None or row["live_available"] is None:
+            raise ApprovalEngineError("Budget target tidak ditemukan atau mapping tidak valid.")
+        if bid not in balances:
+            balances[bid] = [Decimal(str(row[k])) for k in
+                             ("live_available", "live_current", "live_consumable")]
+        return budget_plan(row["request_amount"], *balances[bid])
+
+    # First pass reserves available budget for requests that can be fulfilled
+    # in full, before any Approval Hold is opened.
+    for stage in ("approve", "open"):
+        for row in pending:
+            rid, bid = row["request_id"], row["budget_id"]
+            if rid in items:
+                continue
+            try:
+                plan = get_plan(row)
+            except (ApprovalEngineError, InvalidOperation, TypeError, ValueError):
+                item = {"request_id": rid, "mode": "unavailable",
+                        "message": "Budget target atau saldo tidak valid. Periksa melalui Detail."}
+                items[rid] = item
+                stages["unavailable"].append(item)
+                continue
+            if plan["mode"] != stage:
+                continue
+            item = {"request_id": rid, "budget_id": bid, **_batch_plan_display(plan)}
+            stages[stage].append(item)
+            items[rid] = item
+            av, current, consumable = balances[bid]
+            opened = plan["hold_to_open"]
+            balances[bid] = [av + opened - plan["request_amount"], current, consumable + opened]
+
+    # Remaining rows need donors. Do not reserve any funds for unconfirmed
+    # reallocation: their shortages are estimates and must be checked in Detail.
+    for row in pending:
+        rid = row["request_id"]
+        if rid not in items:
+            plan = get_plan(row)
+            item = {"request_id": rid, "budget_id": row["budget_id"], **_batch_plan_display(plan)}
+            items[rid] = item
+            stages["reallocate"].append(item)
+
+    summary = {}
+    for mode, plans in stages.items():
+        summary[mode] = {
+            "count": len(plans),
+            "amount": str(sum((Decimal(p.get("request_amount", "0")) for p in plans), Decimal(0))),
+            "open_amount": str(sum((Decimal(p.get("open_amount", "0")) for p in plans), Decimal(0))),
+            "plans": plans if mode in ("approve", "open") else [],
+        }
+    next_stage = ("approve" if stages["approve"] else
+                  "open" if stages["open"] else
+                  "reallocate" if stages["reallocate"] else
+                  "unavailable" if stages["unavailable"] else None)
+    return {"stages": summary, "next_stage": next_stage,
+            "items": [items[r["request_id"]] for r in pending]}
+
+
+@app.route("/api/approval/batches/<int:batch_id>/mass-confirm", methods=["POST"])
+def api_approval_batch_mass_confirm(batch_id):
+    """Confirm exactly the reviewed stage, atomically, with fresh locked balances."""
+    guard = approval_mutation_guard()
+    if guard is not None:
+        return guard
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict) or payload.get("stage") not in ("approve", "open"):
+        return jsonify({"error": "Tahap approval massal tidak valid."}), 400
+    stage = payload["stage"]
+    expected = payload.get("plans")
+    if not isinstance(expected, list) or not expected or any(not isinstance(p, dict) for p in expected):
+        return jsonify({"error": "Muat ulang rincian batch sebelum konfirmasi."}), 400
+
+    conn = None
+    try:
+        conn = get_db_connection()
+        with conn:
+            with conn.cursor(cursor_factory=RealDictCursor) as cur:
+                # Lock requests first, then every affected budget in sorted ID
+                # order. The shared engine uses the same request -> budget order.
+                cur.execute("""SELECT request_id, request_date, request_status,
+                                      request_amount, budget_id, entity_id
+                               FROM public.budget_request
+                               WHERE batch_id=%s AND request_status='Pending'
+                               ORDER BY request_id FOR UPDATE""", (batch_id,))
+                rows = cur.fetchall()
+                bids = sorted({r["budget_id"] for r in rows if r["budget_id"] is not None})
+                budgets = {}
+                if bids:
+                    cur.execute("""SELECT budget_id, entity_id, available_amount AS live_available,
+                                          current_budget AS live_current, consumable_budget AS live_consumable
+                                   FROM public.budget_master WHERE budget_id=ANY(%s)
+                                   ORDER BY budget_id FOR UPDATE""", (bids,))
+                    budgets = {r["budget_id"]: r for r in cur.fetchall()}
+                for row in rows:
+                    budget = budgets.get(row["budget_id"])
+                    for key in ("live_available", "live_current", "live_consumable"):
+                        row[key] = (budget[key] if budget and budget["entity_id"] == row["entity_id"]
+                                    else None)
+                plan = _stage_batch_plan(rows)
+                if plan["next_stage"] != stage or plan["stages"][stage]["plans"] != expected:
+                    raise ApprovalEngineError("Rencana approval berubah. Tidak ada perubahan disimpan. "
+                                              "Periksa kembali rincian batch yang terbaru.")
+                results = []
+                for item in plan["stages"][stage]["plans"]:
+                    results.append(execute_approval(
+                        cur, session["user_id"], item["request_id"], stage,
+                        expected_batch_id=batch_id,
+                        open_amount=Decimal(item["open_amount"]) if stage == "open" else None,
+                        instruction=f"Approval Massal BXL-{batch_id:06d}"
+                    ))
+        return jsonify({"processed": len(results), "stage": stage,
+                        "total_amount": str(sum((Decimal(r["approved_amount"]) for r in results), Decimal(0))),
+                        "message": f"{len(results)} pengajuan berhasil disetujui."})
+    except (ApprovalEngineError, InvalidOperation, ValueError, TypeError) as exc:
+        if conn is not None:
+            conn.rollback()
+        return jsonify({"error": str(exc) or "Data approval tidak valid."}), 409
+    except psycopg2.Error:
+        if conn is not None:
+            conn.rollback()
+        app.logger.exception("Konfirmasi approval massal gagal untuk batch %s", batch_id)
+        return jsonify({"error": "Approval massal gagal. Seluruh perubahan tahap ini dibatalkan."}), 500
+    finally:
+        if conn is not None:
+            conn.close()
 
 
 @app.route("/api/approval/requests/batch-preview", methods=["POST"])

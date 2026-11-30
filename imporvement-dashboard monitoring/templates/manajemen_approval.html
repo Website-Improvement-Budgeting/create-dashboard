@@ -958,6 +958,34 @@ body.ma-approval-page.ma-history-page .ma-content{height:auto!important;max-heig
   .ma-approval-page .ma-content .ma-panel-head h2 {font-size:18px!important}
 }
 
+
+/* Approval massal: ringkas, hanya satu tindakan aktif per tahap. */
+.ma-mass-box{padding:16px 20px;border-bottom:1px solid var(--line);background:#fff}
+.ma-mass-title{font-size:13px;font-weight:750;color:#344054;margin:0 0 10px}
+.ma-mass-stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ma-mass-stage{padding:10px 12px;background:#fafbfc;border:1px solid #e4e8ef;border-radius:9px;min-width:0}
+.ma-mass-stage.is-massable{background:#e8f6ef;border-color:#b7dfc9}
+.ma-mass-stage.is-massable.is-next{border-color:#65b58f}
+.ma-mass-stage.is-massable span,.ma-mass-stage.is-massable strong{color:#18764e}
+.ma-mass-stage.is-manual{background:#ffedef;border-color:#f4b9bd}
+.ma-mass-stage.is-manual span,.ma-mass-stage.is-manual strong{color:#bd2935}
+.ma-mass-stage span{display:block;color:#697586;font-size:11px;font-weight:700}
+.ma-mass-stage strong{display:block;color:#344054;font-size:17px;font-weight:750;margin:4px 0}
+.ma-mass-stage small{display:block;font-size:11px;color:#697586;overflow-wrap:anywhere}
+.ma-mass-action{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.ma-mass-action p{font-size:11px;color:#687587;margin:0}
+.ma-mass-action .ma-btn{flex-shrink:0;white-space:normal;height:auto;min-height:36px;padding:8px 15px}
+.ma-mass-action #batchMassSubmit{background:#18764e;color:#fff}
+.ma-mass-action #batchMassSubmit:hover:not(:disabled){background:#125e3d}
+.ma-mass-action .ma-btn:disabled{opacity:.55;cursor:not-allowed}
+.ma-mass-feedback{font-size:12px;padding:9px 12px;margin-top:10px;border-radius:7px;background:#e8f6ef;color:#18764e}
+.ma-mass-feedback.error{background:#ffedef;color:#bd2935}
+.ma-mass-feedback[hidden],.ma-mass-box[hidden],.ma-mass-action .ma-btn[hidden]{display:none!important}
+.ma-batch-detail-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 20px;border-bottom:1px solid var(--line)}
+.ma-batch-detail-toolbar label{font-size:11px;color:#697586;font-weight:650;display:flex;align-items:center;gap:8px}
+.ma-batch-detail-toolbar select{width:auto;min-width:100px;height:34px;font-size:12px;padding-right:28px}
+@media(max-width:700px){.ma-mass-stages{grid-template-columns:1fr}.ma-mass-action{align-items:stretch;flex-direction:column}.ma-batch-detail-toolbar{flex-wrap:wrap}}
+
 {% endraw %}</style>
 </head>
 <body class="ma-approval-page">
@@ -1080,13 +1108,31 @@ body.ma-approval-page.ma-history-page .ma-content{height:auto!important;max-heig
   <div class="ma-panel ma-batch-view" id="batchDetailPanel">
     <div class="ma-panel-head"><div><h2 id="batchDetailTitle">Detail Batch</h2><p id="batchDetailSubtitle"></p></div><button type="button" class="ma-batch-back" id="backToBatchList"><i class="bi bi-arrow-left me-1"></i>Kembali ke Daftar Batch</button></div>
     <div class="ma-batch-meta" id="batchDetailMeta"></div>
+    <section class="ma-mass-box" id="batchMassBox" hidden aria-label="Approval Massal">
+      <h3 class="ma-mass-title"><i class="bi bi-check2-all me-1"></i>Approval Massal</h3>
+      <div class="ma-mass-stages" id="batchMassStages"></div>
+      <div class="ma-mass-action"><p id="batchMassHint"></p><button type="button" class="ma-btn" id="batchMassSubmit" hidden></button></div>
+      <div class="ma-mass-feedback" id="batchMassFeedback" role="status" hidden></div>
+    </section>
+    <div class="ma-batch-detail-toolbar">
+      <label>Rekomendasi / Status
+        <select class="ma-control form-select" id="batchDetailFilter" aria-label="Filter rekomendasi dan status">
+          <option value="ALL">Semua Pengajuan</option><option value="approve">Approve</option>
+          <option value="open">Open Budget</option><option value="reallocate">Realokasi</option>
+          <option value="unavailable">Perlu Pemeriksaan</option><option value="Approved">Approved</option>
+          <option value="Rejected">Rejected</option>
+        </select>
+      </label>
+      <label>Tampilkan <select class="ma-control form-select" id="batchDetailSize"><option value="5">5</option><option value="10" selected>10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select> Data</label>
+    </div>
     <div class="ma-table-wrap">
       <table class="ma-table">
         <colgroup><col style="width:15%"><col style="width:17%"><col style="width:20%"><col style="width:14%"><col style="width:11%"><col style="width:14%"><col style="width:9%"></colgroup>
-        <thead><tr><th scope="col">Request ID / Tanggal</th><th scope="col">Pengusul / PIC</th><th scope="col">Unit Entity / Biro</th><th scope="col">Total Nominal</th><th scope="col">Status Pengajuan</th><th scope="col">Keputusan Approval</th><th scope="col">Aksi</th></tr></thead>
+        <thead><tr><th scope="col">Request ID / Tanggal</th><th scope="col">Pengusul / PIC</th><th scope="col">Unit Entity / Biro</th><th scope="col">Total Nominal</th><th scope="col">Status Pengajuan</th><th scope="col">Keputusan / Rekomendasi</th><th scope="col">Aksi</th></tr></thead>
         <tbody id="batchDetailRows"><tr><td colspan="7" class="ma-loading">Memuat pengajuan...</td></tr></tbody>
       </table>
     </div>
+    <div class="ma-footer"><span id="batchDetailInfo">—</span><div class="ma-pages" id="batchDetailPages" aria-label="Navigasi detail batch"></div></div>
   </div>
 
   <div class="ma-panel" id="approvalHistoryPanel" style="display:none">
@@ -1145,6 +1191,10 @@ const budgetClass = s => s==='Insufficient'?'p-insufficient':s==='Sufficient'?'p
 let activeBatchId = null;
 let activeBatchRows = [];
 let batchDetailLoadId = 0;
+let batchMassPlan = null, batchMassBusy = false;
+let batchDetailPage = 1;
+const massLabels = {approve:'Approve',open:'Open Budget',reallocate:'Realokasi',unavailable:'Perlu Pemeriksaan'};
+
 
 function setApprovalMode(mode){
   document.documentElement.classList.toggle('ma-history-page',mode==='history');
@@ -1300,7 +1350,17 @@ function batchCountClass(status,value,total){
 }
 async function openBatchDetail(batchId){
   const loadId=++batchDetailLoadId;
+  if(activeBatchId!==Number(batchId)){
+    batchDetailPage=1;
+    document.getElementById('batchDetailFilter').value='ALL';
+  }
   activeBatchId=Number(batchId);
+  batchMassPlan=null;
+  document.getElementById('batchMassBox').hidden=true;
+  document.getElementById('batchMassFeedback').hidden=true;
+  document.getElementById('batchDetailInfo').textContent='Memuat data...';
+  document.getElementById('batchDetailPages').innerHTML='';
+
   activeBatchRows=[];
   document.getElementById('singleApprovalPanel').style.display='none';
   document.getElementById('batchListPanel').classList.remove('active');
@@ -1314,6 +1374,8 @@ async function openBatchDetail(batchId){
     if(!response.ok) throw Error(data.error || 'Gagal memuat detail batch.');
     const batch=data.batch||{};
     activeBatchRows=sortSingleRequests(data.items||[]);
+    batchMassPlan=data.mass_plan||null;
+    renderBatchMassPlan();
     document.getElementById('batchDetailTitle').textContent=batch.batch_code||`Batch ${activeBatchId}`;
     document.getElementById('batchDetailSubtitle').textContent=batch.uploaded_filename||'';
     const counts={total:activeBatchRows.length,pending:0,approved:0,rejected:0};
@@ -1329,24 +1391,103 @@ async function openBatchDetail(batchId){
   }catch(error){
     if(loadId!==batchDetailLoadId) return;
     document.getElementById('batchDetailRows').innerHTML=`<tr><td colspan="7" class="ma-empty">${esc(error.message)}</td></tr>`;
+    document.getElementById('batchDetailInfo').textContent='Gagal memuat data';
   }
 }
 function renderBatchDetailRows(){
   const body=document.getElementById('batchDetailRows');
-  if(!activeBatchRows.length){
-    body.innerHTML='<tr><td colspan="7" class="ma-empty">Belum ada pengajuan dalam batch ini.</td></tr>';
+  const filter=document.getElementById('batchDetailFilter').value;
+  const size=Number(document.getElementById('batchDetailSize').value)||10;
+  const rows=activeBatchRows.filter(x=>filter==='ALL'||x.request_status===filter||(x.request_status==='Pending'&&x.mode===filter));
+  const pages=Math.max(1,Math.ceil(rows.length/size));
+  batchDetailPage=Math.min(Math.max(1,batchDetailPage),pages);
+  const start=(batchDetailPage-1)*size;
+  document.getElementById('batchDetailInfo').textContent=rows.length?`Menampilkan ${start+1}–${Math.min(start+size,rows.length)} dari ${rows.length} data`:'Tidak ada data';
+  renderNumberedPagination('batchDetailPages',batchDetailPage,pages,next=>{batchDetailPage=next;renderBatchDetailRows();});
+  if(!rows.length){
+    body.innerHTML='<tr><td colspan="7" class="ma-empty">Tidak ada pengajuan sesuai filter.</td></tr>';
     return;
   }
-  body.innerHTML=activeBatchRows.map(x=>`<tr>
+  body.innerHTML=rows.slice(start,start+size).map(x=>`<tr>
     <td><div class="ma-id">REQ-${String(x.request_id).padStart(6,'0')}</div><div class="ma-muted">${esc(historyDate(x.request_date))}</div></td>
     <td><strong>${esc(x.requester_username)}</strong><div class="ma-muted">${esc(x.pic)}</div></td>
     <td>${esc(x.unit_entity)}<div class="ma-muted">${esc(x.biro_name)}</div></td>
     <td class="ma-money">${money(x.request_amount)}</td>
     <td><span class="ma-pill ${statusClass(x.request_status)}">${esc(x.request_status)}</span></td>
-    <td>${hasApprovalDecision(x)?`<span class="ma-pill ${x.request_status==='Rejected'||x.approval_decision==='Reject'?'p-rejected':'p-approved'}">${esc(historyDecisionLabel(x.approval_decision))}</span>`:'<span class="ma-muted">—</span>'}</td>
+    <td>${hasApprovalDecision(x)?`<span class="ma-pill ${x.request_status==='Rejected'||x.approval_decision==='Reject'?'p-rejected':'p-approved'}">${esc(historyDecisionLabel(x.approval_decision))}</span>`:(x.request_status==='Pending'&&massLabels[x.mode]?`<span class="ma-pill ${['approve','open'].includes(x.mode)?'p-approved':x.mode==='reallocate'?'p-rejected':'p-review'}">${esc(massLabels[x.mode])}</span>`:'<span class="ma-muted">—</span>')}</td>
     <td><button type="button" class="ma-detail-btn" onclick="openDetail(${Number(x.request_id)})"><i class="bi bi-eye me-1"></i>Detail</button></td>
   </tr>`).join('');
 }
+
+
+function renderBatchMassPlan(){
+  const plan=batchMassPlan;
+  const box=document.getElementById('batchMassBox');
+  const submit=document.getElementById('batchMassSubmit');
+  if(!plan){box.hidden=true;return;}
+  const stages=plan.stages||{};
+  const next=plan.next_stage;
+  box.hidden=false;
+  document.getElementById('batchMassStages').innerHTML=['approve','open','reallocate'].map((mode,i)=>{
+    const s=stages[mode]||{count:0,amount:0};
+    const tone=Number(s.count)>0?(mode==='reallocate'?'is-manual':'is-massable'):'';
+    return `<div class="ma-mass-stage ${tone} ${next===mode?'is-next':''}"><span>${i+1}. ${esc(massLabels[mode])}</span><strong>${Number(s.count)} pengajuan</strong><small>Nominal: ${esc(money(s.amount))}</small>${mode==='open'?`<small>Hold dibuka: ${esc(money(s.open_amount||0))}</small>`:''}</div>`;
+  }).join('');
+  const unavailable=Number(stages.unavailable?.count||0);
+  const hints={
+    approve:'Selesaikan Approve Massal lebih dahulu. Open Budget dan realokasi adalah estimasi tahap berikutnya.',
+    open:'Tidak ada Approve yang tersisa. Konfirmasi pengajuan yang memerlukan Open Budget; saldo Approval Hold akan dibuka sesuai kekurangan.',
+    reallocate:'Tidak ada pengajuan yang siap diproses massal. Pilih Detail untuk menentukan donor realokasi.',
+    unavailable:'Periksa data budget atau mapping melalui Detail.',
+  };
+  document.getElementById('batchMassHint').textContent=(hints[next]||'Semua pengajuan telah diputuskan.')+(unavailable&&next!=='unavailable'?` ${unavailable} pengajuan perlu pemeriksaan.`:'');
+  submit.hidden=!['approve','open'].includes(next);
+  submit.disabled=batchMassBusy;
+  submit.textContent=next==='approve'?`Approve Massal (${stages.approve.count})`:next==='open'?`Open Budget Massal (${stages.open.count})`:'';
+}
+async function submitBatchMass(){
+  if(batchMassBusy||!activeBatchId||!batchMassPlan) return;
+  const batchId=activeBatchId, stage=batchMassPlan.next_stage;
+  if(!['approve','open'].includes(stage)) return;
+  const selected=batchMassPlan.stages[stage];
+  if(!selected?.plans?.length) return;
+  const summary=`Konfirmasi ${massLabels[stage]} untuk ${selected.count} pengajuan?\nTotal disetujui: ${money(selected.amount)}`+(stage==='open'?`\nApproval Hold dibuka: ${money(selected.open_amount)}`:'')+'\nSeluruh tahap akan dibatalkan apabila kondisi budget berubah.';
+  if(!confirm(summary)) return;
+  batchMassBusy=true;
+  const button=document.getElementById('batchMassSubmit');
+  button.disabled=true;button.textContent='Memproses...';
+  let message='',failed=false;
+  try{
+    const r=await fetch(`/api/approval/batches/${batchId}/mass-confirm`,{
+      method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':csrfToken},
+      body:JSON.stringify({stage,plans:selected.plans})
+    });
+    const d=await r.json();
+    if(!r.ok) throw Error(d.error||'Konfirmasi gagal.');
+    message=`${d.processed} pengajuan berhasil disetujui · ${money(d.total_amount)}.`;
+  }catch(e){
+    failed=true;
+    message=e.message||'Status konfirmasi belum dapat dipastikan. Periksa kembali data terbaru.';
+  }finally{
+    batchMassBusy=false;
+    if(activeBatchId===batchId){
+      document.getElementById('batchDetailFilter').value='ALL';
+      batchDetailPage=1;
+      await openBatchDetail(batchId);
+      if(activeBatchId===batchId){
+        const feedback=document.getElementById('batchMassFeedback');
+        if(batchMassPlan){
+          feedback.classList.toggle('error',failed);feedback.textContent=message;feedback.hidden=false;
+        }else alert(message);
+      }
+    }else if(activeBatchId){
+      await openBatchDetail(activeBatchId);
+    }
+  }
+}
+document.getElementById('batchMassSubmit').addEventListener('click',submitBatchMass);
+document.getElementById('batchDetailFilter').addEventListener('change',()=>{batchDetailPage=1;renderBatchDetailRows();});
+document.getElementById('batchDetailSize').addEventListener('change',()=>{batchDetailPage=1;renderBatchDetailRows();});
 
 // Urutkan berdasarkan keberadaan keputusan, bukan status pengajuan.
 let singleRequestsCache = [];
