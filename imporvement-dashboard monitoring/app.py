@@ -3240,6 +3240,11 @@ def pengajuan_import_preview():
         return jsonify({"error": "File Excel tidak dapat dibaca. Pastikan menggunakan template SILOG."}), 422
 
 
+def format_batch_code(batch_id):
+    """Kode publik batch yang konsisten dengan format Request ID."""
+    return None if batch_id is None else f"BXL-{int(batch_id):06d}"
+
+
 @app.route("/api/pengajuan/import/submit", methods=["POST"])
 def pengajuan_import_submit():
     guard = pengajuan_api_guard()
@@ -3325,7 +3330,8 @@ def pengajuan_import_submit():
     return jsonify({
         "success": sent > 0,
         "batch_id": batch_id,
-        "batch_code": batch_code,
+        "batch_code": format_batch_code(batch_id),
+        "batch_code_original": batch_code,
         "filename": uploaded_filename,
         "total": len(results),
         "sent": sent,
@@ -4587,8 +4593,9 @@ def api_approval_history():
             OR COALESCE(br.request_description,'') ILIKE %s
             OR COALESCE(u.username,'') ILIKE %s
             OR COALESCE(bb.batch_code,'') ILIKE %s
+            OR COALESCE(('BXL-' || LPAD(bb.batch_id::text, GREATEST(6, LENGTH(bb.batch_id::text)), '0')), '') ILIKE %s
         )""")
-        params.extend([f"%{keyword}%"]*5)
+        params.extend([f"%{keyword}%"]*6)
     where_sql = " AND ".join(where)
     conn = None
     try:
@@ -4603,7 +4610,9 @@ def api_approval_history():
             """, params)
             total = cursor.fetchone()["total"]
             cursor.execute(f"""
-                SELECT br.request_id, br.batch_id, bb.batch_code,
+                SELECT br.request_id, br.batch_id,
+                       ('BXL-' || LPAD(bb.batch_id::text, GREATEST(6, LENGTH(bb.batch_id::text)), '0')) AS batch_code,
+                       bb.batch_code AS batch_code_original,
                        bb.uploaded_filename, br.request_date, br.pic,
                        br.request_amount, br.request_description,
                        br.request_status, br.budget_status,
@@ -4660,17 +4669,25 @@ def api_approval_batches():
             cursor.execute("""
                 SELECT
                     bb.batch_id,
-                    bb.batch_code,
+                    ('BXL-' || LPAD(bb.batch_id::text, GREATEST(6, LENGTH(bb.batch_id::text)), '0')) AS batch_code,
+                    bb.batch_code AS batch_code_original,
                     bb.uploaded_filename,
                     MIN(br.request_date) AS batch_date,
+                    STRING_AGG(DISTINCT NULLIF(BTRIM(u.username), ''), ', '
+                               ORDER BY NULLIF(BTRIM(u.username), '')) AS requester_username,
+                    STRING_AGG(DISTINCT NULLIF(BTRIM(br.pic), ''), ', '
+                               ORDER BY NULLIF(BTRIM(br.pic), '')) AS pic,
                     COUNT(br.request_id)::integer AS total_requests,
                     COUNT(*) FILTER (WHERE br.request_status = 'Pending')::integer AS pending,
                     COUNT(*) FILTER (WHERE br.request_status = 'Approved')::integer AS approved,
                     COUNT(*) FILTER (WHERE br.request_status = 'Rejected')::integer AS rejected,
                     COALESCE(SUM(br.request_amount), 0) AS total_amount,
+                    COALESCE(SUM(br.request_amount)
+                        FILTER (WHERE br.request_status = 'Approved'), 0) AS approved_amount,
                     MIN(ad_first.first_decision_date) AS first_decision_date
                 FROM public.budget_request_batch bb
                 JOIN public.budget_request br ON br.batch_id = bb.batch_id
+                LEFT JOIN public.users u ON u.user_id = br.user_id
                 LEFT JOIN (
                     SELECT request_id, MIN(decision_date) AS first_decision_date
                     FROM public.approval_decision
@@ -4719,9 +4736,12 @@ def api_approval_batch_detail(batch_id):
         conn = get_db_connection()
         with conn.cursor(cursor_factory=RealDictCursor) as cursor:
             cursor.execute("""
-                SELECT batch_id, batch_code, uploaded_filename
-                FROM public.budget_request_batch
-                WHERE batch_id = %s
+                SELECT bb.batch_id,
+                       ('BXL-' || LPAD(bb.batch_id::text, GREATEST(6, LENGTH(bb.batch_id::text)), '0')) AS batch_code,
+                       bb.batch_code AS batch_code_original,
+                       bb.uploaded_filename
+                FROM public.budget_request_batch bb
+                WHERE bb.batch_id = %s
             """, (batch_id,))
             batch = cursor.fetchone()
             if not batch:
@@ -4733,6 +4753,9 @@ def api_approval_batch_detail(batch_id):
                     br.request_date,
                     br.request_amount,
                     br.shortage_amount,
+                    bm.available_amount AS live_available,
+                    bm.current_budget AS live_current,
+                    bm.consumable_budget AS live_consumable,
                     br.budget_status,
                     br.request_status,
                     br.pic,
@@ -4777,7 +4800,20 @@ def api_approval_batch_detail(batch_id):
             return item
 
         batch_data = serialize(batch)
-        request_items = [serialize(row) for row in rows]
+        request_items = []
+        for row in rows:
+            item = serialize(row)
+            for key in ("live_available", "live_current", "live_consumable"):
+                item.pop(key, None)
+            if row["request_status"] == "Pending":
+                try:
+                    plan = budget_plan(row["request_amount"], row["live_available"],
+                                       row["live_current"], row["live_consumable"])
+                    item.update(_batch_plan_display(plan))
+                except (ApprovalEngineError, InvalidOperation, TypeError, ValueError):
+                    item["mode"] = "unavailable"
+                    item["message"] = "Data budget belum tersedia atau tidak valid."
+            request_items.append(item)
         return jsonify({"batch": batch_data, "items": request_items, "total": len(request_items)})
     except psycopg2.Error:
         app.logger.exception("Gagal memuat detail batch approval %s", batch_id)
@@ -4785,6 +4821,167 @@ def api_approval_batch_detail(batch_id):
     finally:
         if conn is not None:
             conn.close()
+
+
+# Approval massal website: hitung dengan engine yang sama seperti Approval Satuan.
+def _batch_plan_display(plan):
+    return {
+        "mode": plan["mode"],
+        "request_amount": str(plan["request_amount"]),
+        "available_used": str(min(plan["request_amount"], plan["available"])),
+        "open_amount": str(plan["hold_to_open"]),
+        "reallocation_amount": str(plan["required_reallocation"]),
+        "shortage_amount": str(plan["shortage"]),
+    }
+
+
+def _batch_selected_ids(payload):
+    raw_batch = payload.get("batch_id")
+    raw_ids = payload.get("request_ids")
+    if isinstance(raw_batch, bool) or not str(raw_batch).isdigit() or int(raw_batch) <= 0:
+        raise ValueError("Batch ID tidak valid.")
+    if not isinstance(raw_ids, list) or not 1 <= len(raw_ids) <= 200:
+        raise ValueError("Pilih 1 sampai 200 pengajuan.")
+    if any(isinstance(v, bool) or not str(v).isdigit() or int(v) <= 0 for v in raw_ids):
+        raise ValueError("Request ID tidak valid.")
+    ids = [int(v) for v in raw_ids]
+    if len(set(ids)) != len(ids):
+        raise ValueError("Request ID duplikat.")
+    return int(raw_batch), sorted(ids)
+
+
+def _batch_preview_rows(rows, ids, batch_id):
+    by_id = {r["request_id"]: r for r in rows}
+    balances = {}
+    result = []
+    for rid in ids:
+        row = by_id.get(rid)
+        item = {"request_id": rid, "eligible": False, "mode": "unavailable"}
+        if not row or row["batch_id"] != batch_id or row["request_status"] != "Pending":
+            item["message"] = "Pengajuan bukan anggota batch ini atau tidak lagi Pending."
+        else:
+            try:
+                bid = row["budget_id"]
+                if bid is None:
+                    raise ApprovalEngineError("Budget target tidak ditemukan.")
+                if bid not in balances:
+                    balances[bid] = [row["available_amount"], row["current_budget"],
+                                     row["consumable_budget"]]
+                av, curr, consumable = balances[bid]
+                plan = budget_plan(row["request_amount"], av, curr, consumable)
+                item.update(_batch_plan_display(plan))
+                if plan["mode"] == "reallocate":
+                    item["message"] = "Perlu realokasi. Proses melalui Detail."
+                else:
+                    item["eligible"] = True
+                    item["message"] = "Siap diproses."
+                    # Simulasikan pemakaian saldo dan Hold untuk request berikutnya.
+                    balances[bid] = [plan["available"] + plan["hold_to_open"] - plan["request_amount"],
+                                     Decimal(str(curr)), Decimal(str(consumable)) + plan["hold_to_open"]]
+            except (ApprovalEngineError, InvalidOperation, TypeError, ValueError):
+                item["message"] = "Data budget belum tersedia atau tidak valid."
+        result.append(item)
+    return result
+
+
+@app.route("/api/approval/requests/batch-preview", methods=["POST"])
+def api_approval_batch_preview():
+    guard = approval_mutation_guard()
+    if guard is not None:
+        return guard
+    payload = request.get_json(silent=True) or {}
+    if not isinstance(payload, dict):
+        return jsonify({"error": "Data pilihan tidak valid."}), 400
+    try:
+        batch_id, ids = _batch_selected_ids(payload)
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    conn = None
+    try:
+        conn = get_db_connection()
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("""SELECT br.request_id, br.batch_id, br.request_status,
+                       br.request_amount, br.budget_id, bm.available_amount,
+                       bm.current_budget, bm.consumable_budget
+                       FROM public.budget_request br
+                       LEFT JOIN public.budget_master bm ON bm.budget_id=br.budget_id
+                       WHERE br.batch_id=%s AND br.request_id=ANY(%s)""", (batch_id, ids))
+            items = _batch_preview_rows(cur.fetchall(), ids, batch_id)
+        ready = [r for r in items if r["eligible"]]
+        totals = {key: str(sum((Decimal(r[key]) for r in ready), Decimal(0)))
+                  for key in ("request_amount", "available_used", "open_amount")}
+        return jsonify({"items": items, "totals": totals, "ready": len(ready),
+                        "skipped": len(items)-len(ready)})
+    except psycopg2.Error:
+        app.logger.exception("Pemeriksaan batch gagal")
+        return jsonify({"error": "Pemeriksaan budget gagal."}), 500
+    finally:
+        if conn is not None:
+            conn.close()
+
+
+@app.route("/api/approval/requests/batch-confirm", methods=["POST"])
+def api_approval_batch_confirm():
+    guard = approval_mutation_guard()
+    if guard is not None:
+        return guard
+    payload = request.get_json(silent=True) or {}
+    if not isinstance(payload, dict):
+        return jsonify({"error": "Data konfirmasi tidak valid."}), 400
+    try:
+        plans = payload.get("plans")
+        if not isinstance(plans, list) or any(not isinstance(x, dict) for x in plans):
+            raise ValueError("Lakukan pemeriksaan budget terlebih dahulu.")
+        batch_id, ids = _batch_selected_ids({"batch_id": payload.get("batch_id"),
+                                            "request_ids": [x.get("request_id") for x in plans]})
+        expected = {}
+        for x in plans:
+            if x.get("mode") not in ("approve", "open"):
+                raise ValueError("Realokasi harus dilakukan melalui Detail.")
+            values = {k: Decimal(str(x[k])) for k in ("request_amount", "available_used", "open_amount")}
+            if any(not v.is_finite() or v < 0 for v in values.values()):
+                raise ValueError("Nominal konfirmasi tidak valid.")
+            expected[int(x["request_id"])] = (x["mode"], values)
+    except (ValueError, InvalidOperation, KeyError, TypeError) as exc:
+        return jsonify({"error": str(exc) or "Data konfirmasi tidak valid."}), 400
+    results = []
+    for rid in ids:
+        conn = None
+        try:
+            conn = get_db_connection()
+            with conn:
+                with conn.cursor(cursor_factory=RealDictCursor) as cur:
+                    # Kunci request lalu budget, sama dengan urutan shared engine.
+                    cur.execute("""SELECT request_id, batch_id, request_status, request_amount, budget_id
+                                   FROM public.budget_request WHERE request_id=%s FOR UPDATE""", (rid,))
+                    row = cur.fetchone()
+                    if not row or row["batch_id"] != batch_id or row["request_status"] != "Pending":
+                        raise ApprovalEngineError("Pengajuan bukan anggota batch atau tidak lagi Pending.")
+                    cur.execute("""SELECT available_amount, current_budget, consumable_budget
+                                   FROM public.budget_master WHERE budget_id=%s FOR UPDATE""", (row["budget_id"],))
+                    balance = cur.fetchone()
+                    if not balance:
+                        raise ApprovalEngineError("Budget target tidak ditemukan.")
+                    plan = budget_plan(row["request_amount"], balance["available_amount"],
+                                       balance["current_budget"], balance["consumable_budget"])
+                    actual = _batch_plan_display(plan)
+                    mode, values = expected[rid]
+                    if plan["mode"] != mode or any(Decimal(actual[k]) != v for k,v in values.items()):
+                        raise ApprovalEngineError("Kondisi budget berubah. Lakukan pemeriksaan ulang.")
+                    result = execute_approval(cur, session["user_id"], rid, mode,
+                        instruction=f"Approval Batch {batch_id}", expected_batch_id=batch_id,
+                        open_amount=plan["hold_to_open"] if mode == "open" else None)
+            results.append({"request_id": rid, "status": "processed", **result})
+        except (ApprovalEngineError, InvalidOperation, ValueError, TypeError) as exc:
+            results.append({"request_id": rid, "status": "failed", "message": str(exc) or "Data budget tidak valid."})
+        except psycopg2.Error:
+            app.logger.exception("Konfirmasi batch gagal untuk REQ-%s", rid)
+            results.append({"request_id": rid, "status": "failed", "message": "Transaksi gagal; perubahan request ini tidak disimpan."})
+        finally:
+            if conn is not None:
+                conn.close()
+    processed = sum(r["status"] == "processed" for r in results)
+    return jsonify({"processed": processed, "failed": len(results)-processed, "results": results})
 
 
 @app.route("/api/approval/requests/batch-approve", methods=["POST"])
@@ -5880,8 +6077,9 @@ def export_approval_history_audit():
             OR COALESCE(br.request_description,'') ILIKE %s
             OR COALESCE(u.username,'') ILIKE %s
             OR COALESCE(bb.batch_code,'') ILIKE %s
+            OR COALESCE(('BXL-' || LPAD(bb.batch_id::text, GREATEST(6, LENGTH(bb.batch_id::text)), '0')), '') ILIKE %s
         )""")
-        params.extend([f"%{keyword}%"] * 5)
+        params.extend([f"%{keyword}%"] * 6)
     where_sql = " AND ".join(where)
 
     conn = None
@@ -5891,7 +6089,9 @@ def export_approval_history_audit():
             # Query sama dengan API /api/approval/history untuk memastikan
             # filter dan urutan ekspor cocok dengan tabel pada website.
             cur.execute(f"""
-                SELECT br.request_id, br.batch_id, bb.batch_code,
+                SELECT br.request_id, br.batch_id,
+                       ('BXL-' || LPAD(bb.batch_id::text, GREATEST(6, LENGTH(bb.batch_id::text)), '0')) AS batch_code,
+                       bb.batch_code AS batch_code_original,
                        bb.uploaded_filename, br.request_date, br.pic,
                        br.request_amount, br.request_description,
                        br.request_status, br.budget_status,
@@ -6178,8 +6378,9 @@ def export_approval_history_format():
             OR COALESCE(br.request_description,'') ILIKE %s
             OR COALESCE(u.username,'') ILIKE %s
             OR COALESCE(bb.batch_code,'') ILIKE %s
+            OR COALESCE(('BXL-' || LPAD(bb.batch_id::text, GREATEST(6, LENGTH(bb.batch_id::text)), '0')), '') ILIKE %s
         )""")
-        params.extend([f"%{keyword}%"] * 5)
+        params.extend([f"%{keyword}%"] * 6)
 
     conn = None
     try:

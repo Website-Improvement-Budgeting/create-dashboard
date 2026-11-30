@@ -3,13 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- SILOG: batch approved amount color v9 -->
 <meta name="csrf-token" content="{{ approval_csrf_token }}">
 <title>Manajemen Approval | SILOG</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
-<style>
+<style>{% raw %}
 :root{--red:#ed1c24;--red-dark:#cf171e;--bg:#f3f4f6;--line:#e7e8ed;--muted:#858b96;--ink:#252525}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -389,9 +390,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,Bl
 .ma-batch-meta-item{background:#fafbfc;border:1px solid #edf0f4;border-radius:9px;padding:11px 12px;min-width:0}
 .ma-batch-meta-item span{display:block;color:#8791a1;font-size:10px;font-weight:700;margin-bottom:5px}
 .ma-batch-meta-item strong{display:block;color:#30394b;font-size:15px;font-weight:800;overflow-wrap:anywhere}
-.ma-batch-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line)}
-.ma-batch-actions .hint{font-size:11px;color:#778191}
-@media(max-width:700px){.ma-batch-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.ma-mode-tabs{width:100%}.ma-mode-tab{flex:1;padding:10px 8px}.ma-batch-actions{align-items:stretch;flex-direction:column}}
+@media(max-width:700px){.ma-batch-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.ma-mode-tabs{width:100%}.ma-mode-tab{flex:1;padding:10px 8px}}
 /* Daftar Approval Satuan: enam kolom informasi dan satu kolom aksi. */
 #singleApprovalPanel .ma-table{min-width:1000px;table-layout:fixed}
 #singleApprovalPanel .ma-table thead th{
@@ -483,137 +482,28 @@ body,body button,body input,body select,body textarea,body table{font-family:var
 .ma-filters.ma-history-toolbar .ma-history-apply,.ma-filters.ma-history-toolbar .ma-history-reset{font-size:12px}
 @media(max-width:650px){.ma-heading h1{font-size:22px!important}.ma-detail-section{padding:14px}.ma-step-card{padding:14px}.ma-reallocation-summary-total{gap:8px}}
 
-/* Approval Batch Excel: indikator nol yang positif untuk Pending/Rejected. */
-#batchListPanel .ma-pill.batch-zero-success,
-#batchDetailPanel .batch-zero-success {
-  color: #18764e;
-  background: #e8f6ef;
-  font-weight: 750;
-}
-/* Approval Batch Excel: penanda approved nol dan petunjuk upload. */
-#batchListPanel .ma-pill.batch-approved-zero,
-#batchDetailPanel .batch-approved-zero {
-  color: #c91620;
-  background: #fff0f1;
-  font-weight: 750;
-}
-#approvalExcelUploadPanel .ma-excel-guidance {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin-top: 13px;
-  padding: 12px 14px;
-  background: #f8f9fb;
-  border: 1px solid #e5e9ef;
-  border-radius: 10px;
-  color: #566275;
-  font-size: 11px;
-  line-height: 1.65;
-}
-#approvalExcelUploadPanel .ma-excel-guidance > i {
-  flex: 0 0 auto;
-  color: #60748f;
-  font-size: 15px;
-  margin-top: 2px;
-}
-#approvalExcelUploadPanel .ma-excel-guidance strong { color: inherit; font-weight: 400; }
-#approvalExcelUploadPanel .ma-excel-guidance p { margin: 3px 0 0; }
-#approvalExcelUploadPanel .ma-excel-guidance .ma-guidance-title { font-size: 12px; font-weight: 500; color: #394252; }
-
-/* Ringkasan pemeriksaan Excel: warna dinamis dan tipografi ringan. */
-#approvalExcelPreviewSummary .ma-excel-preview-summary {
-  margin-bottom: 0;
-  padding: 12px 14px;
-  border-radius: 9px;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 1.6;
-}
-
-/* Status pemeriksaan budget — override agar tidak tertimpa CSS global SILOG. */
-#approvalExcelPreviewSummary .ma-excel-preview-summary.ma-preview-success {
-  background: #eaf7f1 !important;
-  border: 1px solid #cde9da !important;
-  color: #207451 !important;
-}
-#approvalExcelPreviewSummary .ma-excel-preview-summary.ma-preview-warning {
-  background: #fff7e8 !important;
-  border: 1px solid #f3dfb7 !important;
-  color: #926313 !important;
-}
-#approvalExcelPreviewSummary .ma-excel-preview-summary.ma-preview-danger {
-  background: #fff0f1 !important;
-  border: 1px solid #f2cdd1 !important;
-  color: #b42332 !important;
-}
-#approvalExcelPreviewSummary .ma-excel-preview-summary.ma-preview-info {
-  background: #eef4fb !important;
-  border: 1px solid #cfdef0 !important;
-  color: #456586 !important;
-}
-#approvalExcelPreviewSummary .ma-excel-preview-summary strong,
-#approvalExcelPreviewSummary .ma-excel-preview-summary b {
-  font-weight: 400 !important;
-}
-#approvalExcelPreviewSummary .ma-excel-preview-summary i {
-  margin-right: 7px;
-}
-
-/* Hasil konfirmasi Excel: ringkasan dan rincian dalam satu kotak status. */
-#approvalExcelConfirmSummary .ma-excel-confirm-result {
-  padding: 14px 16px;
-  border: 1px solid #cde9da;
-  border-radius: 10px;
-  background: #eaf7f1;
-  color: #207451;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 1.6;
-}
-#approvalExcelConfirmSummary .ma-excel-confirm-result.is-warning {
-  background: #fff7e8;
-  border-color: #f3dfb7;
-  color: #926313;
-}
-#approvalExcelConfirmSummary .ma-excel-confirm-result.is-danger {
-  background: #fff0f1;
-  border-color: #f2cdd1;
-  color: #b42332;
-}
-#approvalExcelConfirmSummary .ma-excel-confirm-heading {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-#approvalExcelConfirmSummary .ma-excel-confirm-details {
-  display: grid;
-  gap: 5px;
-  padding-top: 10px;
-  border-top: 1px solid currentColor;
-  border-color: rgba(32, 116, 81, .16);
-}
-#approvalExcelConfirmSummary .ma-excel-confirm-result.is-warning .ma-excel-confirm-details {
-  border-color: rgba(146, 99, 19, .18);
-}
-#approvalExcelConfirmSummary .ma-excel-confirm-result.is-danger .ma-excel-confirm-details {
-  border-color: rgba(180, 35, 50, .18);
-}
-#approvalExcelConfirmSummary .ma-excel-confirm-result strong {
-  font-weight: 500;
-}
-
-/* Ringkasan detail batch: angka KPI netral, tanpa blok warna status. */
-#batchDetailMeta .ma-batch-meta-item strong,
-#batchDetailMeta .ma-batch-meta-item strong span {
-  background: transparent !important;
-  color: #30394b !important;
-}
-#batchDetailMeta .ma-batch-meta-item strong span {
-  display: inline;
-  font-size: inherit;
-  font-weight: inherit;
-  margin: 0;
+/* Daftar dan detail batch mengikuti tampilan Approval Satuan. */
+#batchListPanel .ma-table{table-layout:fixed;min-width:1050px!important}
+#batchListPanel .ma-table td{vertical-align:middle}
+#batchListPanel .ma-table th,#batchListPanel .ma-table td:nth-child(n+3){padding-left:7px;padding-right:7px}
+#batchListPanel .ma-batch-requester{overflow-wrap:anywhere}
+#batchListPanel .ma-batch-approved-amount{color:#ed1c24!important}
+#batchListPanel .ma-batch-approved-amount.is-complete{color:#16805d!important}
+#batchListPanel .ma-table th,#batchDetailPanel .ma-table th{text-align:center!important;vertical-align:middle;white-space:normal}
+#batchListPanel .ma-table td:nth-child(n+3),#batchDetailPanel .ma-table td:nth-child(n+4){text-align:center;vertical-align:middle}
+#batchListPanel .ma-table td:last-child,#batchDetailPanel .ma-table td:last-child{text-align:center!important;vertical-align:middle!important}
+#batchListPanel .ma-table td:last-child .ma-detail-btn,#batchDetailPanel .ma-table td:last-child .ma-detail-btn{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;margin:0 auto}
+#batchDetailPanel .ma-table{min-width:1000px;table-layout:fixed}
+#batchDetailPanel .ma-table td{overflow-wrap:anywhere;vertical-align:middle}
+#batchDetailPanel .ma-pill{white-space:normal;justify-content:center;text-align:center}
+#batchDetailPanel .ma-batch-meta-item{background:transparent;border:0;padding:4px 8px;text-align:center}
+#batchDetailPanel .ma-batch-meta{grid-template-columns:repeat(4,minmax(0,1fr))}
+#batchDetailMeta .ma-batch-meta-item strong.ma-pill{display:inline-flex;min-width:36px;justify-content:center;font-size:14px}
+#batchDetailMeta .ma-batch-meta-item strong.p-approved{background:#e8f6ef;color:#18764e}
+#batchDetailMeta .ma-batch-meta-item strong.p-pending{background:#fff4df;color:#9b6500}
+#batchDetailMeta .ma-batch-meta-item strong.p-rejected{background:#ffedef;color:#bd2935}
+@media(max-width:700px){
+  #batchDetailPanel .ma-batch-meta{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 /* Approval Satuan: tahap realokasi mengikuti lebar isi Tindakan Approval. */
@@ -824,6 +714,7 @@ body,body button,body input,body select,body textarea,body table{font-family:var
 }
 .ma-row-icon.add { color: #168253; border-color: #b9dfcc; }
 .ma-row-icon.remove { color: #c52b35; border-color: #f0c5c8; }
+.ma-row-icon:disabled,#approvalActionSubmit:disabled{opacity:.45;cursor:not-allowed}
 .ma-reallocation-status { font-size: 11px; color: #667085; padding: 8px 0 0; }
 .ma-reallocation-summary-live {
   display: grid;
@@ -900,7 +791,7 @@ body,body button,body input,body select,body textarea,body table{font-family:var
 .ma-history-details[open] > summary { margin-bottom:14px; }
 .ma-history-party { display:block; font-size:11px; color:#687587; margin:4px 0 0; line-height:1.5; }
 
-</style>
+{% endraw %}</style>
 </head>
 <body>
 <div class="dashboard-layout">
@@ -962,7 +853,7 @@ body,body button,body input,body select,body textarea,body table{font-family:var
   </div>
   <div class="ma-mode-tabs" role="tablist" aria-label="Jenis approval">
     <button type="button" class="ma-mode-tab active" id="singleModeTab" role="tab" aria-selected="true"><i class="bi bi-file-earmark-text me-1"></i>Approval Satuan</button>
-    <button type="button" class="ma-mode-tab" id="batchModeTab" role="tab" aria-selected="false"><i class="bi bi-files me-1"></i>Approval Pengajuan Excel</button>
+    <button type="button" class="ma-mode-tab" id="batchModeTab" role="tab" aria-selected="false"><i class="bi bi-files me-1"></i>Approval Batch Excel</button>
     <button type="button" class="ma-mode-tab" id="historyModeTab" role="tab" aria-selected="false"><i class="bi bi-clock-history me-1"></i>Riwayat Approval</button>
   </div>
   <div class="ma-panel" id="singleApprovalPanel">
@@ -971,7 +862,7 @@ body,body button,body input,body select,body textarea,body table{font-family:var
       <label class="ma-search-wrap ma-history-search" for="searchInput">
         <i class="bi bi-search"></i>
         <input class="ma-search-input" id="searchInput" type="search"
-               placeholder="Cari berdasarkan Request ID, PIC, Commitment Item..." autocomplete="off">
+               placeholder="Cari Request ID, PIC, Pengusul, Commitment Item..." autocomplete="off">
       </label>
       <div class="ma-history-filterbar">
         <div class="ma-history-filtergroup">
@@ -1007,7 +898,7 @@ body,body button,body input,body select,body textarea,body table{font-family:var
       <label class="ma-search-wrap ma-history-search" for="batchSearchInput">
         <i class="bi bi-search"></i>
         <input class="ma-search-input" id="batchSearchInput" type="search"
-               placeholder="Cari kode batch atau nama file Excel..." autocomplete="off">
+               placeholder="Cari Kode Batch, Pengusul, PIC..." autocomplete="off">
       </label>
       <div class="ma-history-filterbar">
         <div class="ma-history-filtergroup">
@@ -1026,7 +917,8 @@ body,body button,body input,body select,body textarea,body table{font-family:var
     </div>
     <div class="ma-table-wrap">
       <table class="ma-table" style="min-width:900px">
-        <thead><tr><th>Kode Batch / Tanggal</th><th>Nama File Excel</th><th>Total Pengajuan</th><th>Pending</th><th>Approved</th><th>Rejected</th><th>Total Nominal</th><th>Aksi</th></tr></thead>
+        <colgroup><col style="width:16%"><col style="width:21%"><col style="width:15%"><col style="width:15%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:9%"></colgroup>
+        <thead><tr><th scope="col">Kode Batch / Tanggal</th><th scope="col">Pengusul / PIC</th><th scope="col">Nominal Pengajuan</th><th scope="col">Nominal Disetujui</th><th scope="col">Approved</th><th scope="col">Pending</th><th scope="col">Rejected</th><th scope="col">Aksi</th></tr></thead>
         <tbody id="batchRows"><tr><td colspan="8" class="ma-loading">Memuat batch...</td></tr></tbody>
       </table>
     </div>
@@ -1036,37 +928,11 @@ body,body button,body input,body select,body textarea,body table{font-family:var
   <div class="ma-panel ma-batch-view" id="batchDetailPanel">
     <div class="ma-panel-head"><div><h2 id="batchDetailTitle">Detail Batch</h2><p id="batchDetailSubtitle"></p></div><button type="button" class="ma-batch-back" id="backToBatchList"><i class="bi bi-arrow-left me-1"></i>Kembali ke Daftar Batch</button></div>
     <div class="ma-batch-meta" id="batchDetailMeta"></div>
-    <section class="ma-panel" id="approvalExcelUploadPanel" style="margin:16px 0;padding:16px">
-      <div class="ma-panel-head"><h3 class="mb-0">Upload Excel Approval</h3></div>
-      <div class="d-flex flex-wrap gap-2 align-items-center">
-        <input type="file" id="approvalExcelFile" accept=".xlsx" class="form-control" style="max-width:420px">
-        <button type="button" class="ma-detail-btn" id="approvalExcelUploadButton"><i class="bi bi-search me-1"></i>Pemeriksaan Budget</button>
-      </div>
-      <div class="ma-excel-guidance" role="note">
-        <i class="bi bi-info-circle" aria-hidden="true"></i>
-        <div>
-          <div class="ma-guidance-title">Panduan Pengisian Realokasi</div>
-          <p>Salin SOURCE ENTITY dan nama SOURCE BIRO dari sheet DONOR_OPTIONS ke file Excel Approval.</p>
-          <p>Kode biro lama tetap dapat digunakan. Kolom Budget ID tidak perlu diisi.</p>
-        </div>
-      </div>
-      <div id="approvalExcelPreviewSummary" class="mt-3"></div>
-      <div class="table-responsive mt-2" id="approvalExcelPreviewWrap" style="display:none">
-        <table class="ma-table"><thead><tr><th>Request ID</th><th>Baris</th><th>Keterangan</th><th>Nominal</th><th>Status</th><th>Keterangan</th></tr></thead><tbody id="approvalExcelPreviewBody"></tbody></table>
-      </div>
-      <div class="d-flex justify-content-end mt-3">
-        <button type="button" class="ma-action-submit" id="approvalExcelConfirmButton" disabled><i class="bi bi-check2-circle me-1"></i>Konfirmasi Approval</button>
-      </div>
-      <div id="approvalExcelConfirmSummary" class="mt-3"></div>
-    </section>
-    <div class="ma-batch-actions">
-      <div class="hint"><strong id="batchDetailSelectedCount">0 pengajuan dipilih</strong> · Pilih pengajuan Pending untuk approval massal.</div>
-      <div class="d-flex gap-2 flex-wrap"><button type="button" class="ma-reset-btn" id="clearBatchDetailSelection">Bersihkan Pilihan</button><button type="button" class="ma-action-submit" id="approveCurrentBatchButton" disabled><i class="bi bi-check2-all me-1"></i>Approve Terpilih</button></div>
-    </div>
     <div class="ma-table-wrap">
-      <table class="ma-table" style="min-width:1050px">
-        <thead><tr><th style="width:38px"><input type="checkbox" id="selectAllBatchDetail" aria-label="Pilih semua pengajuan Pending"></th><th>Request ID / Tanggal</th><th>Pengusul / PIC</th><th>Unit Entity / Biro</th><th>Commitment Item</th><th>Request Amount</th><th>Shortage</th><th>Budget Status</th><th>Approval Decision</th><th>Request Status</th><th>Aksi</th></tr></thead>
-        <tbody id="batchDetailRows"><tr><td colspan="11" class="ma-loading">Pilih batch untuk melihat pengajuan.</td></tr></tbody>
+      <table class="ma-table">
+        <colgroup><col style="width:15%"><col style="width:17%"><col style="width:20%"><col style="width:14%"><col style="width:11%"><col style="width:14%"><col style="width:9%"></colgroup>
+        <thead><tr><th scope="col">Request ID / Tanggal</th><th scope="col">Pengusul / PIC</th><th scope="col">Unit Entity / Biro</th><th scope="col">Total Nominal</th><th scope="col">Status Pengajuan</th><th scope="col">Keputusan Approval</th><th scope="col">Aksi</th></tr></thead>
+        <tbody id="batchDetailRows"><tr><td colspan="7" class="ma-loading">Memuat pengajuan...</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -1099,7 +965,7 @@ body,body button,body input,body select,body textarea,body table{font-family:var
  </div></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script>
+<script>{% raw %}
 const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
 let currentPage = 1, totalPages = 1, pageSize = 5;
 let batchPage = 1, batchPageSize = 5, batchItemsCache = [];
@@ -1109,10 +975,11 @@ const statusClass = s => s==='Pending'?'p-pending':s==='Approved'?'p-approved':s
 const budgetClass = s => s==='Insufficient'?'p-insufficient':s==='Sufficient'?'p-sufficient':'p-review';
 
 let activeBatchId = null;
-let activeBatchRequestIds = new Set();
 let activeBatchRows = [];
+let batchDetailLoadId = 0;
 
 function setApprovalMode(mode){
+  activeBatchId = null; batchDetailLoadId++;
   const single = mode === 'single';
   const batch = mode === 'batch';
   document.getElementById('singleApprovalPanel').style.display = single ? '' : 'none';
@@ -1146,6 +1013,15 @@ async function loadBatches(){
   }
 }
 
+function batchApprovedAmountComplete(row){
+  const approved = row.approved_amount;
+  const total = row.total_amount;
+  return approved != null && total != null &&
+    String(approved).trim() !== '' && String(total).trim() !== '' &&
+    Number.isFinite(Number(approved)) && Number.isFinite(Number(total)) &&
+    Number(approved) === Number(total);
+}
+
 function renderBatchListPage(){
   const body = document.getElementById('batchRows');
   const query = document.getElementById('batchSearchInput').value.trim().toLocaleLowerCase('id-ID');
@@ -1153,7 +1029,7 @@ function renderBatchListPage(){
   // Filter dilakukan pada daftar batch yang diberikan API; tidak membuang
   // data Approved/Rejected dari hasil API dan tidak mengubah status transaksi.
   const filtered = batchItemsCache.filter(x => {
-    const searchText = [x.batch_code, x.batch_id, x.uploaded_filename, x.batch_date]
+    const searchText = [x.batch_code, x.batch_id, x.uploaded_filename, x.batch_date, x.requester_username, x.pic]
       .filter(v => v !== null && v !== undefined).join(' ').toLocaleLowerCase('id-ID');
     if(query && !searchText.includes(query)) return false;
     const pending = Number(x.pending || 0);
@@ -1166,17 +1042,17 @@ function renderBatchListPage(){
     return true;
   });
   // Prioritas: masih Pending di atas (pengajuan terlama dahulu).
-  // Batch selesai: urut berdasarkan waktu keputusan approval pertama, terlama dahulu.
+  // Batch selesai: urut berdasarkan tanggal pengajuan terbaru.
   // Urutkan sebelum pagination agar hasil konsisten di seluruh halaman.
   filtered.sort((a, b) => {
     const aPending = Number(a.pending || 0) > 0;
     const bPending = Number(b.pending || 0) > 0;
     if(aPending !== bPending) return aPending ? -1 : 1;
-    const aDate = aPending ? a.batch_date : (a.first_decision_date || a.batch_date);
-    const bDate = bPending ? b.batch_date : (b.first_decision_date || b.batch_date);
+    const aDate = a.batch_date;
+    const bDate = b.batch_date;
     const dateComparison = String(aDate || '').localeCompare(String(bDate || ''));
-    if(dateComparison !== 0) return dateComparison;
-    return Number(a.batch_id || 0) - Number(b.batch_id || 0);
+    if(dateComparison !== 0) return aPending ? dateComparison : -dateComparison;
+    return (aPending ? 1 : -1)*(Number(a.batch_id || 0) - Number(b.batch_id || 0));
   });
   const total = filtered.length;
   const pages = Math.max(1, Math.ceil(total / batchPageSize));
@@ -1189,17 +1065,14 @@ function renderBatchListPage(){
     body.innerHTML = `<tr><td colspan="8" class="ma-empty"><i class="bi bi-inbox fs-2 d-block mb-3"></i>${filteredActive ? 'Tidak ada batch yang sesuai pencarian atau filter.' : 'Belum ada batch Excel yang dikembalikan oleh sistem.'}</td></tr>`;
   }else{
     body.innerHTML = visible.map(x => `<tr>
-      <td><div class="ma-id">${esc(x.batch_code || `BATCH-${x.batch_id}`)}</div><div class="ma-muted">${esc(x.batch_date?.slice(0,10) || '—')}</div></td>
-      <td>${esc(x.uploaded_filename || 'Nama file tidak tersedia')}</td>
-      <td><strong>${Number(x.total_requests || 0)}</strong></td>
-      <td><span class="ma-pill ${Number(x.pending || 0) === 0 ? 'batch-zero-success' : 'p-pending'}">${Number(x.pending || 0)}</span></td>
-      <td><span class="ma-pill ${Number(x.approved || 0) === 0 ? 'batch-approved-zero' : 'p-approved'}">${Number(x.approved || 0)}</span></td>
-      <td><span class="ma-pill ${Number(x.rejected || 0) === 0 ? 'batch-zero-success' : 'p-rejected'}">${Number(x.rejected || 0)}</span></td>
+      <td><div class="ma-id">${esc(x.batch_code || `BATCH-${x.batch_id}`)}</div><div class="ma-muted">${esc(historyDate(x.batch_date))}</div></td>
+      <td class="ma-batch-requester"><strong>${esc(x.requester_username || '—')}</strong><div class="ma-muted">${esc(x.pic || '—')}</div></td>
       <td class="ma-money">${money(x.total_amount)}</td>
-      <td><div class="d-flex flex-wrap gap-1">
-        <button type="button" class="ma-detail-btn" onclick="openBatchDetail(${Number(x.batch_id)})"><i class="bi bi-eye me-1"></i>Lihat Pengajuan</button>
-        <a class="ma-detail-btn text-decoration-none" href="/approval/export-budget/batch/${Number(x.batch_id)}.xlsx" title="Unduh template Approval untuk batch ini"><i class="bi bi-file-earmark-excel me-1"></i>Download Excel</a>
-      </div></td>
+      <td class="ma-money ma-batch-approved-amount${batchApprovedAmountComplete(x) ? ' is-complete' : ''}" style="color:${batchApprovedAmountComplete(x) ? '#16805d' : '#ed1c24'} !important;">${money(x.approved_amount)}</td>
+      <td><span class="ma-pill ${batchCountClass('approved',x.approved,x.total_requests)}">${Number(x.approved || 0)}</span></td>
+      <td><span class="ma-pill ${batchCountClass('pending',x.pending,x.total_requests)}">${Number(x.pending || 0)}</span></td>
+      <td><span class="ma-pill ${batchCountClass('rejected',x.rejected,x.total_requests)}">${Number(x.rejected || 0)}</span></td>
+      <td><button type="button" class="ma-detail-btn" onclick="openBatchDetail(${Number(x.batch_id)})"><i class="bi bi-eye me-1"></i>Detail</button></td>
     </tr>`).join('');
   }
 
@@ -1248,177 +1121,61 @@ function renderNumberedPagination(containerId, page, pages, onChange){
   addButton('›',page+1,page===pages,false,'Halaman berikutnya');
 }
 
-function updateBatchDetailSelection(){
-  const count = activeBatchRequestIds.size;
-  const label = document.getElementById('batchDetailSelectedCount');
-  const button = document.getElementById('approveCurrentBatchButton');
-  if(label) label.textContent = `${count} pengajuan dipilih`;
-  if(button) button.disabled = count === 0;
-  const boxes = [...document.querySelectorAll('.batch-detail-checkbox')];
-  const selectAll = document.getElementById('selectAllBatchDetail');
-  if(selectAll) selectAll.checked = boxes.length > 0 && boxes.every(x => x.checked);
+// Warna jumlah status batch: hijau jika target status terpenuhi.
+function batchCountClass(status,value,total){
+  const n=Number(value||0);
+  if(status==='approved') return n===Number(total||0)&&Number(total||0)>0?'p-approved':'p-pending';
+  if(status==='rejected') return n===0?'p-approved':'p-rejected';
+  return n===0?'p-approved':'p-pending';
 }
-
-
-let activeApprovalImportId = null;
-
-async function uploadApprovalExcel(){
-  if(!activeBatchId) return;
-  const input = document.getElementById('approvalExcelFile');
-  const file = input?.files?.[0];
-  if(!file){ alert('Pilih file Excel Approval terlebih dahulu.'); return; }
-  const fd = new FormData(); fd.append('file', file);
-  const button = document.getElementById('approvalExcelUploadButton');
-  button.disabled = true; button.textContent = 'Memeriksa file...';
-  try{
-    const response = await fetch(`/api/approval/batches/${activeBatchId}/upload`, {
-      method:'POST', headers:{'X-CSRFToken':csrfToken}, body:fd
-    });
-    const data = await response.json();
-    if(!response.ok) throw Error(data.error || 'Upload gagal.');
-    activeApprovalImportId = Number(data.approval_import_id);
-    // Warna hasil pemeriksaan mengikuti validasi, bukan status approval transaksi.
-    const totalInstructions = Number(data.total || 0);
-    const validInstructions = Number(data.valid || 0);
-    const invalidInstructions = Number(data.invalid || 0);
-    const previewAlertType = totalInstructions > 0 && invalidInstructions === 0 && validInstructions === totalInstructions
-      ? 'success'
-      : invalidInstructions > 0 && validInstructions > 0
-        ? 'warning'
-        : invalidInstructions > 0
-          ? 'danger'
-          : 'info';
-    const previewIcon = previewAlertType === 'success' ? 'bi-check-circle' : previewAlertType === 'warning' ? 'bi-exclamation-triangle' : previewAlertType === 'danger' ? 'bi-x-circle' : 'bi-info-circle';
-    document.getElementById('approvalExcelPreviewSummary').innerHTML =
-      `<div class="ma-excel-preview-summary ma-preview-${previewAlertType}" role="status"><i class="bi ${previewIcon}" aria-hidden="true"></i>File: ${esc(data.filename)} · Keterangan: ${totalInstructions} · Valid: ${validInstructions} · Invalid: ${invalidInstructions}</div>`;
-    document.getElementById('approvalExcelPreviewBody').innerHTML = (data.rows||[]).map(x=>`
-      <tr><td>${esc(x.request_label||'—')}</td><td>${Number(x.excel_row_number)}</td>
-      <td>${esc(x.instruction||'—')}</td><td>${x.amount?money(x.amount):'—'}</td>
-      <td><span class="ma-pill ${x.validation_status==='valid'?'p-approved':'p-rejected'}">${esc(x.validation_status)}</span></td>
-      <td>${esc(x.validation_message||'Siap diproses')}</td></tr>`).join('');
-    document.getElementById('approvalExcelPreviewWrap').style.display = '';
-    document.getElementById('approvalExcelConfirmButton').disabled = Number(data.valid||0) < 1;
-    document.getElementById('approvalExcelConfirmSummary').innerHTML = '';
-  }catch(err){
-    document.getElementById('approvalExcelPreviewSummary').innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
-  }finally{
-    button.disabled=false; button.innerHTML='<i class="bi bi-search me-1"></i>Pemeriksaan Budget';
-  }
-}
-
-async function confirmApprovalExcel(){
-  if(!activeBatchId || !activeApprovalImportId) return;
-  if(!confirm('Proses semua Request ID yang valid? Pengajuan yang gagal akan tetap Pending.')) return;
-  const button=document.getElementById('approvalExcelConfirmButton');
-  button.disabled=true; button.textContent='Memproses...';
-  try{
-    const response=await fetch(`/api/approval/batches/${activeBatchId}/confirm/${activeApprovalImportId}`,{
-      method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':csrfToken},body:'{}'
-    });
-    const data=await response.json();
-    if(!response.ok) throw Error(data.error||'Pemrosesan gagal.');
-    const processedCount = Number(data.processed || 0);
-    const failedCount = Number(data.failed || 0);
-    const confirmTone = failedCount === 0 && processedCount > 0
-      ? 'is-success' : processedCount > 0 ? 'is-warning' : 'is-danger';
-    const confirmIcon = confirmTone === 'is-success'
-      ? 'bi-check-circle' : confirmTone === 'is-warning' ? 'bi-exclamation-triangle' : 'bi-x-circle';
-    document.getElementById('approvalExcelConfirmSummary').innerHTML = `
-      <div class="ma-excel-confirm-result ${confirmTone}" role="status">
-        <div class="ma-excel-confirm-heading">
-          <i class="bi ${confirmIcon}" aria-hidden="true"></i>
-          <span>Berhasil Diproses: ${processedCount} · Gagal: ${failedCount}.${failedCount ? ' Pengajuan gagal tetap Pending.' : ''}</span>
-        </div>
-        ${(data.results || []).length ? `<div class="ma-excel-confirm-details">
-          ${(data.results || []).map(x => `<div>REQ-${Number(x.request_id)}: ${esc(x.status)} — ${esc(x.message)}</div>`).join('')}
-        </div>` : ''}
-      </div>`;
-    await Promise.all([loadSummary(),loadRequests(),openBatchDetail(activeBatchId)]);
-  }catch(err){
-    document.getElementById('approvalExcelConfirmSummary').innerHTML=`<div class="alert alert-danger">${esc(err.message)}</div>`;
-  }finally{
-    button.disabled=false; button.innerHTML='<i class="bi bi-check2-circle me-1"></i>Konfirmasi Approval';
-  }
-}
-
 async function openBatchDetail(batchId){
-  activeBatchId = Number(batchId);
-  activeBatchRequestIds.clear();
-  document.getElementById('singleApprovalPanel').style.display = 'none';
+  const loadId=++batchDetailLoadId;
+  activeBatchId=Number(batchId);
+  activeBatchRows=[];
+  document.getElementById('singleApprovalPanel').style.display='none';
   document.getElementById('batchListPanel').classList.remove('active');
   document.getElementById('batchDetailPanel').classList.add('active');
-  document.getElementById('batchDetailRows').innerHTML = '<tr><td colspan="11" class="ma-loading">Memuat seluruh pengajuan dalam batch...</td></tr>';
+  document.getElementById('batchDetailMeta').innerHTML='';
+  document.getElementById('batchDetailRows').innerHTML='<tr><td colspan="7" class="ma-loading">Memuat pengajuan...</td></tr>';
   try{
-    const response = await fetch(`/api/approval/batches/${activeBatchId}`);
-    const data = await response.json();
+    const response=await fetch(`/api/approval/batches/${activeBatchId}`);
+    const data=await response.json();
+    if(loadId!==batchDetailLoadId) return;
     if(!response.ok) throw Error(data.error || 'Gagal memuat detail batch.');
-    const batch = data.batch || {};
-    activeBatchRows = data.items || [];
-    document.getElementById('batchDetailTitle').textContent = batch.batch_code || `Batch ${activeBatchId}`;
-    document.getElementById('batchDetailSubtitle').textContent = batch.uploaded_filename || '';
-    const counts = {
-      total: activeBatchRows.length,
-      pending: activeBatchRows.filter(x=>x.request_status==='Pending').length,
-      approved: activeBatchRows.filter(x=>x.request_status==='Approved').length,
-      rejected: activeBatchRows.filter(x=>x.request_status==='Rejected').length
-    };
-    document.getElementById('batchDetailMeta').innerHTML = `
-      <div class="ma-batch-meta-item"><span>NAMA FILE</span><strong>${esc(batch.uploaded_filename || '—')}</strong></div>
-      <div class="ma-batch-meta-item"><span>TOTAL PENGAJUAN</span><strong>${counts.total}</strong></div>
-      <div class="ma-batch-meta-item"><span>PENDING</span><strong>${counts.pending}</strong></div>
-      <div class="ma-batch-meta-item"><span>APPROVED / REJECTED</span><strong><span>${counts.approved}</span> / <span>${counts.rejected}</span></strong></div>`;
+    const batch=data.batch||{};
+    activeBatchRows=sortSingleRequests(data.items||[]);
+    document.getElementById('batchDetailTitle').textContent=batch.batch_code||`Batch ${activeBatchId}`;
+    document.getElementById('batchDetailSubtitle').textContent=batch.uploaded_filename||'';
+    const counts={total:activeBatchRows.length,pending:0,approved:0,rejected:0};
+    activeBatchRows.forEach(x=>{
+      if(x.request_status==='Pending') counts.pending++;
+      else if(x.request_status==='Approved') counts.approved++;
+      else if(x.request_status==='Rejected') counts.rejected++;
+    });
+    document.getElementById('batchDetailMeta').innerHTML=[
+      ['TOTAL PENGAJUAN','total'],['PENDING','pending'],['APPROVED','approved'],['REJECTED','rejected']
+    ].map(([label,key])=>`<div class="ma-batch-meta-item"><span>${label}</span><strong class="${key==='total'?'':('ma-pill '+batchCountClass(key,counts[key],counts.total))}">${counts[key]}</strong></div>`).join('');
     renderBatchDetailRows();
   }catch(error){
-    document.getElementById('batchDetailRows').innerHTML = `<tr><td colspan="11" class="ma-empty">${esc(error.message)}</td></tr>`;
+    if(loadId!==batchDetailLoadId) return;
+    document.getElementById('batchDetailRows').innerHTML=`<tr><td colspan="7" class="ma-empty">${esc(error.message)}</td></tr>`;
   }
 }
-
 function renderBatchDetailRows(){
-  const body = document.getElementById('batchDetailRows');
+  const body=document.getElementById('batchDetailRows');
   if(!activeBatchRows.length){
-    body.innerHTML = '<tr><td colspan="11" class="ma-empty">Batch ini belum memiliki pengajuan.</td></tr>';
-    updateBatchDetailSelection();
+    body.innerHTML='<tr><td colspan="7" class="ma-empty">Belum ada pengajuan dalam batch ini.</td></tr>';
     return;
   }
-  body.innerHTML = activeBatchRows.map(x => `<tr>
-    <td>${x.request_status==='Pending' ? `<input type="checkbox" class="batch-detail-checkbox" data-request-id="${Number(x.request_id)}" ${activeBatchRequestIds.has(Number(x.request_id))?'checked':''} aria-label="Pilih REQ-${String(x.request_id).padStart(6,'0')}">` : ''}</td>
-    <td><div class="ma-id">REQ-${String(x.request_id).padStart(6,'0')}</div><div class="ma-muted">${esc(x.request_date?.slice(0,10) || '—')}</div></td>
+  body.innerHTML=activeBatchRows.map(x=>`<tr>
+    <td><div class="ma-id">REQ-${String(x.request_id).padStart(6,'0')}</div><div class="ma-muted">${esc(historyDate(x.request_date))}</div></td>
     <td><strong>${esc(x.requester_username)}</strong><div class="ma-muted">${esc(x.pic)}</div></td>
     <td>${esc(x.unit_entity)}<div class="ma-muted">${esc(x.biro_name)}</div></td>
-    <td>${esc(x.commitment_item_code)}<div class="ma-muted">${esc(x.commitment_item_name)}</div></td>
-    <td class="ma-money">${money(x.request_amount)}</td><td class="ma-money">${money(x.shortage_amount)}</td>
-    <td><span class="ma-pill ${budgetClass(x.budget_status)}">${esc(x.budget_status)}</span></td>
-    <td>${x.approval_decision ? `<span class="ma-pill p-approved">${esc(x.approval_decision)}</span>` : '<span class="ma-muted">—</span>'}</td>
+    <td class="ma-money">${money(x.request_amount)}</td>
     <td><span class="ma-pill ${statusClass(x.request_status)}">${esc(x.request_status)}</span></td>
-    <td><button type="button" class="ma-detail-btn" onclick="openDetail(${Number(x.request_id)})"><i class="bi bi-eye me-1"></i>Detail / Proses</button></td>
+    <td>${hasApprovalDecision(x)?`<span class="ma-pill ${x.request_status==='Rejected'||x.approval_decision==='Reject'?'p-rejected':'p-approved'}">${esc(historyDecisionLabel(x.approval_decision))}</span>`:'<span class="ma-muted">—</span>'}</td>
+    <td><button type="button" class="ma-detail-btn" onclick="openDetail(${Number(x.request_id)})"><i class="bi bi-eye me-1"></i>Detail</button></td>
   </tr>`).join('');
-  document.querySelectorAll('.batch-detail-checkbox').forEach(box=>box.addEventListener('change',()=>{
-    const id=Number(box.dataset.requestId);
-    if(box.checked) activeBatchRequestIds.add(id); else activeBatchRequestIds.delete(id);
-    updateBatchDetailSelection();
-  }));
-  updateBatchDetailSelection();
-}
-
-async function approveSelectedInCurrentBatch(){
-  const ids = [...activeBatchRequestIds].sort((a,b)=>a-b);
-  if(!ids.length || !activeBatchId) return;
-  if(!confirm(`Setujui ${ids.length} pengajuan terpilih dari batch ini? Jika salah satu tidak memenuhi syarat, seluruh proses dibatalkan.`)) return;
-  const button = document.getElementById('approveCurrentBatchButton');
-  button.disabled = true;
-  button.innerHTML = '<i class="bi bi-arrow-repeat me-1"></i>Memproses...';
-  try{
-    const response = await fetch('/api/approval/requests/batch-approve',{
-      method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':csrfToken},
-      body:JSON.stringify({request_ids:ids,batch_id:activeBatchId,instruction:`Approval Batch ${activeBatchId}`})
-    });
-    const data = await response.json();
-    if(!response.ok) throw Error(data.error || 'Batch Approval gagal diproses.');
-    activeBatchRequestIds.clear();
-    alert(data.message);
-    await Promise.all([loadSummary(),loadRequests(),openBatchDetail(activeBatchId)]);
-  }catch(error){ alert(error.message); }
-  finally{ button.innerHTML = '<i class="bi bi-check2-all me-1"></i>Approve Terpilih'; updateBatchDetailSelection(); }
 }
 
 async function loadSummary(){
@@ -1742,6 +1499,7 @@ function renderApprovalAllocationHistory(data) {
 }
 
 async function openDetail(id){
+ activeApprovalAction=null; reallocationSourceLoadId++;
  document.getElementById('detailRequestId').textContent='REQ-'+String(id).padStart(6,'0');
  document.getElementById('detailBody').innerHTML='<div class="ma-loading">Memuat detail...</div>';
  detailModalInstance.show();
@@ -1832,6 +1590,7 @@ async function openDetail(id){
                 <tbody id="reallocationRows"></tbody>
               </table>
             </div>
+            <div id="reallocationDonorHint" class="ma-reallocation-status" aria-live="polite"></div>
             <div class="ma-reallocation-status">Commitment Item wajib untuk semua scope budget. Funds Center hanya ditampilkan dan divalidasi untuk scope budget Funds Center & Commitment Item yang sama.</div>
             <div class="ma-reallocation-summary-live" id="reallocationLiveSummary">
               <div><div class="label">Kebutuhan Realokasi</div><div class="value" id="reallocationRequired">—</div></div>
@@ -1856,6 +1615,7 @@ let activeApprovalAction = null;
 let activeApprovalRequest = null;
 let reallocationSourceItems = [];
 let reallocationBudgetScope = "";
+let reallocationSourceLoadId=0, reallocationSubmitting=false, reallocationConfirmed=false;
 
 async function submitDirectApprove(){
  const instruction=document.getElementById('directApproveInstruction')?.value.trim()||'';
@@ -1885,12 +1645,13 @@ async function submitDirectApprove(){
 }
 
 function showApprovalAction(mode){
- activeApprovalAction=mode;
+ activeApprovalAction=mode; reallocationConfirmed=false;
  const form=document.getElementById('approvalActionForm');
  const sourceWrap=document.getElementById('reallocationSourceWrap');
  const hint=document.getElementById('approvalAmountHint');
  const feedback=document.getElementById('approvalActionFeedback');
  if(!form) return;
+ document.getElementById('approvalActionSubmit').disabled=mode==='reallocate';
  form.classList.add('active');
  feedback.className='ma-action-feedback';feedback.textContent='';
  const liveShortage=Math.max(0,
@@ -1925,31 +1686,51 @@ function showApprovalAction(mode){
 function hideApprovalAction(){
  const form=document.getElementById('approvalActionForm');
  if(form) form.classList.remove('active');
- activeApprovalAction=null;
+ activeApprovalAction=null; reallocationSourceLoadId++;
 }
 
-function getReallocationShortage(){
- const shortage=Math.max(0,Number(activeApprovalRequest?.request_amount||0)-Number(activeApprovalRequest?.current_available_amount||0));
- const hold=Math.max(0,Number(activeApprovalRequest?.current_budget||0)-Number(activeApprovalRequest?.consumable_budget||0));
+// Hitung dalam satuan sen supaya pembandingan saldo tepat sampai dua desimal.
+function reallocationCents(value){
+ const n=Number(value);
+ if(value===null||value===undefined||value===''||!Number.isFinite(n))return 0;
+ return Math.round(n*100);
+}
+function reallocationMoney(cents){
+ return new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',minimumFractionDigits:0,maximumFractionDigits:2}).format(cents/100);
+}
+function getReallocationRequiredCents(){
+ const r=activeApprovalRequest||{};
+ const shortage=Math.max(0,reallocationCents(r.request_amount)-reallocationCents(r.current_available_amount));
+ const hold=Math.max(0,reallocationCents(r.current_budget)-reallocationCents(r.consumable_budget));
  return Math.max(0,shortage-hold);
 }
-function getRemainingReallocationShortage(excludeInput=null){
- const body=document.getElementById('reallocationRows');
- if(!body) return getReallocationShortage();
- const used=[...body.querySelectorAll('[data-role="amount"]')]
-   .filter(input=>input!==excludeInput)
-   .reduce((sum,input)=>sum+Math.max(0,Number(input.value)||0),0);
- return Math.max(0,getReallocationShortage()-used);
+function getReallocationShortage(){return getReallocationRequiredCents()/100;}
+function donorCapacityCents(item){
+ if(!item)return 0;
+ const limits=[item.available_amount,item.current_budget,item.consumable_budget].filter(x=>x!==null&&x!==undefined&&x!=='');
+ if(item.available_amount===null||item.available_amount===undefined||!limits.length)return 0;
+ return Math.max(0,Math.min(...limits.map(reallocationCents)));
 }
-function getReallocationEntities(){
- const map=new Map();
- reallocationSourceItems.forEach(x=>map.set(String(x.entity_id),x.unit_entity||`Entity ${x.entity_id}`));
- return [...map.entries()].sort((a,b)=>a[1].localeCompare(b[1]));
+function reallocationRows(){return [...document.querySelectorAll('#reallocationRows .ma-reallocation-row')];}
+function selectDonor(entityId,biroId){
+ const items=reallocationSourceItems.filter(x=>String(x.entity_id)===String(entityId)&&String(x.biro_id)===String(biroId)&&donorCapacityCents(x)>0);
+ return items.length===1?items[0]:null;
 }
-function getReallocationBiRows(entityId){
- return reallocationSourceItems.filter(x=>String(x.entity_id)===String(entityId))
-   .reduce((arr,x)=>{if(!arr.some(y=>String(y.id)===String(x.biro_id)))arr.push({id:x.biro_id,label:x.biro_name||x.biro_code||`Biro ${x.biro_id}`});return arr;},[])
-   .sort((a,b)=>String(a.label).localeCompare(String(b.label)));
+function getUsedDonors(excludeRow=null){
+ return new Set(reallocationRows().filter(row=>row!==excludeRow).map(row=>row.querySelector('[data-role="source"]').value).filter(Boolean));
+}
+function donorRemainingForRow(row,item){
+ const required=getReallocationRequiredCents();
+ const other=reallocationRows().filter(r=>r!==row);
+ const allocatedElsewhere=other.reduce((sum,r)=>sum+Math.max(0,reallocationCents(r.querySelector('[data-role="amount"]').value)),0);
+ const sourceId=String(item.budget_id);
+ const usedFromDonor=other.filter(r=>r.querySelector('[data-role="source"]').value===sourceId)
+   .reduce((sum,r)=>sum+Math.max(0,reallocationCents(r.querySelector('[data-role="amount"]').value)),0);
+ return Math.max(0,Math.min(required-allocatedElsewhere,donorCapacityCents(item)-usedFromDonor));
+}
+function donorAvailableElsewhere(){
+ const used=getUsedDonors();
+ return reallocationSourceItems.some(x=>donorCapacityCents(x)>0&&!used.has(String(x.budget_id))&&selectDonor(x.entity_id,x.biro_id)===x);
 }
 function localDateValue(){
  const now=new Date();
@@ -1963,8 +1744,10 @@ function renderReallocationTableHead(){
  head.closest('table').classList.toggle('has-funds-center', fc);
  head.innerHTML=`<tr><th>Tanggal</th><th>Unit Entity</th><th>Biro</th>${fc?'<th>Funds Center</th>':''}<th>Commitment Item</th><th>Nominal</th><th>Aksi</th></tr>`;
 }
-function addReallocationRow(copyFrom=null){
+function addReallocationRow(){
  const body=document.getElementById('reallocationRows'); if(!body)return;
+ const existing=reallocationRows();
+ if(existing.length && (!getReallocationState().canAdd || reallocationSubmitting || reallocationConfirmed))return;
  const fcRequired=reallocationBudgetScope==='FC_CI';
  const row=document.createElement('tr'); row.className='ma-reallocation-row';
  row.innerHTML=`
@@ -1973,78 +1756,144 @@ function addReallocationRow(copyFrom=null){
   <td><select class="ma-col-entity" data-role="biro" disabled><option value="">Pilih Biro</option></select></td>
   ${fcRequired?'<td><input class="ma-col-code" data-role="fc" readonly placeholder="Otomatis"></td>':''}
   <td><input class="ma-col-code" data-role="ci" readonly placeholder="Otomatis"></td>
-  <td><input class="ma-col-amount" data-role="amount" type="number" min="1" step="1" placeholder="Nominal"></td>
-  <td><div class="ma-row-actions"><button type="button" class="ma-row-icon add" title="Duplikasi baris"><i class="bi bi-plus-lg"></i></button><button type="button" class="ma-row-icon remove" title="Hapus baris"><i class="bi bi-trash"></i></button></div></td>`;
+  <td><input class="ma-col-amount" data-role="amount" type="number" min="0.01" step="0.01" placeholder="Nominal" disabled></td>
+  <td><div class="ma-row-actions"><button type="button" class="ma-row-icon add" title="Tambah donor lain" aria-label="Tambah donor lain"><i class="bi bi-plus-lg"></i></button><button type="button" class="ma-row-icon remove" title="Hapus baris" aria-label="Hapus baris"><i class="bi bi-trash"></i></button></div></td>`;
  const colspan=fcRequired?7:6;
  const statusRow=document.createElement('tr'); statusRow.className='ma-row-status';
  statusRow.innerHTML=`<td colspan="${colspan}"><small data-role="validation" class="text-secondary">Pilih Unit Entity dan Biro donor.</small></td>`;
  body.appendChild(row); body.appendChild(statusRow);
  const entity=row.querySelector('[data-role="entity"]'), biro=row.querySelector('[data-role="biro"]');
- const entities=[]; reallocationSourceItems.forEach(x=>{if(!entities.some(y=>String(y.id)===String(x.entity_id)))entities.push({id:x.entity_id,label:x.unit_entity||`Entity ${x.entity_id}`});});
- entities.sort((a,b)=>a.label.localeCompare(b.label)).forEach(x=>entity.add(new Option(x.label,x.id)));
- const validation=statusRow.querySelector('[data-role="validation"]');
+ const amount=row.querySelector('[data-role="amount"]'),source=row.querySelector('[data-role="source"]');
+ const entities=new Map();
+ reallocationSourceItems.forEach(x=>entities.set(String(x.entity_id),x.unit_entity||`Entity ${x.entity_id}`));
+ [...entities.entries()].sort((a,b)=>a[1].localeCompare(b[1])).forEach(([id,label])=>entity.add(new Option(label,id)));
  const resolve=()=>{
-  const eid=entity.value,bid=biro.value; const source=row.querySelector('[data-role="source"]');
-  source.value=''; if(fcRequired)row.querySelector('[data-role="fc"]').value=''; row.querySelector('[data-role="ci"]').value='';
-  if(!eid||!bid){validation.textContent='Pilih Unit Entity dan Biro donor.';validation.className='text-secondary';updateReallocationTotals();return;}
-  const matches=reallocationSourceItems.filter(x=>String(x.entity_id)===String(eid)&&String(x.biro_id)===String(bid)&&Number(x.available_amount||0)>0);
-  if(matches.length!==1){validation.textContent=matches.length?'Ditemukan beberapa kandidat budget untuk Entity/Biro ini. Perlu identifikasi donor yang lebih spesifik.':'Tidak ada budget donor yang memenuhi syarat atau saldo tersedia.';validation.className='text-danger';updateReallocationTotals();return;}
-  const item=matches[0]; source.value=String(item.budget_id);
+  source.value=''; amount.value=''; amount.disabled=true; amount.removeAttribute('max'); row.dataset.donorMessage='';
+  if(fcRequired)row.querySelector('[data-role="fc"]').value='';
+  row.querySelector('[data-role="ci"]').value='';
+  if(!entity.value||!biro.value){updateReallocationTotals();return;}
+  const item=selectDonor(entity.value,biro.value);
+  if(!item){
+    row.dataset.donorMessage='Donor tidak tersedia atau mapping Entity/Biro tidak unik.';
+    updateReallocationTotals();return;
+  }
+  if(getUsedDonors(row).has(String(item.budget_id))){
+    row.dataset.donorMessage='Donor ini sudah dipilih. Ubah nominal pada baris sebelumnya atau pilih donor lain.';
+    biro.value=''; updateReallocationTotals();return;
+  }
+  source.value=String(item.budget_id);
   if(fcRequired)row.querySelector('[data-role="fc"]').value=item.funds_center_code||'';
   row.querySelector('[data-role="ci"]').value=item.commitment_item_code||'';
-  const amount=row.querySelector('[data-role="amount"]'); amount.max=String(item.available_amount||0);
-  if(!amount.value){const remain=getRemainingReallocationShortage(amount);amount.value=Math.min(remain,Number(item.available_amount)||0)||'';}
-  validation.textContent=`${item.budget_scope} · Available ${money(item.available_amount)} · Commitment Item tervalidasi${fcRequired?' · Funds Center tervalidasi':''}.`;
-  validation.className='text-success'; updateReallocationTotals();
+  const max=donorRemainingForRow(row,item);
+  amount.max=String(max/100); amount.value=max>0?String(max/100):''; amount.disabled=max===0;
+  updateReallocationTotals();
  };
  entity.addEventListener('change',()=>{
-  const options=reallocationSourceItems.filter(x=>String(x.entity_id)===String(entity.value));
-  const unique=[]; options.forEach(x=>{if(!unique.some(y=>String(y.id)===String(x.biro_id)))unique.push({id:x.biro_id,label:x.biro_name||x.biro_code||`Biro ${x.biro_id}`});});
-  biro.innerHTML='<option value="">Pilih Biro</option>'; unique.sort((a,b)=>a.label.localeCompare(b.label)).forEach(x=>biro.add(new Option(x.label,x.id)));
-  biro.disabled=!entity.value||!unique.length; resolve();
+  const options=new Map();
+  reallocationSourceItems.filter(x=>String(x.entity_id)===entity.value).forEach(x=>options.set(String(x.biro_id),x.biro_name||x.biro_code||`Biro ${x.biro_id}`));
+  biro.innerHTML='<option value="">Pilih Biro</option>';
+  [...options.entries()].sort((a,b)=>String(a[1]).localeCompare(String(b[1]))).forEach(([id,label])=>biro.add(new Option(label,id)));
+  biro.value='';biro.disabled=!entity.value||!options.size;resolve();
  });
  biro.addEventListener('change',resolve);
- row.querySelector('[data-role="amount"]').addEventListener('input',updateReallocationTotals);
- row.querySelector('.add').addEventListener('click',()=>addReallocationRow(row));
+ amount.addEventListener('input',()=>{
+  const item=reallocationSourceItems.find(x=>String(x.budget_id)===source.value);
+  if(item&&reallocationCents(amount.value)>donorRemainingForRow(row,item)){
+    amount.value=String(donorRemainingForRow(row,item)/100);
+    row.dataset.donorMessage='Nominal dibatasi sesuai maksimum donor dan sisa kebutuhan.';
+  }else row.dataset.donorMessage='';
+  updateReallocationTotals();
+ });
+ row.querySelector('[data-role="date"]').addEventListener('change',updateReallocationTotals);
+ row.querySelector('.add').addEventListener('click',()=>addReallocationRow());
  row.querySelector('.remove').addEventListener('click',()=>{row.remove();statusRow.remove();updateReallocationTotals();});
- if(copyFrom){['date','entity','biro','amount'].forEach(k=>{const a=copyFrom.querySelector(`[data-role="${k}"]`),b=row.querySelector(`[data-role="${k}"]`);if(a&&b)b.value=a.value;});entity.dispatchEvent(new Event('change'));if(copyFrom.querySelector('[data-role="biro"]')?.value){biro.value=copyFrom.querySelector('[data-role="biro"]').value;biro.dispatchEvent(new Event('change'));}}
  updateReallocationTotals(); return row;
 }
-function getReallocationShortage(){
- const shortage=Math.max(0,Number(activeApprovalRequest?.request_amount||0)-Number(activeApprovalRequest?.current_available_amount||0));
- const hold=Math.max(0,Number(activeApprovalRequest?.current_budget||0)-Number(activeApprovalRequest?.consumable_budget||0));
- return Math.max(0,shortage-Math.min(shortage,hold));
-}
-function getRemainingReallocationShortage(excludeInput=null){
- const rows=[...document.querySelectorAll('#reallocationRows [data-role="amount"]')];
- const used=rows.filter(x=>x!==excludeInput).reduce((a,x)=>a+Math.max(0,Number(x.value)||0),0);
- return Math.max(0,getReallocationShortage()-used);
+// Seluruh baris harus valid, unik, tidak melebihi saldo donor maupun kebutuhan.
+function getReallocationState(){
+ const required=getReallocationRequiredCents(),rows=reallocationRows();
+ const seen=new Set(); let total=0,allValid=rows.length>0;
+ const entries=rows.map(row=>{
+  const id=row.querySelector('[data-role="source"]').value;
+  const item=reallocationSourceItems.find(x=>String(x.budget_id)===id);
+  const input=row.querySelector('[data-role="amount"]');
+  const cents=reallocationCents(input.value);
+  const duplicate=Boolean(id&&seen.has(id)); if(id)seen.add(id);
+  const max=item?donorRemainingForRow(row,item):0;
+  const valid=Boolean(item&&!duplicate&&cents>0&&cents<=max&&row.querySelector('[data-role="date"]').value&&Number.isSafeInteger(cents)&&/^\d+(?:\.\d{1,2})?$/.test(input.value));
+  total+=Math.max(0,cents);
+  allValid=allValid&&valid;
+  return {row,item,input,cents,duplicate,max,valid};
+ });
+ const remaining=required-total;
+ const canAdd=allValid&&remaining>0&&rows.length<50&&donorAvailableElsewhere();
+ return {required,total,remaining,allValid,entries,canAdd,canConfirm:allValid&&required>0&&remaining===0};
 }
 function updateReallocationTotals(){
- const required=getReallocationShortage();
- const total=[...document.querySelectorAll('#reallocationRows [data-role="amount"]')].reduce((a,x)=>a+Math.max(0,Number(x.value)||0),0);
- const remaining=Math.max(0,required-total);
+ const state=getReallocationState();
+ const {required,total,remaining,entries,canConfirm,canAdd}=state;
  const req=document.getElementById('reallocationRequired'),tot=document.getElementById('reallocationTotal'),rem=document.getElementById('reallocationRemaining');
- if(req)req.textContent=money(required); if(tot)tot.textContent=money(total); if(rem){rem.textContent=money(remaining);rem.className='value '+(Math.abs(required-total)<0.01?'ok':'warn');}
+ if(req)req.textContent=reallocationMoney(required);
+ if(tot){tot.textContent=reallocationMoney(total);tot.className='value '+(remaining<0?'warn':'');}
+ if(rem){rem.textContent=remaining<0?`Kelebihan ${reallocationMoney(-remaining)}`:reallocationMoney(remaining);rem.className='value '+(canConfirm?'ok':'warn');}
+ for(const e of entries){
+  const {row,item,input,cents,duplicate,max,valid}=e;
+  const note=row.nextElementSibling?.querySelector('[data-role="validation"]');
+  if(item){
+    input.max=String(max/100);
+    input.disabled=max===0||reallocationSubmitting||reallocationConfirmed;
+    if(note){
+      const available=donorCapacityCents(item);
+      note.textContent=`${item.budget_scope} · Available Budget ${reallocationMoney(reallocationCents(item.available_amount))} · Maksimal donor ${reallocationMoney(available)} · Maksimal baris ini ${reallocationMoney(max)} · Sisa maksimum donor setelah alokasi ${reallocationMoney(Math.max(0,available-cents))}.`+
+        (duplicate?' Donor sudah digunakan di baris lain.':cents>max?' Nominal melebihi batas.':row.dataset.donorMessage?' '+row.dataset.donorMessage:'');
+      note.className=valid?'text-success':'text-danger';
+    }
+  }else if(note){
+    note.textContent=row.dataset.donorMessage||'Pilih Unit Entity dan Biro donor.';
+    note.className=row.dataset.donorMessage?'text-danger':'text-secondary';
+  }
+  // Donor yang dipilih pada baris lain tidak dapat dipilih kembali.
+  const used=getUsedDonors(row);
+  const entity=row.querySelector('[data-role="entity"]'),biro=row.querySelector('[data-role="biro"]');
+  for(const opt of entity.options){
+    if(opt.value)opt.disabled=opt.value!==entity.value&&!reallocationSourceItems.some(x=>String(x.entity_id)===opt.value&&selectDonor(x.entity_id,x.biro_id)===x&&!used.has(String(x.budget_id)));
+  }
+  for(const opt of biro.options){
+    if(opt.value){const candidate=selectDonor(entity.value,opt.value);opt.disabled=opt.value!==biro.value&&(!candidate||used.has(String(candidate.budget_id)));}
+  }
+  row.querySelector('.add').disabled=!canAdd||reallocationSubmitting||reallocationConfirmed;
+  row.querySelector('.remove').disabled=entries.length<=1||reallocationSubmitting||reallocationConfirmed;
+ }
+ const hint=document.getElementById('reallocationDonorHint');
+ if(hint)hint.textContent=canConfirm?'Kebutuhan realokasi terpenuhi. Siap dikonfirmasi.':remaining<0?'Total nominal melebihi kebutuhan. Kurangi nominal donor.':entries.length&&!state.allValid?'Lengkapi baris donor dan nominal sesuai batas maksimum.':remaining>0&&!donorAvailableElsewhere()?'Donor lain tidak tersedia. Jika masih ada saldo donor yang belum digunakan, sesuaikan nominal pada barisnya. Realokasi belum dapat dikonfirmasi selama kebutuhan belum terpenuhi.':remaining>0&&entries.length>=50?'Batas 50 donor tercapai; realokasi belum dapat dikonfirmasi.':remaining>0?'Gunakan tombol + untuk menambahkan donor lain jika diperlukan.':'';
+ const submit=document.getElementById('approvalActionSubmit');
+ if(submit&&activeApprovalAction==='reallocate')submit.disabled=!canConfirm||reallocationSubmitting||reallocationConfirmed;
+ return state;
 }
 async function loadReallocationSources(){
  const body=document.getElementById('reallocationRows');
+ if(!body)return;
+ const loadId=++reallocationSourceLoadId,requestId=activeApprovalRequestId;
+ reallocationSourceItems=[];
  body.innerHTML='<tr><td colspan="7" class="text-secondary py-3">Memuat master budget...</td></tr>';
+ updateReallocationTotals();
  try{
-   const r=await fetch(`/api/approval/requests/${activeApprovalRequestId}/reallocation-sources`);
+   const r=await fetch(`/api/approval/requests/${requestId}/reallocation-sources`);
    const d=await r.json();
+   if(loadId!==reallocationSourceLoadId||requestId!==activeApprovalRequestId||activeApprovalAction!=='reallocate')return;
    if(!r.ok) throw Error(d.error||'Gagal memuat sumber budget.');
-   reallocationSourceItems=d.items||[];
+   reallocationSourceItems=(d.items||[]).filter(x=>donorCapacityCents(x)>0);
    reallocationBudgetScope=d.budget_scope||activeApprovalRequest?.budget_scope||'';
    renderReallocationTableHead();
    body.innerHTML='';
-   if(!reallocationSourceItems.length){body.innerHTML=`<tr><td colspan="${reallocationBudgetScope==='FC_CI'?7:6}" class="text-danger py-3">Tidak ada sumber budget yang memenuhi ketentuan realokasi.</td></tr>`;return;}
+   if(!reallocationSourceItems.length){body.innerHTML=`<tr><td colspan="${reallocationBudgetScope==='FC_CI'?7:6}" class="text-danger py-3">Tidak ada sumber budget yang memenuhi ketentuan realokasi.</td></tr>`;updateReallocationTotals();return;}
    addReallocationRow();
- }catch(e){body.innerHTML=`<tr><td colspan="7" class="text-danger py-3">${esc(e.message)}</td></tr>`;}
+ }catch(e){if(loadId===reallocationSourceLoadId&&activeApprovalAction==='reallocate'){body.innerHTML=`<tr><td colspan="7" class="text-danger py-3">${esc(e.message)}</td></tr>`;updateReallocationTotals();}}
 }
 async function submitApprovalAction(){
  const feedback=document.getElementById('approvalActionFeedback');
  const submit=document.getElementById('approvalActionSubmit');
+ if(reallocationSubmitting||reallocationConfirmed||submit.disabled)return;
  const instruction=document.getElementById('approvalInstruction').value.trim();
  let endpoint=''; let payload={instruction};
  if(activeApprovalAction==='open'){
@@ -2069,21 +1918,25 @@ async function submitApprovalAction(){
    if(!payload.allocations.length || payload.allocations.some(x=>!x.source_budget_id || !x.amount || Number(x.amount)<=0 || !x.allocation_date)){
      feedback.className='ma-action-feedback error';feedback.textContent='Lengkapi tanggal, pilih donor Entity/Biro yang valid, dan isi nominal positif pada setiap baris.';return;
    }
-   const total=payload.allocations.reduce((sum,x)=>sum+Number(x.amount),0);
-const liveShortage=Math.max(0,Number(activeApprovalRequest.request_amount||0)-Number(activeApprovalRequest.current_available_amount||0));
-   const hold=Math.max(0,Number(activeApprovalRequest.current_budget||0)-Number(activeApprovalRequest.consumable_budget||0));
-   const requiredReallocation=Math.max(0,liveShortage-hold);
-   if(total<=0 || Math.abs(total-requiredReallocation)>0.009){feedback.className='ma-action-feedback error';feedback.textContent=`Total realokasi harus tepat ${money(requiredReallocation)} setelah Approval Hold ${money(Math.min(liveShortage,hold))} dibuka.`;return;}
+   const state=updateReallocationTotals();
+   if(!state.canConfirm){
+     feedback.className='ma-action-feedback error';
+     feedback.textContent='Pastikan setiap donor berbeda, nominal tidak melebihi saldo donor, dan total realokasi tepat sama dengan kebutuhan.';
+     return;
+   }
  }else return;
  if(!confirm(activeApprovalAction==='open'?`Konfirmasi Open Budget sebesar ${money(payload.amount)}?`:`Konfirmasi dua tahap sekaligus: Open Budget lalu realokasi ${payload.allocations.length} baris? Perubahan hanya disimpan jika keduanya berhasil.`)) return;
+ const isReallocation=activeApprovalAction==='reallocate';
+ if(isReallocation){reallocationSubmitting=true;updateReallocationTotals();}
  submit.disabled=true;submit.textContent='Memproses...';feedback.className='ma-action-feedback';feedback.textContent='';
  try{
    const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':csrfToken},body:JSON.stringify(payload)});
    const d=await r.json(); if(!r.ok) throw Error(d.error||'Tindakan approval gagal diproses.');
+   if(isReallocation)reallocationConfirmed=true;
    feedback.className='ma-action-feedback success';feedback.textContent=`${d.message} Status: ${d.request_status}. Dibuka dari Hold: ${money(d.opened_from_hold||0)}. Realokasi: ${money(d.allocated_amount||0)}. Sisa shortage: ${money(d.remaining_shortage||0)}.`;
    await Promise.all([loadSummary(),loadRequests(), activeBatchId ? openBatchDetail(activeBatchId) : Promise.resolve()]);
  }catch(e){feedback.className='ma-action-feedback error';feedback.textContent=e.message;}
- finally{submit.disabled=false;submit.textContent='Konfirmasi Tindakan';}
+ finally{reallocationSubmitting=false;submit.textContent='Konfirmasi Tindakan';if(isReallocation)updateReallocationTotals();else submit.disabled=false;}
 }
 
 
@@ -2169,21 +2022,8 @@ document.getElementById('batchStatusFilter').addEventListener('change',()=>{batc
 document.getElementById('backToBatchList').addEventListener('click',()=>{
   document.getElementById('batchDetailPanel').classList.remove('active');
   document.getElementById('batchListPanel').classList.add('active');
-  activeBatchId = null; activeBatchRequestIds.clear(); loadBatches();
+  activeBatchId = null; batchDetailLoadId++; loadBatches();
 });
-document.getElementById('approveCurrentBatchButton').addEventListener('click',approveSelectedInCurrentBatch);
-document.getElementById('clearBatchDetailSelection').addEventListener('click',()=>{
-  activeBatchRequestIds.clear(); renderBatchDetailRows();
-});
-document.getElementById('selectAllBatchDetail').addEventListener('change',event=>{
-  document.querySelectorAll('.batch-detail-checkbox').forEach(box=>{
-    box.checked = event.target.checked;
-    const id = Number(box.dataset.requestId);
-    if(box.checked) activeBatchRequestIds.add(id); else activeBatchRequestIds.delete(id);
-  });
-  updateBatchDetailSelection();
-});
-
 document.getElementById('applyFilter').addEventListener('click',()=>{currentPage=1;loadRequests();});
 document.getElementById('resetFilter').addEventListener('click',()=>{
  document.getElementById('statusFilter').value='ALL';
@@ -2191,17 +2031,19 @@ document.getElementById('resetFilter').addEventListener('click',()=>{
  currentPage=1;
  loadRequests();
 });
-document.getElementById('refreshBtn').addEventListener('click',async()=>{try{await loadSummary();await loadRequests();}catch(e){alert(e.message);}});
+document.getElementById('refreshBtn').addEventListener('click',async()=>{
+ try{
+   await loadSummary();
+   if(activeBatchId) await openBatchDetail(activeBatchId);
+   else if(document.getElementById('batchListPanel').classList.contains('active')) await loadBatches();
+   else if(document.getElementById('historyModeTab').classList.contains('active')) await loadApprovalHistory();
+   else await loadRequests();
+ }catch(e){alert(e.message);}
+});
 
 
 document.getElementById('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter'){currentPage=1;loadRequests();}});
 (async()=>{try{await loadSummary();await loadRequests();}catch(e){document.getElementById('requestRows').innerHTML=`<tr><td colspan="7" class="ma-empty">${esc(e.message)}</td></tr>`;}})();
-</script>
+{% endraw %}</script>
 </body>
 </html>
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-  document.getElementById('approvalExcelUploadButton')?.addEventListener('click', uploadApprovalExcel);
-  document.getElementById('approvalExcelConfirmButton')?.addEventListener('click', confirmApprovalExcel);
-});
-</script>
