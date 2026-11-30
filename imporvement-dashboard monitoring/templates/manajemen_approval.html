@@ -893,6 +893,71 @@ body.ma-approval-page.ma-history-page .ma-content{height:auto!important;max-heig
 #approvalHistoryRows .ma-history-index-row{display:table-row!important}
 #approvalHistoryRows .ma-history-index-detail[hidden]{display:none!important}
 .ma-preview-period-title{grid-column:1/-1;font-size:13px;font-weight:700;color:#344054;margin-bottom:-4px}
+
+/* Sinkronisasi tipografi dengan Budget Detail Approval.
+   Hanya judul halaman, judul panel, dan tabel daftar utama.
+   Warna status, lebar kolom, alignment nominal, modal, dan fungsi tetap asli. */
+.ma-approval-page .ma-heading {
+  margin-bottom:22px;
+}
+.ma-approval-page .ma-heading h1 {
+  display:flex;align-items:center;gap:10px;margin:0;
+  color:#292e38;font-size:23px!important;font-weight:750!important;
+  line-height:1.3;letter-spacing:-.4px!important;
+}
+.ma-approval-page .ma-heading h1 > i {
+  color:#ed1c24;font-size:21px;flex-shrink:0;
+}
+.ma-approval-page .ma-heading p {
+  margin:6px 0 0;
+  color:#8b94a1;
+  font-size:12px!important;
+  line-height:1.5;
+}
+.ma-approval-page .ma-heading p:empty,
+.ma-approval-page .ma-panel-head p:empty {display:none}
+.ma-approval-page .ma-content .ma-panel-head {
+  padding:22px 24px 18px;
+}
+.ma-approval-page .ma-content .ma-panel-head h2 {
+  margin:0;color:#31333b;font-size:22px!important;font-weight:700!important;
+  line-height:1.3;letter-spacing:-.4px!important;
+}
+/* Daftar Approval Satuan, Batch Excel, detail daftar batch, dan Riwayat. */
+.ma-approval-page .ma-content .ma-table > thead > tr > th,
+.ma-approval-page .ma-content .ma-history-index > thead > tr > th {
+  background:#f8f9fb;color:#858c9b;font-size:10px!important;
+  font-weight:700!important;letter-spacing:.25px!important;
+  line-height:1.35;text-transform:uppercase;white-space:normal;
+  text-align:center!important;vertical-align:middle;
+  padding:13px 8px;border-bottom:1px solid #e7e9ee;
+}
+.ma-approval-page .ma-content .ma-table > tbody > tr > td,
+.ma-approval-page .ma-content .ma-history-index > tbody > .ma-history-index-row > td {
+  font-size:11px!important;line-height:1.4;vertical-align:middle;
+  border-bottom-color:#edf0f3;
+}
+.ma-approval-page .ma-content .ma-table .ma-id,
+.ma-approval-page .ma-content .ma-table .ma-money {
+  font-size:11px!important;line-height:1.4;
+}
+.ma-approval-page .ma-content .ma-table .ma-muted,
+.ma-approval-page .ma-content .ma-history-index .ma-history-secondary,
+.ma-approval-page .ma-content .ma-history-index .ma-history-date {
+  font-size:10px!important;line-height:1.4;
+}
+.ma-approval-page .ma-content .ma-table > tbody > tr:hover > td {
+  background:#fafbfc;
+}
+.ma-approval-page .ma-content .ma-history-index.is-nested > thead > tr > th {
+  padding:9px 6px;
+}
+@media(max-width:650px){
+  .ma-approval-page .ma-heading h1 {font-size:21px!important}
+  .ma-approval-page .ma-content .ma-panel-head {padding:19px 18px;flex-wrap:wrap}
+  .ma-approval-page .ma-content .ma-panel-head h2 {font-size:18px!important}
+}
+
 {% endraw %}</style>
 </head>
 <body class="ma-approval-page">
@@ -932,7 +997,10 @@ body.ma-approval-page.ma-history-page .ma-content{height:auto!important;max-heig
 </header>
 <section class="ma-content">
   <div class="ma-heading">
-    <div><h1><i class="bi bi-clipboard-check"></i>Manajemen Approval</h1><p></p></div>
+    <div>
+      <h1><i class="bi bi-clipboard-check"></i>Manajemen Approval</h1>
+      <p>Rincian pengajuan satuan dan batch Excel beserta riwayat keputusan approval</p>
+    </div>
     <button class="ma-refresh" id="refreshBtn"><i class="bi bi-arrow-clockwise me-1"></i> Refresh Data</button>
   </div>
   <div class="ma-mode-tabs" role="tablist" aria-label="Jenis approval">
@@ -1023,8 +1091,7 @@ body.ma-approval-page.ma-history-page .ma-content{height:auto!important;max-heig
 
   <div class="ma-panel" id="approvalHistoryPanel" style="display:none">
     <div class="ma-panel-head"><div><h2>Riwayat Approval</h2></div><div class="ma-toolbar-actions">
-      <a class="ma-detail-btn text-decoration-none" id="exportHistoryExcelBtn" href="/approval/export-history.xlsx" title="Laporan audit lengkap (4 sheet)"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Unduh Riwayat Audit</a>
-      <a class="ma-detail-btn text-decoration-none" id="exportHistoryFormatBtn" href="/approval/export-history-format.xlsx" title="Format operasional APPROVAL dan USER"><i class="bi bi-file-earmark-excel me-1"></i>Unduh Data Approval &amp; User</a>
+      <a class="ma-detail-btn text-decoration-none" id="exportHistoryExcelBtn" href="/approval/export-history.xlsx" title="Unduh seluruh data sesuai filter (sheet USER dan APPROVAL)"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Unduh Riwayat Approval</a>
       <span class="ma-pill p-approved" id="historyCount">Memuat...</span>
     </div></div>
     <p class="ma-preview-warning" id="historyWarning" hidden></p>
@@ -2210,7 +2277,6 @@ function populateHistoryFilters(filters){
 function updateHistoryExportLink(){
  const params=new URLSearchParams(historyApplied);
  document.getElementById('exportHistoryExcelBtn').href='/approval/export-history.xlsx?'+params;
- document.getElementById('exportHistoryFormatBtn').href='/approval/export-history-format.xlsx?'+params;
 }
 function applyHistoryFilters(){
  const next=Object.fromEntries(Object.entries(historyControls).map(([key,id])=>[key,document.getElementById(id).value.trim()]));

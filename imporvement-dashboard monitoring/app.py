@@ -4560,7 +4560,7 @@ def api_approval_direct_approve(request_id):
         if conn: conn.close()
 
 def _approval_history_filters():
-    """One filter contract for the two previews and both history exports."""
+    """One filter contract for the previews and history exports."""
     kind = request.args.get("kind", "ALL").upper().strip()
     status = request.args.get("status", "ALL").strip()
     keyword = request.args.get("q", "").strip()
@@ -4640,20 +4640,10 @@ def _history_json_row(row):
             if hasattr(v, "isoformat") else v for k, v in row.items()}
 
 
-@app.route("/api/approval/history", methods=["GET"])
-def api_approval_history():
-    """Read-only preview, paginated by submission group (never split a batch)."""
-    guard = approval_api_guard()
-    if guard is not None:
-        return guard
-    try:
-        _, _, _, where, params = _approval_history_filters()
-    except ValueError as exc:
-        return jsonify({"error": str(exc)}), 400
-    page = max(1, request.args.get("page", 1, type=int))
-    per_page = min(max(request.args.get("per_page", 5, type=int), 1), 30)
+def _approval_history_base(where):
+    """Shared filtered dataset for preview and XLSX."""
     where_sql = " AND ".join(where)
-    base = f"""
+    return f"""
         SELECT br.request_id, br.batch_id, br.transaction_date, br.request_date,
                br.pic, br.input_profit_center, br.input_cost_center, br.input_gl_account,
                br.request_amount, br.request_description, br.request_status,
@@ -4685,6 +4675,114 @@ def api_approval_history():
         LEFT JOIN public.users approver ON approver.user_id=latest_decision.approval_user_id
         WHERE {where_sql}
     """
+
+
+def _approval_history_allocations(cur, ids):
+    """Read stored allocation records and resolve available business mappings."""
+    allocations = {}
+    if ids:
+        cur.execute("""
+        SELECT
+            ba.request_id, ba.allocation_id,
+            ba.allocation_type,
+            ba.amount,
+            ba.instruction,
+            ba.source_budget_id,
+            ba.target_budget_id,
+            ba.approved_by,
+            allocation_actor.username AS allocation_username,
+            sue.unit_entity AS source_unit_entity,
+            sbiro.biro_name AS source_biro,
+            sfc.funds_center_code AS source_fc,
+            sci.commitment_item_code AS source_ci,
+            CASE WHEN exact_fund.fund_count > 1 THEN NULL
+                 ELSE COALESCE(exact_fund.fund_code, historical_fund.fund_code)
+            END AS source_fund,
+            CASE
+                WHEN exact_fund.fund_count > 1 THEN NULL
+                WHEN exact_fund.fund_code IS NOT NULL THEN 'confirmed_request_import'
+                WHEN historical_fund.fund_code IS NOT NULL THEN 'historical_unique_reference'
+                ELSE NULL
+            END AS source_fund_basis,
+            tue.unit_entity AS target_unit_entity,
+            tbiro.biro_name AS target_biro,
+            tfc.funds_center_code AS target_fc,
+            tci.commitment_item_code AS target_ci
+        FROM public.budget_allocation ba
+        LEFT JOIN public.users allocation_actor ON allocation_actor.user_id = ba.approved_by
+        LEFT JOIN LATERAL (
+            SELECT ad.decision_date FROM public.approval_decision ad
+            WHERE ad.request_id = ba.request_id
+            ORDER BY ad.decision_date DESC, ad.approval_id DESC LIMIT 1
+        ) allocation_decision ON TRUE
+        LEFT JOIN public.budget_master sb ON sb.budget_id = ba.source_budget_id
+        LEFT JOIN public.unit_entity sue ON sue.entity_id = sb.entity_id
+        LEFT JOIN public.biro sbiro
+          ON sbiro.biro_id = sb.biro_id AND sbiro.entity_id = sb.entity_id
+        LEFT JOIN public.funds_center sfc ON sfc.funds_center_id = sb.funds_center_id
+        LEFT JOIN public.commitment_item sci ON sci.commitment_item_id = sb.commitment_item_id
+        LEFT JOIN public.budget_master tb ON tb.budget_id = ba.target_budget_id
+        LEFT JOIN public.unit_entity tue ON tue.entity_id = tb.entity_id
+        LEFT JOIN public.biro tbiro
+          ON tbiro.biro_id = tb.biro_id AND tbiro.entity_id = tb.entity_id
+        LEFT JOIN public.funds_center tfc ON tfc.funds_center_id = tb.funds_center_id
+        LEFT JOIN public.commitment_item tci ON tci.commitment_item_id = tb.commitment_item_id
+        -- Fund is not a key of budget_master. First try the actual processed
+        -- import for this request and donor; never borrow the target's Fund.
+        LEFT JOIN LATERAL (
+            SELECT MIN(NULLIF(TRIM(air.fund_code), '')) AS fund_code,
+                   COUNT(DISTINCT NULLIF(TRIM(air.fund_code), '')) AS fund_count
+            FROM public.approval_import_rows air
+            JOIN public.approval_import_batches aib
+              ON aib.approval_import_id = air.approval_import_id
+            WHERE air.request_id = ba.request_id
+              AND air.source_budget_id = ba.source_budget_id
+              AND air.validation_status = 'processed'
+              AND aib.import_status IN ('completed','partially_processed')
+        ) exact_fund ON TRUE
+        -- A legacy manual donor may only have a historical request reference.
+        -- Offer it only when there is exactly one distinct prior Fund code.
+        LEFT JOIN LATERAL (
+            SELECT MIN(ref.fund_code) AS fund_code
+            FROM (
+                SELECT NULLIF(TRIM(f.fund_code), '') AS fund_code
+                FROM public.budget_request sr
+                JOIN public.fund f ON f.fund_id = sr.mapped_fund_id
+                WHERE sr.budget_id = ba.source_budget_id
+                  AND sr.request_date <= allocation_decision.decision_date
+                UNION
+                SELECT NULLIF(TRIM(air.fund_code), '') AS fund_code
+                FROM public.approval_import_rows air
+                JOIN public.approval_import_batches aib
+                  ON aib.approval_import_id = air.approval_import_id
+                WHERE air.source_budget_id = ba.source_budget_id
+                  AND air.validation_status = 'processed'
+                  AND aib.import_status IN ('completed','partially_processed')
+                  AND aib.confirmed_at <= allocation_decision.decision_date
+            ) ref
+            HAVING COUNT(DISTINCT ref.fund_code) = 1
+        ) historical_fund ON TRUE
+        WHERE ba.request_id = ANY(%s)
+        ORDER BY ba.request_id, ba.allocation_id
+    """, (ids,))
+        for a in cur.fetchall():
+            allocations.setdefault(a["request_id"], []).append(a)
+    return allocations
+
+
+@app.route("/api/approval/history", methods=["GET"])
+def api_approval_history():
+    """Read-only preview, paginated by submission group (never split a batch)."""
+    guard = approval_api_guard()
+    if guard is not None:
+        return guard
+    try:
+        _, _, _, where, params = _approval_history_filters()
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    page = max(1, request.args.get("page", 1, type=int))
+    per_page = min(max(request.args.get("per_page", 5, type=int), 1), 30)
+    base = _approval_history_base(where)
     conn = None
     try:
         conn = get_db_connection()
@@ -4734,90 +4832,7 @@ def api_approval_history():
             ids = [int(r["request_id"]) for r in rows]
             allocations = {}
             if ids:
-                cur.execute("""
-                SELECT
-                    ba.request_id, ba.allocation_id,
-                    ba.allocation_type,
-                    ba.amount,
-                    ba.instruction,
-                    ba.source_budget_id,
-                    ba.target_budget_id,
-                    ba.approved_by,
-                    sue.unit_entity AS source_unit_entity,
-                    sbiro.biro_name AS source_biro,
-                    sfc.funds_center_code AS source_fc,
-                    sci.commitment_item_code AS source_ci,
-                    CASE WHEN exact_fund.fund_count > 1 THEN NULL
-                         ELSE COALESCE(exact_fund.fund_code, historical_fund.fund_code)
-                    END AS source_fund,
-                    CASE
-                        WHEN exact_fund.fund_count > 1 THEN NULL
-                        WHEN exact_fund.fund_code IS NOT NULL THEN 'confirmed_request_import'
-                        WHEN historical_fund.fund_code IS NOT NULL THEN 'historical_unique_reference'
-                        ELSE NULL
-                    END AS source_fund_basis,
-                    tue.unit_entity AS target_unit_entity,
-                    tbiro.biro_name AS target_biro,
-                    tfc.funds_center_code AS target_fc,
-                    tci.commitment_item_code AS target_ci
-                FROM public.budget_allocation ba
-                LEFT JOIN LATERAL (
-                    SELECT ad.decision_date FROM public.approval_decision ad
-                    WHERE ad.request_id = ba.request_id
-                    ORDER BY ad.decision_date DESC, ad.approval_id DESC LIMIT 1
-                ) allocation_decision ON TRUE
-                LEFT JOIN public.budget_master sb ON sb.budget_id = ba.source_budget_id
-                LEFT JOIN public.unit_entity sue ON sue.entity_id = sb.entity_id
-                LEFT JOIN public.biro sbiro
-                  ON sbiro.biro_id = sb.biro_id AND sbiro.entity_id = sb.entity_id
-                LEFT JOIN public.funds_center sfc ON sfc.funds_center_id = sb.funds_center_id
-                LEFT JOIN public.commitment_item sci ON sci.commitment_item_id = sb.commitment_item_id
-                LEFT JOIN public.budget_master tb ON tb.budget_id = ba.target_budget_id
-                LEFT JOIN public.unit_entity tue ON tue.entity_id = tb.entity_id
-                LEFT JOIN public.biro tbiro
-                  ON tbiro.biro_id = tb.biro_id AND tbiro.entity_id = tb.entity_id
-                LEFT JOIN public.funds_center tfc ON tfc.funds_center_id = tb.funds_center_id
-                LEFT JOIN public.commitment_item tci ON tci.commitment_item_id = tb.commitment_item_id
-                -- Fund is not a key of budget_master. First try the actual processed
-                -- import for this request and donor; never borrow the target's Fund.
-                LEFT JOIN LATERAL (
-                    SELECT MIN(NULLIF(TRIM(air.fund_code), '')) AS fund_code,
-                           COUNT(DISTINCT NULLIF(TRIM(air.fund_code), '')) AS fund_count
-                    FROM public.approval_import_rows air
-                    JOIN public.approval_import_batches aib
-                      ON aib.approval_import_id = air.approval_import_id
-                    WHERE air.request_id = ba.request_id
-                      AND air.source_budget_id = ba.source_budget_id
-                      AND air.validation_status = 'processed'
-                      AND aib.import_status IN ('completed','partially_processed')
-                ) exact_fund ON TRUE
-                -- A legacy manual donor may only have a historical request reference.
-                -- Offer it only when there is exactly one distinct prior Fund code.
-                LEFT JOIN LATERAL (
-                    SELECT MIN(ref.fund_code) AS fund_code
-                    FROM (
-                        SELECT NULLIF(TRIM(f.fund_code), '') AS fund_code
-                        FROM public.budget_request sr
-                        JOIN public.fund f ON f.fund_id = sr.mapped_fund_id
-                        WHERE sr.budget_id = ba.source_budget_id
-                          AND sr.request_date <= allocation_decision.decision_date
-                        UNION
-                        SELECT NULLIF(TRIM(air.fund_code), '') AS fund_code
-                        FROM public.approval_import_rows air
-                        JOIN public.approval_import_batches aib
-                          ON aib.approval_import_id = air.approval_import_id
-                        WHERE air.source_budget_id = ba.source_budget_id
-                          AND air.validation_status = 'processed'
-                          AND aib.import_status IN ('completed','partially_processed')
-                          AND aib.confirmed_at <= allocation_decision.decision_date
-                    ) ref
-                    HAVING COUNT(DISTINCT ref.fund_code) = 1
-                ) historical_fund ON TRUE
-                WHERE ba.request_id = ANY(%s)
-                ORDER BY ba.request_id, ba.allocation_id
-            """, (ids,))
-                for a in cur.fetchall():
-                    allocations.setdefault(a["request_id"], []).append(_history_json_row(a))
+                allocations = _approval_history_allocations(cur, ids)
             cur.execute("SELECT entity_id, unit_entity FROM public.unit_entity ORDER BY unit_entity")
             entities = [_history_json_row(r) for r in cur.fetchall()]
             cur.execute("SELECT entity_id, biro_id, biro_name FROM public.biro ORDER BY biro_name")
@@ -4825,7 +4840,7 @@ def api_approval_history():
         items = []
         for row in rows:
             item = _history_json_row(row)
-            item["allocations"] = allocations.get(row["request_id"], [])
+            item["allocations"] = [_history_json_row(a) for a in allocations.get(row["request_id"], [])]
             items.append(item)
         return jsonify({"items":items, "summary":_history_json_row(summary),
             "filters":{"entities":entities,"biros":biros},
@@ -6228,7 +6243,7 @@ def _budget_export_file(user_mode=False, request_id=None, batch_id=None):
 # Mengikuti filter Riwayat Approval tanpa pembatasan pagination.
 # Tidak mengubah transaksi, status, atau budget_master.
 # ============================================================
-@app.route("/approval/export-history.xlsx", methods=["GET"])
+@app.route("/approval/export-history-audit.xlsx", methods=["GET"])
 def export_approval_history_audit():
     guard = approval_api_guard()
     if guard is not None:
@@ -6493,285 +6508,302 @@ def export_approval_history_audit():
 
 
 # ============================================================
-# EXPORT RIWAYAT APPROVAL - FORMAT APPROVAL / USER (READ ONLY)
-# Dua sheet sesuai format operasional, terpisah dari laporan audit.
-# Tidak digunakan sebagai template upload approval: tidak memuat
-# REQUEST_MAP atau metadata validasi untuk memproses keputusan.
+# EXPORT RIWAYAT APPROVAL TERPADU - USER + APPROVAL (READ ONLY)
+# Seluruh hasil filter, tanpa pagination. Bukan template impor.
 # ============================================================
+def _history_export_text(value):
+    if value is None:
+        return None
+    value = str(value).strip()
+    return None if value.lower() in ('', 'null', 'undefined', '—') else value
+
+
+def _history_export_mapping(row, allocation=None):
+    """Follow the preview's mapping precedence, preserving unknown donor values."""
+    import re
+    target = tuple(_history_export_text(row.get(key)) for key in
+                   ('fund_code', 'funds_center_code', 'commitment_item_code'))
+    if allocation is None:
+        return target
+    note = str(allocation.get('instruction') or '')
+
+    def snapshot(label):
+        match = re.search(
+            r'(?:^|\|\s*)' + label
+            + r' mapping:\s*Fund=([^;|]*);\s*Funds Center=([^;|]*);\s*Commitment Item=([^|]*)',
+            note, re.I)
+        return tuple(_history_export_text(x) for x in match.groups()) if match else None
+
+    source_snapshot = snapshot('Source')
+    source = source_snapshot or tuple(_history_export_text(allocation.get(key)) for key in
+                                     ('source_fund', 'source_fc', 'source_ci'))
+    fund_reference = not source[0] and bool(_history_export_text(allocation.get('source_fund')))
+    if fund_reference:
+        source = (_history_export_text(allocation['source_fund']), source[1], source[2])
+    target = snapshot('Target') or target
+    target = (target[0], target[1] or _history_export_text(allocation.get('target_fc')),
+              target[2] or _history_export_text(allocation.get('target_ci')))
+    m = re.match(r'^Tanggal realokasi:\s*(\d{4}-\d{2}-\d{2})\b', note, re.I)
+    try:
+        activity_date = date.fromisoformat(m.group(1)) if m else None
+    except ValueError:
+        activity_date = None
+    source_note = []
+    if not source_snapshot:
+        source_note.append('Mapping donor mengacu pada master/referensi yang tersedia.')
+    if (not source_snapshot or not source_snapshot[0]) and source[0]:
+        if allocation.get('source_fund_basis') == 'historical_unique_reference':
+            source_note.append('Fund donor: referensi historis unik, bukan snapshot transaksi.')
+        elif allocation.get('source_fund_basis') == 'confirmed_request_import':
+            source_note.append('Fund donor: impor yang telah diproses.')
+    if not all(source):
+        source_note.append('Mapping kosong: tidak tersedia atau tidak berlaku pada scope.')
+    return source, target, activity_date, ' '.join(source_note)
+
+
+def _history_export_amount(value):
+    """Do not equate missing/invalid historical values with zero."""
+    try:
+        amount = Decimal(str(value))
+        return amount if amount.is_finite() and amount >= 0 else None
+    except (InvalidOperation, ValueError, TypeError):
+        return None
+
+
+def _history_export_date(value, with_time=False):
+    # Match the timestamp displayed by the current preview (stored wall time).
+    # Remove tzinfo only because Excel cannot store timezone-aware datetimes.
+    if isinstance(value, datetime):
+        return value.replace(tzinfo=None) if with_time else value.date()
+    return value if isinstance(value, date) else None
+
+
+def _build_approval_history_workbook(records, allocations, filter_caption='Semua riwayat'):
+    """Generate an XLSX from actual requests, latest decisions and allocations."""
+    wb = Workbook()
+    ws_user = wb.active
+    ws_user.title = 'USER'
+    ws_approval = wb.create_sheet('APPROVAL')
+    user_headers = ['No.', 'Kode Pengajuan', 'Kode Batch', 'Tanggal', 'Pengusul', 'PIC',
+                    'Unit Entity', 'Biro', 'Profit Center', 'Cost Center',
+                    'CoA / GL Account', 'Nominal Pengajuan', 'Keterangan']
+    approval_headers = ['Kode Pengajuan', 'Kode Batch', 'Tanggal Aktivitas', 'PIC',
+                        'Approver', 'Keputusan Approval', 'Aktivitas', 'Instruction',
+                        'Unit Entity', 'Biro', 'Fund', 'Funds Center',
+                        'Commitment Item', 'Nominal', 'Tanggal Keputusan', 'Catatan']
+    user_rows, approval_rows = [], []
+    for i, rec in enumerate(records, 1):
+        rid = rec['request_id']
+        req_code = f'REQ-{int(rid):06d}'
+        batch_code = rec.get('batch_code')
+        if not batch_code and rec.get('batch_id') is not None:
+            batch_code = f"BXL-{int(rec['batch_id']):06d}"
+        req_amount = _history_export_amount(rec.get('request_amount'))
+        user_rows.append([
+            i, req_code, batch_code,
+            _history_export_date(rec.get('transaction_date')) or _history_export_date(rec.get('request_date')),
+            rec.get('requester_username'), rec.get('pic'), rec.get('unit_entity'),
+            rec.get('biro_name'), rec.get('input_profit_center'), rec.get('input_cost_center'),
+            rec.get('input_gl_account'), req_amount, rec.get('request_description')
+        ])
+        decision = rec.get('approval_decision')
+        status = rec.get('request_status')
+        decision_label = 'Approve with Open Budget' if decision == 'Open Budget' else decision
+        decision_time = _history_export_date(rec.get('decision_date'), True)
+        decision_day = _history_export_date(rec.get('decision_date'))
+        mapping = _history_export_mapping(rec)
+        entity, biro = rec.get('unit_entity'), rec.get('biro_name')
+
+        def emit(activity, sign=None, amount=None, mapped=mapping, activity_date=decision_day,
+                 unit=entity, bureau=biro, actor=rec.get('approval_username'), note=None):
+            approval_rows.append([
+                req_code, batch_code, activity_date, rec.get('pic'),
+                actor, decision_label,
+                activity, sign, unit, bureau, *mapped, amount, decision_time, note
+            ])
+
+        if status == 'Rejected':
+            emit('Pengajuan Ditolak', amount=Decimal('0'), note=rec.get('approval_instruction'))
+            continue
+        if status != 'Approved':
+            continue
+        valid_decision = decision in ('Approve', 'Open Budget', 'Approve with Reallocation')
+        # Same business meaning as the website: accepted request is approved in full.
+        # Old approved_amount values may express only the amount opened.
+        total_note = rec.get('approval_instruction') or ''
+        if not valid_decision:
+            total_note = ('Keputusan historis tidak tersedia/tidak konsisten. ' + total_note).strip()
+        emit('Total Pengajuan Disetujui', amount=req_amount, note=total_note or None)
+
+        lines = allocations.get(rid, [])
+        open_lines = [x for x in lines if x.get('allocation_type') == 'Open Budget']
+        donor_lines = [x for x in lines if str(x.get('allocation_type') or '').startswith('Reallocation ')]
+        def sum_lines(items):
+            amounts = [_history_export_amount(x.get('amount')) for x in items]
+            return None if any(v is None for v in amounts) else sum(amounts, Decimal('0'))
+
+        if decision in ('Open Budget', 'Approve with Reallocation') or lines:
+            opened = sum_lines(open_lines) if open_lines or (decision == 'Approve with Reallocation' and donor_lines) else None
+            moved = sum_lines(donor_lines) if donor_lines else (None if decision == 'Approve with Reallocation' else Decimal('0'))
+            remainder = req_amount - opened - moved if None not in (req_amount, opened, moved) else None
+            if remainder is not None and remainder < 0:
+                remainder = None
+            emit('Available Budget Awal', amount=remainder,
+                 note='Porsi pengajuan yang dipenuhi budget awal (total disetujui dikurangi Open Budget dan realokasi masuk).'
+                 if remainder is not None else 'Catatan pemenuhan tidak lengkap/tidak konsisten; nilai tidak dapat dipastikan.')
+            if open_lines:
+                for line in open_lines:
+                    _, target, _, _ = _history_export_mapping(rec, line)
+                    emit('Open Budget', '+', _history_export_amount(line.get('amount')), target,
+                         unit=line.get('target_unit_entity') or entity, bureau=line.get('target_biro') or biro,
+                         actor=line.get('allocation_username'), note=line.get('instruction'))
+            elif decision in ('Open Budget', 'Approve with Reallocation'):
+                emit('Open Budget', '+', opened,
+                     note='Tidak ada Open Budget pada catatan realokasi.' if opened == 0
+                     else 'Catatan Open Budget tidak tersedia.')
+            if decision == 'Approve with Reallocation' and not donor_lines:
+                emit('Realokasi Masuk', '+', None, note='Rincian realokasi tidak tersedia.')
+            for j, line in enumerate(donor_lines, 1):
+                source, target, activity_day, source_note = _history_export_mapping(rec, line)
+                amount = _history_export_amount(line.get('amount'))
+                actor = line.get('allocation_username')
+                # Only pairs, no additional aggregate realokasi row (avoid double counting).
+                emit(f'Realokasi Keluar (Donor {j})', '-', amount, source,
+                     activity_day or decision_day, line.get('source_unit_entity'),
+                     line.get('source_biro'), actor, source_note or None)
+                emit(f'Realokasi Masuk (Target {j})', '+', amount, target,
+                     activity_day or decision_day,
+                     line.get('target_unit_entity') or entity, line.get('target_biro') or biro,
+                     actor, 'Target pasangan donor yang sama.' +
+                     (' Mapping kosong: tidak tersedia atau tidak berlaku pada scope.' if not all(target) else ''))
+
+    def render(ws, title, headers, rows, widths, money_col, date_cols, note,
+               code_cols=(), wrap_cols=()):
+        from openpyxl.styles import Font, PatternFill, Border, Side, Alignment
+        from openpyxl.utils import get_column_letter
+        def set_cell(r, c, value):
+            cell = ws.cell(r, c, value)
+            # All strings (including + and -, codes, descriptions) are literal cells.
+            if isinstance(value, str):
+                cell.data_type = 's'
+            return cell
+        last = get_column_letter(len(headers))
+        ws.sheet_view.showGridLines = False
+        ws.sheet_view.zoomScale = 85
+        for r, value in [(1, title), (2, filter_caption), (3, note)]:
+            ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=len(headers))
+            cell = set_cell(r, 1, value)
+            cell.font = Font(name='Calibri', size=15 if r == 1 else 10, bold=r == 1, color='263445')
+            cell.alignment = Alignment(horizontal='center' if r == 1 else 'left', vertical='center', wrap_text=True)
+            if r == 1:
+                cell.fill = PatternFill('solid', fgColor='A9D18E')
+            ws.row_dimensions[r].height = (32 if r == 1 else 28)
+        for j, label in enumerate(headers, 1):
+            c = set_cell(4, j, label)
+            c.font = Font(name='Calibri', bold=True, size=11, color='263445')
+            c.fill = PatternFill('solid', fgColor='DCEBD8')
+            c.alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
+        ws.row_dimensions[4].height = 31
+        thin = Side(style='hair', color='DDE4DD')
+        for r, values in enumerate(rows, 5):
+            for j, value in enumerate(values, 1):
+                if value is not None and j in code_cols:
+                    value = str(value)
+                c = set_cell(r, j, value)
+                color = '263445'
+                bold = False
+                if ws.title == 'APPROVAL':
+                    if j in (8, money_col):
+                        color = '08783C' if values[7] == '+' else 'C8102E' if values[7] == '-' else color
+                    bold = values[6] == 'Total Pengajuan Disetujui' or j in (8, money_col)
+                c.font = Font(name='Calibri', size=11, color=color, bold=bold)
+                c.border = Border(bottom=thin)
+                if r % 2 == 0:
+                    c.fill = PatternFill('solid', fgColor='F5F8F5')
+                c.alignment = Alignment(horizontal='right' if j == money_col else 'center' if j in date_cols or j in code_cols else 'left',
+                                        vertical='center', wrap_text=j in wrap_cols)
+                if j == money_col:
+                    c.number_format = '#,##0.00' if value is not None and value != value.to_integral_value() else '#,##0'
+                elif j in date_cols:
+                    c.number_format = 'dd/mm/yyyy hh:mm:ss' if j == 15 else 'dd/mm/yyyy'
+                elif j in code_cols:
+                    c.number_format = '@'
+            ws.row_dimensions[r].height = 42 if any(len(str(values[j-1] or '')) > widths[j-1] for j in wrap_cols) else 22
+        for j, width in enumerate(widths, 1):
+            ws.column_dimensions[get_column_letter(j)].width = width
+        ws.freeze_panes = 'C5'
+        ws.auto_filter.ref = f'A4:{last}{max(4, ws.max_row)}'
+        ws.sheet_properties.pageSetUpPr.fitToPage = True
+        ws.page_setup.orientation = 'landscape'
+        ws.page_setup.fitToWidth = 1
+        ws.page_setup.fitToHeight = 0
+        ws.print_title_rows = '1:4'
+
+    render(ws_user, 'DATA PENGAJUAN USER — SILOG', user_headers, user_rows,
+           [7,18,18,15,34,25,28,34,19,19,20,24,65], 12, (4,),
+           'Satu baris per Request ID. Nominal Pengajuan adalah nilai input tersimpan.',
+           code_cols=(2,3,9,10,11), wrap_cols=(5,6,7,8,13))
+    render(ws_approval, 'DATA RIWAYAT APPROVAL — SILOG', approval_headers, approval_rows,
+           [18,18,16,25,25,30,34,14,28,34,17,19,22,24,25,75], 14, (3,15),
+           'Untuk total disetujui, filter Aktivitas = Total Pengajuan Disetujui. Untuk pemenuhan, jumlahkan Available Budget Awal, Open Budget dan Realokasi Masuk per request; jangan jumlahkan semua baris. Nilai kosong = tidak tersedia.',
+           code_cols=(1,2,8,11,12,13), wrap_cols=(4,5,6,7,9,10,16))
+    ws_approval['N4'].comment = Comment(
+        'Nominal adalah nilai positif. Instruction menentukan arah (+/-). '
+        'Baris total bukan tambahan budget; realokasi keluar dan masuk adalah satu pasangan.',
+        'SILOG')
+    ws_approval['O4'].comment = Comment('Tanggal dan waktu keputusan tersimpan, mengikuti tampilan Riwayat Approval.', 'SILOG')
+    return wb
+
+
+@app.route("/approval/export-history.xlsx", methods=["GET"])
 @app.route("/approval/export-history-format.xlsx", methods=["GET"])
 def export_approval_history_format():
-    """Read-only export of stored input, never synthetic approval instructions.
-
-    APPROVAL reflects rows from *processed* Excel approval imports only.
-    A row which is missing in the archive is shown as unavailable, NOT
-    reconstructed from the request amount or from allocation records.
-    """
     guard = approval_api_guard()
     if guard is not None:
         return guard
-
     try:
         kind, status, keyword, where, params = _approval_history_filters()
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
-    where_sql = " AND ".join(where)
-
     conn = None
     try:
         conn = get_db_connection()
+        # Single consistent read snapshot for requests and allocations.
+        conn.set_session(readonly=True, isolation_level='REPEATABLE READ', autocommit=False)
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            base = _approval_history_base(where)
             cur.execute(f"""
-                SELECT br.request_id, br.transaction_date, br.request_date,
-                       br.pic, br.input_profit_center, br.input_gl_account,
-                       br.input_cost_center, br.request_amount, br.request_description,
-                       br.request_status, br.batch_id,
-                       latest_decision.decision_date
-                FROM public.budget_request br
-                JOIN public.users u ON u.user_id = br.user_id
-                LEFT JOIN public.budget_request_batch bb ON bb.batch_id = br.batch_id
-                LEFT JOIN LATERAL (
-                    SELECT ad.decision_date, ad.decision
-                    FROM public.approval_decision ad
-                    WHERE ad.request_id = br.request_id
-                    ORDER BY ad.decision_date DESC, ad.approval_id DESC LIMIT 1
-                ) latest_decision ON TRUE
-                WHERE {' AND '.join(where)}
-                ORDER BY COALESCE(latest_decision.decision_date, br.request_date) DESC,
-                         br.request_id DESC
+                WITH filtered AS ({base}),
+                groups AS (
+                    SELECT group_key, MAX(COALESCE(decision_date,request_date)) AS group_date,
+                           MAX(request_id) AS group_order
+                    FROM filtered GROUP BY group_key
+                )
+                SELECT fr.* FROM filtered fr JOIN groups sg ON sg.group_key=fr.group_key
+                ORDER BY sg.group_date DESC NULLS LAST, sg.group_order DESC,
+                         fr.decision_date DESC NULLS LAST, fr.request_id DESC
             """, params)
             records = cur.fetchall()
-            request_ids = [int(rec['request_id']) for rec in records]
-            input_rows = {}
-            if request_ids:
-                # A completed import can hold several instructions per request.
-                # Pick the most recent processed import, never a new preview.
-                cur.execute("""
-                    SELECT air.request_id, air.excel_row_number,
-                           air.instruction, air.fund_code,
-                           air.funds_center_code, air.commitment_item_code,
-                           air.amount, air.source_budget_id,
-                           aib.uploaded_filename, aib.approval_import_id,
-                           aib.confirmed_at,
-                           donor_ue.unit_entity AS resolved_source_entity,
-                           donor_b.biro_name AS resolved_source_biro
-                    FROM public.approval_import_rows air
-                    JOIN public.approval_import_batches aib
-                      ON aib.approval_import_id = air.approval_import_id
-                    LEFT JOIN public.budget_master donor_bm
-                      ON donor_bm.budget_id = air.source_budget_id
-                    LEFT JOIN public.unit_entity donor_ue
-                      ON donor_ue.entity_id = donor_bm.entity_id
-                    LEFT JOIN public.biro donor_b
-                      ON donor_b.biro_id = donor_bm.biro_id
-                     AND donor_b.entity_id = donor_bm.entity_id
-                    WHERE air.request_id = ANY(%s)
-                      AND air.validation_status = 'processed'
-                      AND aib.import_status IN ('completed','partially_processed')
-                    ORDER BY air.request_id, aib.confirmed_at DESC NULLS LAST,
-                             aib.approval_import_id DESC, air.excel_row_number
-                """, (request_ids,))
-                for item in cur.fetchall():
-                    rid = int(item['request_id'])
-                    if rid not in input_rows:
-                        input_rows[rid] = {'import_id': item['approval_import_id'], 'rows': []}
-                    if input_rows[rid]['import_id'] == item['approval_import_id']:
-                        input_rows[rid]['rows'].append(item)
-
-        from datetime import timezone
+            allocations = _approval_history_allocations(cur, [int(r['request_id']) for r in records])
         from zoneinfo import ZoneInfo
-        from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
-        jakarta = ZoneInfo('Asia/Jakarta')
-
-        def local_date(value):
-            if isinstance(value, datetime):
-                if value.tzinfo is None:
-                    value = value.replace(tzinfo=timezone.utc)
-                return value.astimezone(jakarta).date()
-            if isinstance(value, date):
-                return value
-            return None
-
-        def excel_text(value):
-            if value is None:
-                return ''
-            value = str(value)
-            return "'" + value if value.lstrip().startswith(('=', '+', '-', '@')) else value
-
-        wb = Workbook()
-        ws_approval = wb.active
-        ws_approval.title = 'APPROVAL'
-        ws_user = wb.create_sheet('USER')
-        ws_notes = wb.create_sheet('KETERANGAN')
-        # First six fields retain the familiar, input-oriented order.
-        ws_approval.append([
-            'DATE', 'Instruction', 'FUND', 'FUNDS CENTER',
-            'COMMITMENT ITEM', 'AMOUNT', 'REQUEST ID',
-            'SOURCE ENTITY (resolved)', 'SOURCE BIRO (resolved)',
-            'SUMBER / CATATAN'
-        ])
-        ws_approval.append([
-            '(Tanggal keputusan sistem; BUKAN tanggal di Excel)',
-            '(+/- dari impor yang diproses)', '(Kode tersimpan dari impor)',
-            '(Kode tersimpan dari impor)', '(Kode tersimpan dari impor)',
-            '(Nominal instruksi impor; BUKAN request amount)',
-            '(ID pengajuan)', '(Donor dicocokkan dari budget_master)',
-            '(Donor dicocokkan dari budget_master)', '(Lihat sheet KETERANGAN)'
-        ])
-        ws_user.append([
-            'Tanggal', 'PIC', 'CoA / GL', 'Nominal', 'Ket',
-            'Cost Center', 'Profit Center', 'REQUEST ID', 'SUMBER DATA'
-        ])
-        ws_user.append([
-            '(Tanggal transaksi tersimpan; jika kosong: tanggal pengajuan)',
-            '(PIC tersimpan)', '(Input GL tersimpan)',
-            '(Nominal pengajuan, bukan nominal instruksi approval)',
-            '(Keterangan tersimpan)', '(Input Cost Center tersimpan)',
-            '(Input Profit Center tersimpan)', '(ID pengajuan)',
-            '(budget_request; bukan file mentah yang diunggah)'
-        ])
-
-        for rec in records:
-            rid = int(rec['request_id'])
-            date_approval = local_date(rec['decision_date'])
-            date_user = local_date(rec['transaction_date']) or local_date(rec['request_date'])
-            stored = input_rows.get(rid)
-            if stored:
-                for line in stored['rows']:
-                    # '+'/'-' are the *actual* numeric instructions from the
-                    # persisted Excel import. Do not replace with request_amount.
-                    ws_approval.append([
-                        date_approval, str(line['instruction']).strip(),
-                        excel_text(line['fund_code']),
-                        excel_text(line['funds_center_code']),
-                        excel_text(line['commitment_item_code']),
-                        float(line['amount']), f'REQ-{rid}',
-                        excel_text(line['resolved_source_entity']),
-                        excel_text(line['resolved_source_biro']),
-                        f"Impor #{line['approval_import_id']} | "
-                        f"{excel_text(line['uploaded_filename'])} | "
-                        f"baris asli {line['excel_row_number']}; "
-                        'SOURCE diresolusi dari budget donor saat ekspor; bukan teks Excel mentah'
-                        if str(line['instruction']).strip() == '-' else
-                        f"Impor #{line['approval_import_id']} | "
-                        f"{excel_text(line['uploaded_filename'])} | "
-                        f"baris asli {line['excel_row_number']}"
-                    ])
-            else:
-                # Explicit missing evidence is better than a fabricated '+' row.
-                ws_approval.append([
-                    date_approval, 'TIDAK TERSEDIA', '', '', '', None,
-                    f'REQ-{rid}', '', '',
-                    'Instruksi input asli tidak ditemukan pada impor Excel '
-                    'berstatus processed; tidak direkonstruksi dari hasil approval.'
-                ])
-            ws_user.append([
-                date_user, excel_text(rec['pic']),
-                excel_text(rec['input_gl_account']),
-                float(rec['request_amount']) if rec['request_amount'] is not None else None,
-                excel_text(rec['request_description']),
-                excel_text(rec['input_cost_center']),
-                excel_text(rec['input_profit_center']), f'REQ-{rid}',
-                'Data input tersimpan di budget_request; dapat dinormalisasi SILOG, bukan salinan file mentah'
-            ])
-
-        header_fill = PatternFill('solid', fgColor='C8102E')
-        guide_fill = PatternFill('solid', fgColor='FDECEF')
-        thin = Side(style='hair', color='E2E6ED')
-        for ws, widths, money_col in [
-            (ws_approval, [18,21,22,25,24,22,16,28,34,83], 6),
-            (ws_user, [18,23,22,24,53,25,25,16,69], 4)
-        ]:
-            ws.sheet_view.showGridLines = False
-            ws.freeze_panes = 'A3'
-            ws.sheet_view.zoomScale = 85
-            for col, width in enumerate(widths, 1):
-                ws.column_dimensions[get_column_letter(col)].width = width
-            ws.row_dimensions[1].height = 32
-            ws.row_dimensions[2].height = 43
-            for cell in ws[1]:
-                cell.fill = header_fill
-                cell.font = Font(name='Aptos', bold=True, color='FFFFFF', size=10)
-                cell.alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
-            for cell in ws[2]:
-                cell.fill = guide_fill
-                cell.font = Font(name='Aptos', color='8D3440', italic=True, size=9)
-                cell.alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
-            for cells in ws.iter_rows(min_row=3):
-                for cell in cells:
-                    cell.font = Font(name='Aptos', size=10, color='273445')
-                    cell.alignment = Alignment(vertical='center', wrap_text=cell.column in (5,10))
-                    cell.border = Border(bottom=thin)
-                    if cell.row % 2 == 0:
-                        cell.fill = PatternFill('solid', fgColor='F5F7FA')
-                cells[0].number_format = 'dd/mm/yyyy'
-                cells[money_col-1].number_format = '#,##0.00'
-                if ws.title == 'APPROVAL':
-                    cells[1].data_type = 's'
-            if ws.max_row >= 3:
-                ws.auto_filter.ref = f'A1:{get_column_letter(ws.max_column)}{ws.max_row}'
-
-        # A read-only provenance guide: never present reconstructed data as raw Excel input.
-        ws_notes.append(['BAGIAN', 'KOLOM / DATA', 'SUMBER YANG DIGUNAKAN', 'BATASAN / CARA MEMBACA'])
-        for line in [
-            ['APPROVAL', 'DATE', 'approval_decision.decision_date',
-             'Tanggal keputusan sistem (WIB). Tanggal yang diketik di Excel Approval asli tidak tersimpan pada kolom ini.'],
-            ['APPROVAL', 'Instruction, FUND, FUNDS CENTER, COMMITMENT ITEM, AMOUNT',
-             'approval_import_rows pada impor Excel yang sudah diproses',
-             'Nominal AMOUNT adalah instruksi + / - yang disimpan, BUKAN nominal pengajuan atau approved_amount.'],
-            ['APPROVAL', 'REQUEST ID', 'budget_request.request_id',
-             'Penghubung ke pengajuan. Bukan kolom wajib pada template impor yang sama.'],
-            ['APPROVAL', 'SOURCE ENTITY / SOURCE BIRO (resolved)',
-             'budget_master donor yang terhubung melalui source_budget_id',
-             'Identitas donor hasil pencocokan pada saat ekspor. Bukan bukti teks SOURCE yang diketik persis di file Excel asli.'],
-            ['APPROVAL', 'TIDAK TERSEDIA', 'Tidak ada baris impor processed yang bisa ditelusuri',
-             'Bukan instruksi Approval. Tidak boleh diartikan nol, tanda +, atau penolakan.'],
-            ['USER', 'Tanggal', 'budget_request.transaction_date; fallback request_date',
-             'Tanggal transaksi tersimpan; bila tidak ada digunakan tanggal pengajuan. Bukan jaminan format tanggal mentah Excel.'],
-            ['USER', 'PIC, CoA/GL, Nominal, Ket, Cost Center, Profit Center',
-             'Kolom input tersimpan pada budget_request',
-             'Menunjukkan data pengajuan yang disimpan/dinormalisasi sistem, bukan salinan byte-per-byte dari Excel sumber.'],
-            ['KEDUA SHEET', 'Keterkaitan', 'REQUEST ID',
-             'Cocokkan REQ-xx pada kedua sheet untuk membaca input pengusul dan instruksi approval yang terkait.'],
-            ['KEDUA SHEET', 'Batasan penggunaan', 'Arsip baca-saja',
-             'BUKAN template untuk diunggah ulang; tidak memuat REQUEST_MAP dan proses validasi impor.'],
-            ['AUDIT FINANSIAL', 'Hasil transaksi', 'File ekspor Riwayat Approval terpisah',
-             'Gunakan Riwayat Approval untuk keputusan akhir, Open Budget, Reallocation, Consume, serta saldo sebelum/sesudah.'],
-        ]:
-            ws_notes.append(line)
-        ws_notes.sheet_view.showGridLines = False
-        ws_notes.freeze_panes = 'A2'
-        ws_notes.sheet_view.zoomScale = 85
-        for col, width in enumerate([23, 55, 62, 112], 1):
-            ws_notes.column_dimensions[get_column_letter(col)].width = width
-        ws_notes.row_dimensions[1].height = 32
-        for cell in ws_notes[1]:
-            cell.fill = header_fill
-            cell.font = Font(name='Aptos', bold=True, color='FFFFFF', size=10)
-            cell.alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
-        for cells in ws_notes.iter_rows(min_row=2):
-            ws_notes.row_dimensions[cells[0].row].height = 42
-            for cell in cells:
-                cell.font = Font(name='Aptos', size=10, color='273445')
-                cell.alignment = Alignment(vertical='center', wrap_text=True)
-                cell.border = Border(bottom=thin)
-                if cell.row % 2 == 0:
-                    cell.fill = PatternFill('solid', fgColor='F5F7FA')
-        ws_notes.auto_filter.ref = f'A1:D{ws_notes.max_row}'
-
+        now = datetime.now(ZoneInfo('Asia/Jakarta'))
+        caption = (f"Jenis: {kind} | Status: {status} | Keputusan: {request.args.get('decision', 'ALL')} | "
+                   f"Periode: {request.args.get('from') or 'Semua'} s.d. {request.args.get('to') or 'Semua'} | "
+                   f"Pencarian: {keyword or 'Semua'} | {len(records)} pengajuan | Ekspor: {now:%d/%m/%Y %H:%M} WIB")
+        wb = _build_approval_history_workbook(records, allocations, caption)
         output = BytesIO()
         wb.save(output)
         output.seek(0)
-        return send_file(
-            output, as_attachment=True,
-            download_name=f'SILOG_Riwayat_Format_Approval_User_{datetime.now(jakarta):%Y%m%d_%H%M}.xlsx',
-            mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-        )
+        return send_file(output, as_attachment=True,
+                         download_name=f'SILOG_Riwayat_Approval_{now:%Y%m%d_%H%M}.xlsx',
+                         mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
     except psycopg2.Error:
-        app.logger.exception('Gagal mengekspor format Approval/User')
-        return jsonify({'error': 'Export format Approval/User gagal dibuat.'}), 500
+        app.logger.exception('Gagal mengekspor riwayat Approval terpadu')
+        return jsonify({'error': 'Laporan Riwayat Approval gagal dibuat.'}), 500
     finally:
         if conn is not None:
             conn.close()
+
 
 @app.route("/approval/export-budget.xlsx")
 def export_budget_approval_all():
