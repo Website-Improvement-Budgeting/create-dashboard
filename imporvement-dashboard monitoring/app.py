@@ -3987,7 +3987,7 @@ def api_approval_requests():
         where.append("br.entity_id = %s")
         params.append(int(entity_id))
     if biro_id:
-        where.append("u.biro_id = %s")
+        where.append("COALESCE(budget_biro.biro_id, b.biro_id) = %s")
         params.append(int(biro_id))
     if keyword:
         where.append("""(
@@ -4010,6 +4010,12 @@ def api_approval_requests():
                 SELECT COUNT(*)::integer AS total
                 FROM public.budget_request br
                 JOIN public.users u ON u.user_id = br.user_id
+                LEFT JOIN public.budget_master bm
+                    ON bm.budget_id = br.budget_id AND bm.entity_id = br.entity_id
+                LEFT JOIN public.biro budget_biro
+                    ON budget_biro.biro_id = bm.biro_id AND budget_biro.entity_id = bm.entity_id
+                LEFT JOIN public.biro b
+                    ON b.biro_id = u.biro_id AND b.entity_id = br.entity_id
                 LEFT JOIN public.commitment_item ci
                     ON ci.commitment_item_id = br.mapped_commitment_item_id
                 WHERE {where_sql}
@@ -4020,7 +4026,7 @@ def api_approval_requests():
                 SELECT
                     br.request_id,
                     br.entity_id,
-                    u.biro_id,
+                    COALESCE(budget_biro.biro_id, b.biro_id) AS biro_id,
                     br.request_date,
                     br.pic,
                     br.request_amount,
@@ -4035,7 +4041,7 @@ def api_approval_requests():
                     latest_decision.decision AS approval_decision,
                     u.username AS requester_username,
                     ue.unit_entity,
-                    b.biro_name,
+                    COALESCE(budget_biro.biro_name, b.biro_name) AS biro_name,
                     f.fund_code,
                     fc.funds_center_code,
                     ci.commitment_item_code,
@@ -4043,9 +4049,12 @@ def api_approval_requests():
                 FROM public.budget_request br
                 JOIN public.users u ON u.user_id = br.user_id
                 LEFT JOIN public.unit_entity ue ON ue.entity_id = br.entity_id
+                LEFT JOIN public.budget_master bm
+                    ON bm.budget_id = br.budget_id AND bm.entity_id = br.entity_id
+                LEFT JOIN public.biro budget_biro
+                    ON budget_biro.biro_id = bm.biro_id AND budget_biro.entity_id = bm.entity_id
                 LEFT JOIN public.biro b
-                    ON b.biro_id = u.biro_id
-                   AND b.entity_id = br.entity_id
+                    ON b.biro_id = u.biro_id AND b.entity_id = br.entity_id
                 LEFT JOIN public.fund f ON f.fund_id = br.mapped_fund_id
                 LEFT JOIN public.funds_center fc
                     ON fc.funds_center_id = br.mapped_funds_center_id
@@ -4112,7 +4121,7 @@ def api_approval_request_detail(request_id):
                     br.*,
                     u.username AS requester_username,
                     ue.unit_entity,
-                    b.biro_name,
+                    COALESCE(budget_biro.biro_name, b.biro_name) AS biro_name,
                     f.fund_code,
                     fc.funds_center_code,
                     ci.commitment_item_code,
@@ -4134,6 +4143,10 @@ def api_approval_request_detail(request_id):
                 LEFT JOIN public.commitment_item ci
                     ON ci.commitment_item_id = br.mapped_commitment_item_id
                 LEFT JOIN public.budget_master bm ON bm.budget_id = br.budget_id
+                LEFT JOIN public.biro budget_biro
+                    ON budget_biro.biro_id = bm.biro_id
+                   AND budget_biro.entity_id = bm.entity_id
+                   AND bm.entity_id = br.entity_id
                 WHERE br.request_id = %s
                 LIMIT 1
             """, (request_id,))
@@ -4156,6 +4169,9 @@ def api_approval_request_detail(request_id):
             """, (request_id,))
             decisions = cursor.fetchall()
 
+            # Histori lama kadang tidak menyimpan snapshot mapping pada instruction.
+            # Resolve donor dan target dari budget_master tanpa mengubah transaksi.
+            decision_time = decisions[0]["decision_date"] if decisions else None
             cursor.execute("""
                 SELECT
                     ba.allocation_id,
@@ -4164,11 +4180,75 @@ def api_approval_request_detail(request_id):
                     ba.instruction,
                     ba.source_budget_id,
                     ba.target_budget_id,
-                    ba.approved_by
+                    ba.approved_by,
+                    sue.unit_entity AS source_unit_entity,
+                    sbiro.biro_name AS source_biro,
+                    sfc.funds_center_code AS source_fc,
+                    sci.commitment_item_code AS source_ci,
+                    CASE WHEN exact_fund.fund_count > 1 THEN NULL
+                         ELSE COALESCE(exact_fund.fund_code, historical_fund.fund_code)
+                    END AS source_fund,
+                    CASE
+                        WHEN exact_fund.fund_count > 1 THEN NULL
+                        WHEN exact_fund.fund_code IS NOT NULL THEN 'confirmed_request_import'
+                        WHEN historical_fund.fund_code IS NOT NULL THEN 'historical_unique_reference'
+                        ELSE NULL
+                    END AS source_fund_basis,
+                    tue.unit_entity AS target_unit_entity,
+                    tbiro.biro_name AS target_biro,
+                    tfc.funds_center_code AS target_fc,
+                    tci.commitment_item_code AS target_ci
                 FROM public.budget_allocation ba
+                LEFT JOIN public.budget_master sb ON sb.budget_id = ba.source_budget_id
+                LEFT JOIN public.unit_entity sue ON sue.entity_id = sb.entity_id
+                LEFT JOIN public.biro sbiro
+                  ON sbiro.biro_id = sb.biro_id AND sbiro.entity_id = sb.entity_id
+                LEFT JOIN public.funds_center sfc ON sfc.funds_center_id = sb.funds_center_id
+                LEFT JOIN public.commitment_item sci ON sci.commitment_item_id = sb.commitment_item_id
+                LEFT JOIN public.budget_master tb ON tb.budget_id = ba.target_budget_id
+                LEFT JOIN public.unit_entity tue ON tue.entity_id = tb.entity_id
+                LEFT JOIN public.biro tbiro
+                  ON tbiro.biro_id = tb.biro_id AND tbiro.entity_id = tb.entity_id
+                LEFT JOIN public.funds_center tfc ON tfc.funds_center_id = tb.funds_center_id
+                LEFT JOIN public.commitment_item tci ON tci.commitment_item_id = tb.commitment_item_id
+                -- Fund is not a key of budget_master. First try the actual processed
+                -- import for this request and donor; never borrow the target's Fund.
+                LEFT JOIN LATERAL (
+                    SELECT MIN(NULLIF(TRIM(air.fund_code), '')) AS fund_code,
+                           COUNT(DISTINCT NULLIF(TRIM(air.fund_code), '')) AS fund_count
+                    FROM public.approval_import_rows air
+                    JOIN public.approval_import_batches aib
+                      ON aib.approval_import_id = air.approval_import_id
+                    WHERE air.request_id = ba.request_id
+                      AND air.source_budget_id = ba.source_budget_id
+                      AND air.validation_status = 'processed'
+                      AND aib.import_status IN ('completed','partially_processed')
+                ) exact_fund ON TRUE
+                -- A legacy manual donor may only have a historical request reference.
+                -- Offer it only when there is exactly one distinct prior Fund code.
+                LEFT JOIN LATERAL (
+                    SELECT MIN(ref.fund_code) AS fund_code
+                    FROM (
+                        SELECT NULLIF(TRIM(f.fund_code), '') AS fund_code
+                        FROM public.budget_request sr
+                        JOIN public.fund f ON f.fund_id = sr.mapped_fund_id
+                        WHERE sr.budget_id = ba.source_budget_id
+                          AND sr.request_date <= %s
+                        UNION
+                        SELECT NULLIF(TRIM(air.fund_code), '') AS fund_code
+                        FROM public.approval_import_rows air
+                        JOIN public.approval_import_batches aib
+                          ON aib.approval_import_id = air.approval_import_id
+                        WHERE air.source_budget_id = ba.source_budget_id
+                          AND air.validation_status = 'processed'
+                          AND aib.import_status IN ('completed','partially_processed')
+                          AND aib.confirmed_at <= %s
+                    ) ref
+                    HAVING COUNT(DISTINCT ref.fund_code) = 1
+                ) historical_fund ON TRUE
                 WHERE ba.request_id = %s
                 ORDER BY ba.allocation_id
-            """, (request_id,))
+            """, (decision_time, decision_time, request_id))
             allocations = cursor.fetchall()
 
         def serialize(row_data):
@@ -4658,13 +4738,17 @@ def api_approval_batch_detail(batch_id):
                     br.pic,
                     u.username AS requester_username,
                     ue.unit_entity,
-                    b.biro_name,
+                    COALESCE(budget_biro.biro_name, b.biro_name) AS biro_name,
                     ci.commitment_item_code,
                     ci.commitment_item_name,
                     latest_decision.decision AS approval_decision
                 FROM public.budget_request br
                 JOIN public.users u ON u.user_id = br.user_id
                 LEFT JOIN public.unit_entity ue ON ue.entity_id = br.entity_id
+                LEFT JOIN public.budget_master bm
+                    ON bm.budget_id = br.budget_id AND bm.entity_id = br.entity_id
+                LEFT JOIN public.biro budget_biro
+                    ON budget_biro.biro_id = bm.biro_id AND budget_biro.entity_id = bm.entity_id
                 LEFT JOIN public.biro b
                     ON b.biro_id = u.biro_id AND b.entity_id = br.entity_id
                 LEFT JOIN public.commitment_item ci

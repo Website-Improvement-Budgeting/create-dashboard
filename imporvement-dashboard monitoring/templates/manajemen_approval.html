@@ -378,23 +378,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,Bl
   .ma-budget-grid .ma-modal-value{font-size:12px}
 }
 
-/* Form realokasi per baris — ukuran mengikuti Informasi Mapping/Kondisi Anggaran */
-.ma-reallocation-list{display:flex;flex-direction:column;gap:12px}
-.ma-reallocation-card{border:1px solid #e6e9ef;border-radius:10px;background:#fff;padding:14px}
-.ma-reallocation-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px 14px}
-.ma-reallocation-field{min-width:0}
-.ma-reallocation-field label{display:block;margin:0 0 6px;color:#687386;font-size:10px;font-weight:750}
-.ma-reallocation-field .form-control,.ma-reallocation-field .form-select{width:100%;height:39px;min-height:39px;border:1px solid #dfe3ea;border-radius:8px;padding:7px 10px;font-size:11px;color:#394252;background-color:#fff}
-.ma-reallocation-field .form-control:focus,.ma-reallocation-field .form-select:focus{border-color:#ed777b;box-shadow:0 0 0 3px #ed1c2412}
-.ma-reallocation-field .form-control[readonly]{background:#f7f8fa;color:#394252;font-weight:700}
-.ma-reallocation-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-.ma-reallocation-card-title{font-size:11px;font-weight:800;color:#394252}
-.ma-reallocation-remove{border:1px solid #f0c5c8;background:#fff;color:#c81921;border-radius:8px;padding:6px 10px;font-size:10px;font-weight:700}
-.ma-reallocation-remove:hover{background:#fff0f1}
-.ma-reallocation-field [data-role="validation"]{display:block;font-size:10px;line-height:1.45}
-@media(max-width:800px){.ma-reallocation-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.ma-reallocation-grid{grid-template-columns:1fr}.ma-reallocation-card{padding:11px}}
-
 /* Tab Approval Satuan / Approval Batch */
 .ma-mode-tabs{display:flex;gap:8px;margin:0 0 16px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:12px;width:max-content;max-width:100%}
 .ma-mode-tab{border:0;background:transparent;color:#667085;border-radius:9px;padding:10px 17px;font-size:12px;font-weight:750}
@@ -409,8 +392,18 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,Bl
 .ma-batch-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line)}
 .ma-batch-actions .hint{font-size:11px;color:#778191}
 @media(max-width:700px){.ma-batch-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.ma-mode-tabs{width:100%}.ma-mode-tab{flex:1;padding:10px 8px}.ma-batch-actions{align-items:stretch;flex-direction:column}}
-#batchApprovalToolbar{display:none!important}
-#singleSelectHeader,#requestRows tr td:first-child{display:none}
+/* Daftar Approval Satuan: enam kolom informasi dan satu kolom aksi. */
+#singleApprovalPanel .ma-table{min-width:1000px;table-layout:fixed}
+#singleApprovalPanel .ma-table thead th{
+  white-space:normal;
+  text-align:center !important;
+  vertical-align:middle !important;
+}
+#singleApprovalPanel .ma-table td{overflow-wrap:anywhere;vertical-align:middle}
+#singleApprovalPanel .ma-table td:nth-child(n+4){text-align:center}
+#singleApprovalPanel .ma-pill{white-space:normal;justify-content:center;text-align:center}
+#singleApprovalPanel .ma-table td:last-child{padding-left:5px;padding-right:5px}
+#singleApprovalPanel .ma-table td:last-child .ma-detail-btn{white-space:nowrap}
 
 
 
@@ -484,16 +477,7 @@ body,body button,body input,body select,body textarea,body table{font-family:var
 .ma-step-subtitle{font-size:12px;line-height:1.55;color:#657386;margin-bottom:13px}
 .ma-step-value-number{font-size:15px}
 .ma-step-locked{font-size:11px;line-height:1.5;padding:8px 11px;margin-top:12px}
-.ma-reallocation-card{padding:16px;border-color:#e5e9ef}
-.ma-reallocation-card-title{font-size:13px;font-weight:700}
-.ma-reallocation-field label{font-size:12px;font-weight:650;color:#556171;margin-bottom:7px}
-.ma-reallocation-field .form-control,.ma-reallocation-field .form-select{font-size:12px;min-height:40px;height:40px;padding:8px 11px}
-.ma-reallocation-remove{font-size:11px}
-.ma-reallocation-field [data-role="validation"]{font-size:11px;line-height:1.5}
-.ma-reallocation-field[hidden]{display:none!important}
-.ma-reallocation-field[data-role="validation-wrap"]{padding:9px 11px;background:#f6f8fa;border:1px solid #e7ebef;border-radius:8px}
-.ma-reallocation-field[data-role="validation-wrap"]:has(.text-success){background:#edf8f2;border-color:#d8ecdf}
-.ma-reallocation-field[data-role="validation-wrap"]:has(.text-danger){background:#fff1f2;border-color:#f5d9dc}
+
 .ma-history-filtergroup label,.ma-filters.ma-history-toolbar .ma-history-filtergroup label{font-size:11px}
 .ma-filters.ma-history-toolbar select.ma-history-select{font-size:12px}
 .ma-filters.ma-history-toolbar .ma-history-apply,.ma-filters.ma-history-toolbar .ma-history-reset{font-size:12px}
@@ -632,33 +616,289 @@ body,body button,body input,body select,body textarea,body table{font-family:var
   margin: 0;
 }
 
-/* Reallocation inline table — compact SAP-like approval entry */
-#detailModal .modal-dialog.modal-xl{width: min(96vw, 1500px);max-width: min(96vw, 1500px)}
-#detailModal .modal-body{overflow-x:hidden}
-.ma-reallocation-table-wrap{display:block;width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;border:1px solid #e1e6ed;border-radius:8px;background:#fff;scrollbar-gutter:stable}
-.ma-reallocation-table{width:100%;min-width:980px;table-layout:auto;border-collapse:separate;border-spacing:0;font-size:11px}
-.ma-reallocation-table th{background:#f4f6f9;color:#596579;font-size:10px;font-weight:750;text-align:left;padding:10px 8px;border-bottom:1px solid #e1e6ed;white-space:nowrap}
-.ma-reallocation-table td{padding:9px 7px;border-bottom:1px solid #edf0f4;vertical-align:middle;background:#fff}
-.ma-reallocation-table tbody tr:hover td{background:#fcfcfd}
-.ma-reallocation-table tr:last-child td{border-bottom:0}
-.ma-reallocation-table input,.ma-reallocation-table select{display:block;width:100%;min-width:0;height:35px;border:1px solid #dfe4eb;border-radius:5px;padding:6px 7px;font-size:10.5px;color:#344054;background:#fff;box-sizing:border-box}
-.ma-reallocation-table input[readonly]{background:#f7f8fa;font-weight:650;color:#475467}
-.ma-reallocation-table .ma-col-date{width:130px;min-width:130px}.ma-reallocation-table .ma-col-entity{width:270px;min-width:270px}.ma-reallocation-table .ma-col-code{width:145px;min-width:145px}.ma-reallocation-table .ma-col-instruction{width:190px;min-width:190px}.ma-reallocation-table .ma-col-amount{width:150px;min-width:150px}
-.ma-reallocation-table th:last-child,.ma-reallocation-table td:last-child{width:92px;min-width:92px}
-.ma-row-actions{display:flex;gap:5px;white-space:nowrap}
-@media(min-width:1200px){.ma-reallocation-table{min-width:1450px}}
-.ma-reallocation-table .ma-row-status td{padding:5px 10px 9px;background:#fbfcfd;border-bottom:1px solid #e9edf2}
-.ma-reallocation-table .ma-row-status small{display:block;white-space:normal;line-height:1.4;font-size:10px}
-.ma-reallocation-table .ma-row-actions{justify-content:center}
-.ma-reallocation-table [data-role="entity"]{min-width:260px!important;width:260px!important}
-.ma-reallocation-table [data-role="validation"]{display:block;max-width:100%}
-.ma-row-actions{display:flex;gap:5px;white-space:nowrap}
-.ma-row-icon{width:30px;height:30px;border:1px solid #d9e0e8;border-radius:6px;background:#fff;color:#475467;display:inline-flex;align-items:center;justify-content:center}
-.ma-row-icon.add{color:#168253;border-color:#b9dfcc}.ma-row-icon.remove{color:#c52b35;border-color:#f0c5c8}
-.ma-reallocation-status{font-size:10px;color:#667085;padding:8px 2px 0}
-.ma-reallocation-summary-live{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px;padding:12px;border:1px solid #e5e9ef;border-radius:9px;background:#f9fafb}
-.ma-reallocation-summary-live .label{font-size:10px;color:#667085}.ma-reallocation-summary-live .value{font-size:14px;font-weight:800;color:#344054;margin-top:3px;font-variant-numeric:tabular-nums}.ma-reallocation-summary-live .value.warn{color:#b4232c}.ma-reallocation-summary-live .value.ok{color:#168253}
-@media(max-width:650px){.ma-reallocation-summary-live{grid-template-columns:1fr}}
+/* Approval Satuan: tahap realokasi mengikuti lebar isi Tindakan Approval. */
+#detailModal .modal-dialog.modal-xl {
+  width: min(96vw, 1500px);
+  max-width: min(96vw, 1500px);
+  margin-left: auto;
+  margin-right: auto;
+}
+#detailModal .modal-body { overflow-x: hidden; }
+
+#detailModal .ma-action-panel,
+#detailModal .ma-action-form,
+#reallocationSourceWrap,
+#reallocationSourceWrap .ma-two-step,
+#reallocationSourceWrap .ma-step-card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+#reallocationSourceWrap .ma-two-step {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 0;
+}
+/* Tanpa kartu bertingkat: cukup judul, isi dan garis pemisah. */
+#reallocationSourceWrap .ma-step-card {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+#reallocationSourceWrap .ma-step-card + .ma-step-card {
+  border-top: 1px solid #eadde0;
+  padding-top: 16px;
+}
+#reallocationSourceWrap .ma-step-subtitle,
+#reallocationSourceWrap .ma-step-values,
+#reallocationSourceWrap .ma-step-locked {
+  margin-left: 0;
+}
+#reallocationSourceWrap .ma-step-values {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+#reallocationSourceWrap .ma-step-locked {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+/* Kolom sama lebar; tanggal, entity, biro, CI, nominal dan aksi sebaris. */
+.ma-reallocation-table-wrap {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.ma-reallocation-table {
+  width: 100%;
+  min-width: 720px;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.ma-reallocation-table.has-funds-center { min-width: 840px; }
+/* Label tepat di tengah setiap kolom donor. */
+.ma-reallocation-table th {
+  background: transparent;
+  color: #687587;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  padding: 9px 5px 9px;
+  border-bottom: 1px solid #dfe4ec;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ma-reallocation-table td {
+  padding: 8px 5px 8px;
+  vertical-align: middle;
+}
+
+/* Gunakan tampilan flat rounded yang sama dengan filter Status Pengajuan. */
+#detailModal .ma-reallocation-table input:not([type="hidden"]),
+#detailModal .ma-reallocation-table select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 46px;
+  border: 1px solid #dfe4ec;
+  border-radius: 12px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #394252;
+  background-color: #fff;
+  box-shadow: none;
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+  box-sizing: border-box;
+}
+#detailModal .ma-reallocation-table select {
+  padding-right: 25px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  background-size: 14px 14px;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+#detailModal .ma-reallocation-table input:not([type="hidden"]):focus,
+#detailModal .ma-reallocation-table select:focus {
+  border-color: #ed777b;
+  box-shadow: 0 0 0 3px #ed1c2412;
+}
+#detailModal .ma-reallocation-table input::placeholder {
+  color: #8791a1;
+  font-weight: 500;
+  opacity: 1;
+}
+#detailModal .ma-reallocation-table input[readonly] {
+  background-color: #fff;
+  color: #687587;
+  cursor: default;
+}
+#detailModal .ma-reallocation-table select:disabled {
+  background-color: #fff;
+  color: #8791a1;
+  cursor: not-allowed;
+  opacity: 1;
+  -webkit-text-fill-color: #8791a1;
+}
+/* Pusatkan teks tanggal, termasuk native date control milik Safari. */
+#detailModal .ma-reallocation-table input[type="date"] {
+  position: relative;
+  display: block;
+  padding: 0 12px;
+  text-align: center;
+  line-height: 44px;
+}
+#detailModal .ma-reallocation-table input[type="date"]::-webkit-date-and-time-value {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  text-align: center;
+  line-height: 44px;
+}
+#detailModal .ma-reallocation-table input[type="date"]::-webkit-datetime-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 44px;
+  padding: 0;
+  line-height: 44px;
+}
+#detailModal .ma-reallocation-table input[type="date"]::-webkit-calendar-picker-indicator {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+}
+#detailModal .ma-reallocation-table input[type="number"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+#detailModal .ma-reallocation-table input[type="number"]::-webkit-inner-spin-button,
+#detailModal .ma-reallocation-table input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.ma-reallocation-table input[type="hidden"] { display: none; }
+.ma-reallocation-table .ma-row-status td {
+  padding: 0 0 9px;
+  border-bottom: 1px solid #e9edf2;
+}
+.ma-reallocation-table .ma-row-status small {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+  font-size: 11px;
+}
+.ma-row-actions {
+  display: flex;
+  gap: 5px;
+  min-width: 0;
+  width: 100%;
+}
+.ma-row-icon {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 46px;
+  border: 1px solid #d9e0e8;
+  border-radius: 12px;
+  background: #fff;
+  color: #475467;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.ma-row-icon.add { color: #168253; border-color: #b9dfcc; }
+.ma-row-icon.remove { color: #c52b35; border-color: #f0c5c8; }
+.ma-reallocation-status { font-size: 11px; color: #667085; padding: 8px 0 0; }
+.ma-reallocation-summary-live {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px 0 0;
+  border-top: 1px solid #eadde0;
+}
+.ma-reallocation-summary-live .label { font-size: 12px; color: #667085; }
+.ma-reallocation-summary-live .value {
+  font-size: 15px;
+  font-weight: 800;
+  color: #344054;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.ma-reallocation-summary-live .value.warn { color: #b4232c; }
+.ma-reallocation-summary-live .value.ok { color: #168253; }
+#reallocationSourceWrap .ma-step-value-number { overflow-wrap: anywhere; }
+@media (max-width: 650px) {
+  #reallocationSourceWrap .ma-step-values,
+  .ma-reallocation-summary-live { grid-template-columns: 1fr; }
+}
+
+
+/* Riwayat pada Detail Pengajuan — selaras dengan Approval Satuan. */
+.ma-approval-history-section { min-width:0; }
+.ma-approval-history-wrap { width:100%; max-width:100%; overflow-x:auto; }
+.ma-approval-history-table {
+  width:100%; min-width:850px; table-layout:fixed;
+  border-collapse:collapse; font-size:12px; color:#344054;
+}
+/* Seluruh tabel riwayat memakai grid kolom yang sama. */
+.ma-approval-history-table col { width:14.2857142857%; }
+.ma-approval-history-table th {
+  background:transparent; color:#687587; font-size:12px; font-weight:700;
+  text-align:center; vertical-align:middle; padding:9px 8px;
+  border-bottom:1px solid #dfe4ec; overflow-wrap:anywhere;
+}
+.ma-approval-history-table td {
+  text-align:center; vertical-align:middle; padding:12px 8px;
+  border-bottom:1px solid #e9edf2; overflow-wrap:anywhere; line-height:1.5;
+}
+.ma-approval-history-table tbody tr:nth-child(even) { background:#fafbfc; }
+.ma-history-subtitle { color:#394252; font-size:13px; font-weight:700; margin:18px 0 6px; }
+.ma-history-explanation { font-size:11px; line-height:1.55; color:#687587; margin-top:10px; }
+.ma-history-intro { margin:0 0 9px; }
+.ma-history-money,.ma-history-amount { font-weight:700; font-variant-numeric:tabular-nums; }
+.ma-history-sign { display:inline-flex; align-items:center; justify-content:center; min-width:25px; padding:2px 6px; border-radius:6px; font-weight:800; }
+.ma-history-sign.in { color:#18764e; background:#e8f6ef; }
+.ma-history-sign.out { color:#bd2935; background:#ffedef; }
+.ma-history-sign.neutral { color:#687587; }
+.ma-history-amount.in { color:#18764e; }
+.ma-history-amount.out { color:#bd2935; }
+.ma-history-total {
+  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;
+  gap:8px; padding:12px 0 0; color:#344054; font-size:12px; font-weight:700;
+}
+.ma-history-total strong { color:#18764e; font-size:15px; }
+
+
+/* Riwayat keputusan dan alokasi dibuka saat pengguna memilih judulnya. */
+.ma-history-details > summary {
+  display:flex; align-items:center; justify-content:space-between;
+  gap:12px; cursor:pointer; list-style:none;
+}
+.ma-history-details > summary::-webkit-details-marker { display:none; }
+.ma-history-details > summary h3 { margin:0; }
+.ma-history-details > summary:focus-visible { outline:2px solid #ed777b; outline-offset:4px; border-radius:4px; }
+.ma-history-chevron { color:#687587; transition:transform .2s ease; }
+.ma-history-details[open] .ma-history-chevron { transform:rotate(180deg); }
+.ma-history-details[open] > summary { margin-bottom:14px; }
+.ma-history-party { display:block; font-size:11px; color:#687587; margin:4px 0 0; line-height:1.5; }
 
 </style>
 </head>
@@ -722,16 +962,16 @@ body,body button,body input,body select,body textarea,body table{font-family:var
   </div>
   <div class="ma-mode-tabs" role="tablist" aria-label="Jenis approval">
     <button type="button" class="ma-mode-tab active" id="singleModeTab" role="tab" aria-selected="true"><i class="bi bi-file-earmark-text me-1"></i>Approval Satuan</button>
-    <button type="button" class="ma-mode-tab" id="batchModeTab" role="tab" aria-selected="false"><i class="bi bi-files me-1"></i>Approval Batch Excel</button>
+    <button type="button" class="ma-mode-tab" id="batchModeTab" role="tab" aria-selected="false"><i class="bi bi-files me-1"></i>Approval Pengajuan Excel</button>
     <button type="button" class="ma-mode-tab" id="historyModeTab" role="tab" aria-selected="false"><i class="bi bi-clock-history me-1"></i>Riwayat Approval</button>
   </div>
   <div class="ma-panel" id="singleApprovalPanel">
-    <div class="ma-panel-head"><div><h2>Daftar Pengajuan Budget</h2><p></p></div><div class="ma-toolbar-actions"><button class="ma-refresh" type="button" id="refreshSingleBtn"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button></div></div>
+    <div class="ma-panel-head"><div><h2>Approval Pengajuan Satuan</h2><p></p></div><div class="ma-toolbar-actions"><button class="ma-refresh" type="button" id="refreshSingleBtn"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button></div></div>
     <div class="ma-filters ma-history-toolbar">
       <label class="ma-search-wrap ma-history-search" for="searchInput">
         <i class="bi bi-search"></i>
         <input class="ma-search-input" id="searchInput" type="search"
-               placeholder="Cari Request ID, PIC, Pengusul, Commitment Item..." autocomplete="off">
+               placeholder="Cari berdasarkan Request ID, PIC, Commitment Item..." autocomplete="off">
       </label>
       <div class="ma-history-filterbar">
         <div class="ma-history-filtergroup">
@@ -748,17 +988,11 @@ body,body button,body input,body select,body textarea,body table{font-family:var
       </div>
     </div>
 
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3" id="batchApprovalToolbar">
-      <div class="small text-secondary"><strong id="batchSelectedCount">0 pengajuan dipilih</strong> · Batch hanya menerima pengajuan Pending dengan Available Budget mencukupi.</div>
-      <div class="d-flex align-items-center gap-2">
-        <button class="ma-reset-btn" id="clearBatchSelection" type="button">Bersihkan Pilihan</button>
-        <button class="ma-action-submit" id="batchApproveButton" type="button" disabled><i class="bi bi-check2-all me-1"></i>Batch Approval</button>
-      </div>
-    </div>
     <div class="ma-table-wrap">
       <table class="ma-table">
-        <thead><tr><th id="singleSelectHeader" style="width:42px"><input type="checkbox" id="selectCurrentPage" aria-label="Pilih semua pengajuan Pending di halaman ini"></th><th>Request ID / Tanggal</th><th>Pengusul / PIC</th><th>Unit Entity / Biro</th><th>Commitment Item</th><th>Request Amount</th><th>Shortage</th><th>Budget Status</th><th>Approval Decision</th><th>Request Status</th><th>Aksi</th></tr></thead>
-        <tbody id="requestRows"><tr><td colspan="11" class="ma-loading"><i class="bi bi-arrow-repeat me-1"></i>Memuat pengajuan...</td></tr></tbody>
+        <colgroup><col style="width:15%"><col style="width:17%"><col style="width:20%"><col style="width:14%"><col style="width:11%"><col style="width:14%"><col style="width:9%"></colgroup>
+        <thead><tr><th scope="col">Request ID / Tanggal</th><th scope="col">Pengusul / PIC</th><th scope="col">Unit Entity / Biro</th><th scope="col">Total Nominal</th><th scope="col">Status Pengajuan</th><th scope="col">Keputusan Approval</th><th scope="col">Aksi</th></tr></thead>
+        <tbody id="requestRows"><tr><td colspan="7" class="ma-loading"><i class="bi bi-arrow-repeat me-1"></i>Memuat pengajuan...</td></tr></tbody>
       </table>
     </div>
     <div class="ma-footer">
@@ -818,7 +1052,7 @@ body,body button,body input,body select,body textarea,body table{font-family:var
       </div>
       <div id="approvalExcelPreviewSummary" class="mt-3"></div>
       <div class="table-responsive mt-2" id="approvalExcelPreviewWrap" style="display:none">
-        <table class="ma-table"><thead><tr><th>Request ID</th><th>Baris</th><th>Instruksi</th><th>Nominal</th><th>Status</th><th>Keterangan</th></tr></thead><tbody id="approvalExcelPreviewBody"></tbody></table>
+        <table class="ma-table"><thead><tr><th>Request ID</th><th>Baris</th><th>Keterangan</th><th>Nominal</th><th>Status</th><th>Keterangan</th></tr></thead><tbody id="approvalExcelPreviewBody"></tbody></table>
       </div>
       <div class="d-flex justify-content-end mt-3">
         <button type="button" class="ma-action-submit" id="approvalExcelConfirmButton" disabled><i class="bi bi-check2-circle me-1"></i>Konfirmasi Approval</button>
@@ -873,64 +1107,6 @@ const money = v => v === null || v === undefined || v === '' ? '—' : new Intl.
 const esc = s => String(s ?? '—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const statusClass = s => s==='Pending'?'p-pending':s==='Approved'?'p-approved':s==='Rejected'?'p-rejected':'p-review';
 const budgetClass = s => s==='Insufficient'?'p-insufficient':s==='Sufficient'?'p-sufficient':'p-review';
-
-const selectedBatchRequestIds = new Set();
-function updateBatchSelectionUI(){
- const count=selectedBatchRequestIds.size;
- const countEl=document.getElementById('batchSelectedCount');
- const button=document.getElementById('batchApproveButton');
- if(countEl) countEl.textContent=`${count} pengajuan dipilih`;
- if(button) button.disabled=count===0;
-}
-function bindBatchSelectionEvents(){
- document.querySelectorAll('.batch-request-checkbox').forEach(box=>{
-   box.addEventListener('change',()=>{
-     const id=Number(box.dataset.requestId);
-     if(box.checked) selectedBatchRequestIds.add(id); else selectedBatchRequestIds.delete(id);
-     updateBatchSelectionUI();
-     const boxes=[...document.querySelectorAll('.batch-request-checkbox')];
-     const all=document.getElementById('selectCurrentPage');
-     if(all) all.checked=boxes.length>0 && boxes.every(x=>x.checked);
-   });
- });
- const selectAll=document.getElementById('selectCurrentPage');
- if(selectAll){
-   const boxes=[...document.querySelectorAll('.batch-request-checkbox')];
-   selectAll.checked=boxes.length>0 && boxes.every(x=>x.checked);
-   selectAll.addEventListener('change',()=>{
-     boxes.forEach(box=>{
-       box.checked=selectAll.checked;
-       const id=Number(box.dataset.requestId);
-       if(box.checked) selectedBatchRequestIds.add(id); else selectedBatchRequestIds.delete(id);
-     });
-     updateBatchSelectionUI();
-   });
- }
- updateBatchSelectionUI();
-}
-async function submitBatchApproval(){
- const ids=[...selectedBatchRequestIds].sort((a,b)=>a-b);
- if(!ids.length) return;
- if(!confirm(`Setujui ${ids.length} pengajuan sekaligus? Seluruh transaksi akan dibatalkan jika salah satu pengajuan tidak memenuhi syarat.`)) return;
- const button=document.getElementById('batchApproveButton');
- button.disabled=true;
- button.innerHTML='<i class="bi bi-arrow-repeat me-1"></i>Memproses...';
- try{
-   const response=await fetch('/api/approval/requests/batch-approve',{
-     method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':csrfToken},
-     body:JSON.stringify({request_ids:ids,instruction:'Batch Approval'})
-   });
-   const data=await response.json();
-   if(!response.ok) throw Error(data.error||'Batch Approval gagal diproses.');
-   selectedBatchRequestIds.clear();
-   alert(data.message);
-   await Promise.all([loadSummary(),loadRequests(), activeBatchId ? openBatchDetail(activeBatchId) : Promise.resolve()]);
- }catch(error){ alert(error.message); }
- finally{
-   button.innerHTML='<i class="bi bi-check2-all me-1"></i>Batch Approval';
-   updateBatchSelectionUI();
- }
-}
 
 let activeBatchId = null;
 let activeBatchRequestIds = new Set();
@@ -1114,7 +1290,7 @@ async function uploadApprovalExcel(){
           : 'info';
     const previewIcon = previewAlertType === 'success' ? 'bi-check-circle' : previewAlertType === 'warning' ? 'bi-exclamation-triangle' : previewAlertType === 'danger' ? 'bi-x-circle' : 'bi-info-circle';
     document.getElementById('approvalExcelPreviewSummary').innerHTML =
-      `<div class="ma-excel-preview-summary ma-preview-${previewAlertType}" role="status"><i class="bi ${previewIcon}" aria-hidden="true"></i>File: ${esc(data.filename)} · Instruksi: ${totalInstructions} · Valid: ${validInstructions} · Invalid: ${invalidInstructions}</div>`;
+      `<div class="ma-excel-preview-summary ma-preview-${previewAlertType}" role="status"><i class="bi ${previewIcon}" aria-hidden="true"></i>File: ${esc(data.filename)} · Keterangan: ${totalInstructions} · Valid: ${validInstructions} · Invalid: ${invalidInstructions}</div>`;
     document.getElementById('approvalExcelPreviewBody').innerHTML = (data.rows||[]).map(x=>`
       <tr><td>${esc(x.request_label||'—')}</td><td>${Number(x.excel_row_number)}</td>
       <td>${esc(x.instruction||'—')}</td><td>${x.amount?money(x.amount):'—'}</td>
@@ -1253,64 +1429,86 @@ async function loadSummary(){
  document.getElementById('kpiRejected').textContent=d.rejected;
 
 }
+// Urutkan berdasarkan keberadaan keputusan, bukan status pengajuan.
+let singleRequestsCache = [];
+let singleRequestsLoadId = 0;
+function hasApprovalDecision(row){
+ const value=String(row.approval_decision ?? '').trim();
+ return value!=='' && !/^(null|undefined|—|-)$/i.test(value);
+}
+function sortSingleRequests(rows){
+ return [...rows].sort((a,b)=>{
+   const aDecided=hasApprovalDecision(a), bDecided=hasApprovalDecision(b);
+   if(aDecided!==bDecided) return Number(aDecided)-Number(bDecided);
+   // Gunakan tanggal pengajuan, bukan tanggal keputusan. Tanggal kosong di akhir grup.
+   const aDate=Date.parse(a.request_date ?? ''), bDate=Date.parse(b.request_date ?? '');
+   if(Number.isFinite(aDate)!==Number.isFinite(bDate)) return Number.isFinite(aDate)?-1:1;
+   const direction=aDecided?-1:1;
+   if(Number.isFinite(aDate) && aDate!==bDate) return direction*(aDate-bDate);
+   return direction*(Number(a.request_id)-Number(b.request_id));
+ });
+}
 async function loadRequests(){
- // Backend lama memakai pagination 10 baris. Ambil halaman backend yang
- // diperlukan, lalu tampilkan sesuai pilihan pengguna (5/10/20/.../50).
- // Dengan begitu tidak ada baris hilang atau terduplikasi saat pindah halaman.
+ // API lama mengurutkan per status. Ambil semua halaman untuk hasil filter aktif,
+ // kemudian kelompokkan/urutkan sebelum pagination di browser (5 data per halaman).
+ const loadId=++singleRequestsLoadId;
  const body=document.getElementById('requestRows');
- body.innerHTML='<tr><td colspan="11" class="ma-loading">Memuat pengajuan...</td></tr>';
+ body.innerHTML='<tr><td colspan="7" class="ma-loading">Memuat pengajuan...</td></tr>';
+ document.getElementById('pageInfo').textContent='Memuat data...';
+ document.getElementById('paginationControls').innerHTML='';
  const status=document.getElementById('statusFilter').value;
  const q=document.getElementById('searchInput').value.trim();
  const fetchBackendPage=async page=>{
-   const params=new URLSearchParams({page,per_page:5,status,q});
+   const params=new URLSearchParams({page,per_page:50,status,q});
    const response=await fetch('/api/approval/requests?'+params);
    const data=await response.json();
    if(!response.ok) throw Error(data.error||'Gagal memuat data');
+   if(!Array.isArray(data.items)) throw Error('Format data pengajuan tidak valid.');
    return data;
  };
- let items=[],totalItems=0;
  try{
    const first=await fetchBackendPage(1);
-   totalItems=Number(first.pagination?.total ?? first.items.length) || 0;
-   // Gunakan ukuran halaman yang benar-benar diterapkan backend.
-   const backendSize=Math.max(1,Number(first.pagination?.per_page)||10);
-   totalPages=Math.max(1,Math.ceil(totalItems/pageSize));
-   currentPage=Math.min(Math.max(1,currentPage),totalPages);
-   const offset=(currentPage-1)*pageSize;
-   const lastExclusive=Math.min(offset+pageSize,totalItems);
-   const firstBackendPage=Math.floor(offset/backendSize)+1;
-   const lastBackendPage=Math.max(firstBackendPage,Math.ceil(lastExclusive/backendSize));
-   const byPage=new Map([[1,first.items||[]]]);
-   const missing=[];
-   for(let p=firstBackendPage;p<=lastBackendPage;p++) if(!byPage.has(p)) missing.push(p);
-   const fetched=await Promise.all(missing.map(fetchBackendPage));
-   missing.forEach((p,i)=>byPage.set(p,fetched[i].items||[]));
-   for(let p=firstBackendPage;p<=lastBackendPage;p++){
-     const sliceStart=p===firstBackendPage?offset-(p-1)*backendSize:0;
-     const sliceEnd=p===lastBackendPage?lastExclusive-(p-1)*backendSize:backendSize;
-     items.push(...(byPage.get(p)||[]).slice(sliceStart,sliceEnd));
+   if(loadId!==singleRequestsLoadId) return;
+   const backendSize=Math.max(1,Number(first.pagination?.per_page)||50);
+   const backendPages=Math.max(1,Number(first.pagination?.pages)||Math.ceil(Number(first.pagination?.total ?? first.items.length)/backendSize));
+   const rows=[...first.items];
+   // Batasi request paralel supaya tidak membebani backend.
+   for(let page=2;page<=backendPages;page+=4){
+     const pages=Array.from({length:Math.min(4,backendPages-page+1)},(_,i)=>page+i);
+     const results=await Promise.all(pages.map(fetchBackendPage));
+     if(loadId!==singleRequestsLoadId) return;
+     results.forEach(result=>rows.push(...result.items));
    }
+   const uniqueRows=[...new Map(rows.map(row=>[String(row.request_id),row])).values()];
+   singleRequestsCache=sortSingleRequests(uniqueRows);
+   renderSingleRequestsPage();
  }catch(error){
-   body.innerHTML=`<tr><td colspan="11" class="ma-empty">${esc(error.message)}</td></tr>`;
-   return;
+   if(loadId!==singleRequestsLoadId) return;
+   singleRequestsCache=[];
+   body.innerHTML=`<tr><td colspan="7" class="ma-empty">${esc(error.message)}</td></tr>`;
+   document.getElementById('pageInfo').textContent='Gagal memuat data.';
  }
- if(!items.length){body.innerHTML='<tr><td colspan="11" class="ma-empty"><i class="bi bi-inbox fs-2 d-block mb-3"></i>Belum ditemukan pengajuan sesuai pencarian atau filter yang dipilih.</td></tr>';}
+}
+function renderSingleRequestsPage(){
+ const body=document.getElementById('requestRows');
+ const totalItems=singleRequestsCache.length;
+ totalPages=Math.max(1,Math.ceil(totalItems/pageSize));
+ currentPage=Math.min(Math.max(1,currentPage),totalPages);
+ const offset=(currentPage-1)*pageSize;
+ const items=singleRequestsCache.slice(offset,offset+pageSize);
+ if(!items.length){body.innerHTML='<tr><td colspan="7" class="ma-empty"><i class="bi bi-inbox fs-2 d-block mb-3"></i>Belum ditemukan pengajuan sesuai pencarian atau filter yang dipilih.</td></tr>';}
  else body.innerHTML=items.map(x=>`<tr>
- <td>${x.request_status==='Pending' ? `<input type="checkbox" class="batch-request-checkbox" data-request-id="${x.request_id}" aria-label="Pilih REQ-${String(x.request_id).padStart(6,'0')}" ${selectedBatchRequestIds.has(Number(x.request_id))?'checked':''}>` : ''}</td>
- <td><div class="ma-id">REQ-${String(x.request_id).padStart(6,'0')}</div><div class="ma-muted">${esc(x.request_date?.slice(0,10))}</div></td>
+ <td><div class="ma-id">REQ-${esc(String(x.request_id).padStart(6,'0'))}</div><div class="ma-muted">${esc(historyDate(x.request_date))}</div></td>
  <td><strong>${esc(x.requester_username)}</strong><div class="ma-muted">${esc(x.pic)}</div></td>
  <td>${esc(x.unit_entity)}<div class="ma-muted">${esc(x.biro_name)}</div></td>
- <td>${esc(x.commitment_item_code)}<div class="ma-muted">${esc(x.commitment_item_name)}</div></td>
- <td class="ma-money">${money(x.request_amount)}</td><td class="ma-money">${money(x.shortage_amount)}</td>
- <td><span class="ma-pill ${budgetClass(x.budget_status)}">${esc(x.budget_status)}</span></td>
- <td>${x.approval_decision ? `<span class="ma-pill p-approved">${esc(x.approval_decision)}</span>` : '<span class="ma-muted">—</span>'}</td>
+ <td class="ma-money">${esc(money(x.request_amount))}</td>
  <td><span class="ma-pill ${statusClass(x.request_status)}">${esc(x.request_status)}</span></td>
- <td><div class="d-flex gap-1"><button class="ma-detail-btn" onclick="openDetail(${x.request_id})"><i class="bi bi-eye me-1"></i>Detail</button><a class="ma-detail-btn" href="/approval/export-budget/${x.request_id}.xlsx" title="Download Excel pengajuan"><i class="bi bi-download"></i></a></div></td>
+ <td>${hasApprovalDecision(x) ? `<span class="ma-pill ${x.request_status==='Rejected'||x.approval_decision==='Reject'?'p-rejected':'p-approved'}">${esc(historyDecisionLabel(x.approval_decision))}</span>` : '<span class="ma-muted">—</span>'}</td>
+ <td><button type="button" class="ma-detail-btn" onclick="openDetail(${Number(x.request_id)})"><i class="bi bi-eye me-1"></i>Detail</button></td>
  </tr>`).join('');
- const firstItem = totalItems ? ((currentPage - 1) * pageSize) + 1 : 0;
- const lastItem = Math.min(currentPage * pageSize, totalItems);
- bindBatchSelectionEvents();
- document.getElementById('pageInfo').textContent = `Menampilkan ${firstItem}–${lastItem} dari ${totalItems} data`;
+ const firstItem=totalItems?offset+1:0;
+ const lastItem=Math.min(offset+pageSize,totalItems);
+ document.getElementById('pageInfo').textContent=`Menampilkan ${firstItem}–${lastItem} dari ${totalItems} data`;
  renderPagination();
 }
 function renderPagination(){
@@ -1329,7 +1527,7 @@ function renderPagination(){
  container.innerHTML=html;
  container.querySelectorAll('button[data-page]').forEach(button=>button.addEventListener('click',()=>{
    const next=Number(button.dataset.page);
-   if(next>=1 && next<=totalPages && next!==currentPage){currentPage=next;loadRequests();}
+   if(next>=1 && next<=totalPages && next!==currentPage){currentPage=next;renderSingleRequestsPage();}
  }));
 }
 function field(label,value){return `<div class="ma-detail-item"><div class="ma-modal-label">${esc(label)}</div><div class="ma-modal-value">${esc(value)}</div></div>`;}
@@ -1345,6 +1543,203 @@ detailModalElement.addEventListener('hidden.bs.modal', () => {
    document.body.style.removeProperty('overflow');
  }
 });
+
+/* Riwayat keputusan dan perpindahan anggaran: tanpa menampilkan ID internal. */
+function historyText(value) {
+ const text = String(value ?? '').trim();
+ return !text || /^(null|undefined|—)$/i.test(text) ? '—' : text;
+}
+function historyDate(value, withTime=false) {
+ const raw = String(value ?? '');
+ const match = raw.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}:\d{2}(?::\d{2})?))?/);
+ if (!match) return '—';
+ return `${match[3]}/${match[2]}/${match[1]}${withTime && match[4] ? ' '+match[4] : ''}`;
+}
+function historyDecisionLabel(value) {
+ const labels = {
+  'Approve':'Approve',
+  'Open Budget':'Approve with Open Budget',
+  'Approve with Reallocation':'Approve with Reallocation',
+  'Reject':'Reject'
+ };
+ return labels[value] || historyText(value);
+}
+function historyTargetMapping(request) {
+ return {
+  fund: historyText(request.fund_code),
+  fc: historyText(request.funds_center_code),
+  ci: historyText(request.commitment_item_code)
+ };
+}
+function historyAllocationMapping(allocation, request) {
+ // Prefer recorded mapping snapshots. Legacy records use joined master data.
+ const note = String(allocation.instruction ?? '');
+ const parse = label => {
+  const pattern = new RegExp('(?:^|\\|\\s*)'+label+
+   ' mapping:\\s*Fund=([^;|]*);\\s*Funds Center=([^;|]*);\\s*Commitment Item=([^|]*)','i');
+  const match = note.match(pattern);
+  return match ? {fund:historyText(match[1]), fc:historyText(match[2]), ci:historyText(match[3])} : null;
+ };
+ const sourceSnapshot = parse('Source');
+ const targetSnapshot = parse('Target');
+ const source = sourceSnapshot ? {...sourceSnapshot} : {
+  fund:historyText(allocation.source_fund),
+  fc:historyText(allocation.source_fc),
+  ci:historyText(allocation.source_ci)
+ };
+ // A Fund reference is only emitted when the backend has an unambiguous donor.
+ if(source.fund==='—' && historyText(allocation.source_fund)!=='—') {
+  source.fund=historyText(allocation.source_fund);
+ }
+ const target = targetSnapshot || historyTargetMapping(request);
+ if(target.fc==='—') target.fc=historyText(allocation.target_fc);
+ if(target.ci==='—') target.ci=historyText(allocation.target_ci);
+ const date = note.match(/^Tanggal realokasi:\s*(\d{4}-\d{2}-\d{2})\b/i);
+ return {
+  source, target, date:date ? date[1] : null,
+  sourceEntity:historyText(allocation.source_unit_entity),
+  sourceBiro:historyText(allocation.source_biro),
+  targetEntity:historyText(allocation.target_unit_entity || request.unit_entity),
+  targetBiro:historyText(allocation.target_biro || request.biro_name),
+  usesMaster:!sourceSnapshot,
+  fundReference:(!sourceSnapshot || sourceSnapshot.fund==='—') && source.fund!=='—' ? allocation.source_fund_basis : null
+ };
+}
+function historyTable(headers, rows, className='') {
+ // Seven equal slots across all history tables. Empty cells remain on the right.
+ const columns = 7;
+ const emptyHeaders = '<th aria-hidden="true"></th>'.repeat(Math.max(0,columns-headers.length));
+ const columnGroup = '<colgroup>'+'<col>'.repeat(columns)+'</colgroup>';
+ return `<div class="ma-approval-history-wrap"><table class="ma-approval-history-table ${className}">
+  ${columnGroup}
+  <thead><tr>${headers.map(header=>`<th scope="col">${esc(header)}</th>`).join('')}${emptyHeaders}</tr></thead>
+  <tbody>${rows.map(cells=>`<tr>${cells.map(cell=>`<td>${cell}</td>`).join('')}${'<td aria-hidden="true"></td>'.repeat(Math.max(0,columns-cells.length))}</tr>`).join('')}</tbody>
+ </table></div>`;
+}
+function historyMappedRow(date, activity, sign, mapping, amount) {
+ const cls = sign==='+' ? 'in' : sign==='-' ? 'out' : 'neutral';
+ const symbol = sign==='-' ? '−' : sign==='+' ? '+' : '—';
+ return [
+  esc(historyDate(date)),
+  esc(activity),
+  `<span class="ma-history-sign ${cls}">${symbol}</span>`,
+  esc(mapping.fund), esc(mapping.fc), esc(mapping.ci),
+  `<span class="ma-history-amount ${cls}">${esc(money(amount))}</span>`
+ ];
+}
+function historyAllocationTotal(lines) {
+ if (lines.some(a=>a.amount===null || a.amount===undefined || String(a.amount).trim()==='' || !Number.isFinite(Number(a.amount)) || Number(a.amount)<0)) return null;
+ return lines.reduce((sum,a)=>sum+Math.round(Number(a.amount)*100),0)/100;
+}
+function renderApprovalDecisionHistory(data) {
+ const request = data.request || {};
+ const decisions = Array.isArray(data.decisions) ? data.decisions : [];
+ const allocations = Array.isArray(data.allocations) ? data.allocations : [];
+ const openLines = allocations.filter(a=>a.allocation_type==='Open Budget');
+ const donorLines = allocations.filter(a=>/^Reallocation\b/i.test(String(a.allocation_type||'')));
+ const header = `<summary><h3><i class="bi bi-clock-history"></i>Riwayat Keputusan</h3>
+  <i class="bi bi-chevron-down ma-history-chevron" aria-hidden="true"></i></summary>`;
+ if (!decisions.length) {
+  return `<details class="ma-detail-section ma-approval-history-section ma-history-details">${header}
+   <div class="text-secondary small">Belum ada keputusan.</div></details>`;
+ }
+ const decisionRows = decisions.map(a=>[
+  esc(historyDate(a.decision_date,true)),
+  esc(historyText(a.approval_username)),
+  esc(historyDecisionLabel(a.decision)),
+  `<strong class="ma-history-money">${esc(money(a.approved_amount))}</strong>`
+ ]);
+ const approved = decisions.find(a=>['Approve','Open Budget','Approve with Reallocation'].includes(a.decision));
+ let detail = '';
+ if (approved && request.request_status==='Approved') {
+  const mapping = historyTargetMapping(request);
+  const headers = ['Tanggal','Aktivitas','Instruction','Fund','Funds Center','Commitment Item','Nominal'];
+  const requestRow = [
+   esc(historyDate(request.transaction_date || request.request_date)),
+   esc(historyText(request.pic)),
+   esc(historyText(request.input_profit_center)),
+   esc(historyText(request.input_cost_center)),
+   esc(historyText(request.input_gl_account)),
+   esc(money(request.request_amount))
+  ];
+  // The approved amount is the total; the rows below are its funding components.
+  // Derive the available-budget component from historical movements, never today's balance.
+  const mappedRows = [
+   historyMappedRow(approved.decision_date,'Total Pengajuan Disetujui',null,mapping,approved.approved_amount)
+  ];
+  const usesOpen = approved.decision==='Open Budget';
+  const usesReallocation = approved.decision==='Approve with Reallocation';
+  let fundingNote = 'Pengajuan disetujui menggunakan Available Budget tanpa membuka atau memindahkan anggaran.';
+  if (usesOpen || usesReallocation) {
+   const opened = openLines.length || (usesReallocation && donorLines.length) ? historyAllocationTotal(openLines) : null;
+   const reallocated = usesReallocation ? (donorLines.length ? historyAllocationTotal(donorLines) : null) : 0;
+   const total = historyAllocationTotal([{amount:approved.approved_amount}]);
+   const remainderCents = total!==null && opened!==null && reallocated!==null
+    ? Math.round(total*100)-Math.round(opened*100)-Math.round(reallocated*100) : null;
+   const availableUsed = remainderCents!==null && remainderCents>=0 ? remainderCents/100 : null;
+   mappedRows.push(historyMappedRow(approved.decision_date,'Available Budget Awal',null,mapping,availableUsed));
+   mappedRows.push(historyMappedRow(approved.decision_date,'Open Budget','+',mapping,opened));
+   if (usesReallocation) {
+    mappedRows.push(historyMappedRow(approved.decision_date,'Reallocation Budget (Masuk)','+',mapping,reallocated));
+   }
+   fundingNote = usesReallocation
+    ? 'Available Budget Awal + Open Budget + Reallocation Budget = Pengajuan Disetujui. Rincian detail nilai realokasi tercatat pada Riwayat Alokasi.'
+    : 'Available Budget Awal + Open Budget = Pengajuan Disetujui.';
+   if (availableUsed===null) {
+    fundingNote += ' Rincian nominal historis tidak lengkap atau tidak konsisten; nilai yang tidak dapat dipastikan ditampilkan sebagai —.';
+   }
+  }
+  detail = `<h4 class="ma-history-subtitle">Data Pengajuan User</h4>
+   ${historyTable(['Tanggal','PIC','Profit Center','Cost Center','CoA / GL Account','Nominal'],[requestRow])}
+   <h4 class="ma-history-subtitle">Rincian Budget Approval</h4>
+   ${historyTable(headers,mappedRows,'ma-history-mapping-table')}
+   <div class="ma-history-explanation">${esc(fundingNote)}</div>`;
+ }
+ return `<details class="ma-detail-section ma-approval-history-section ma-history-details">${header}
+  ${historyTable(['Tanggal','Approval','Keputusan','Nominal'],decisionRows)}
+  ${detail}</details>`;
+}
+function renderApprovalAllocationHistory(data) {
+ const request = data.request || {};
+ const allocations = Array.isArray(data.allocations) ? data.allocations : [];
+ const decisions = Array.isArray(data.decisions) ? data.decisions : [];
+ const donorLines = allocations.filter(a=>/^Reallocation\b/i.test(String(a.allocation_type||'')));
+ const decision = decisions.find(a=>a.decision==='Approve with Reallocation');
+ if (!donorLines.length && !decision) return '';
+ const header = `<summary><h3><i class="bi bi-arrow-left-right"></i>Riwayat Alokasi</h3>
+  <i class="bi bi-chevron-down ma-history-chevron" aria-hidden="true"></i></summary>`;
+ if (!donorLines.length) {
+  return `<details class="ma-detail-section ma-approval-history-section ma-history-details">${header}
+   <div class="ma-history-explanation">Keputusan realokasi tercatat, tetapi rincian donor dan target tidak tersedia.</div></details>`;
+ }
+ const rows = [];
+ let missing = false, masterReference = false, fundReference = false, dateFallback = false;
+ donorLines.forEach((a,index)=>{
+  const m = historyAllocationMapping(a,request);
+  const date = m.date || decision?.decision_date;
+  if (!m.date && date) dateFallback = true;
+  if (!date || Object.values(m.source).includes('—') || Object.values(m.target).includes('—') ||
+      [m.sourceEntity,m.sourceBiro,m.targetEntity,m.targetBiro].includes('—')) missing = true;
+  if (m.usesMaster) masterReference = true;
+  if (m.fundReference==='historical_unique_reference') fundReference = true;
+  const donorRow = historyMappedRow(date,`Donor ${index+1} · Keluar`,'-',m.source,a.amount);
+  const targetRow = historyMappedRow(date,`Target ${index+1} · Masuk`,'+',m.target,a.amount);
+  // Put both names under Aktivitas so the established seven-column grid stays aligned.
+  donorRow[1] += `<span class="ma-history-party">Unit Entity: ${esc(m.sourceEntity)}<br>Biro: ${esc(m.sourceBiro)}</span>`;
+  targetRow[1] += `<span class="ma-history-party">Unit Entity: ${esc(m.targetEntity)}<br>Biro: ${esc(m.targetBiro)}</span>`;
+  rows.push(donorRow,targetRow);
+ });
+ const total=historyAllocationTotal(donorLines);
+ return `<details class="ma-detail-section ma-approval-history-section ma-history-details">
+  ${header}
+  ${historyTable(['Tanggal','Aktivitas','Instruction','Fund','Funds Center','Commitment Item','Nominal'],rows,'ma-history-mapping-table')}
+  <div class="ma-history-total"><span>Total Realokasi Masuk</span><strong>${esc(money(total))}</strong></div>
+  <div class="ma-history-explanation">Unit Entity dan Biro mengacu pada master budget terkait.
+   ${fundReference?' Fund donor merupakan referensi historis unik, bukan snapshot transaksi.':''}
+   ${dateFallback?' Tanggal keputusan digunakan apabila tanggal realokasi tidak tercatat.':''}
+   ${missing?' Tanda — berarti data tidak tersedia pada scope tersebut.':''}</div>
+ </details>`;
+}
 
 async function openDetail(id){
  document.getElementById('detailRequestId').textContent='REQ-'+String(id).padStart(6,'0');
@@ -1377,8 +1772,8 @@ async function openDetail(id){
   <div class="ma-detail-item"><div class="ma-modal-label">Approval Hold Amount</div><div class="ma-modal-value">${money(liveHold)}</div></div>
   <div class="ma-detail-item"><div class="ma-modal-label">Consumable Budget</div><div class="ma-modal-value">${money(x.consumable_budget)}</div></div>
 </div></div>
- <div class="ma-detail-section"><h3><i class="bi bi-clock-history"></i>Riwayat Keputusan</h3>${d.decisions.length?`<div class="table-responsive"><table class="table table-sm"><thead><tr><th>Tanggal</th><th>Approval</th><th>Keputusan</th><th>Nominal</th><th>Instruksi</th></tr></thead><tbody>${d.decisions.map(a=>`<tr><td>${esc(a.decision_date?.slice(0,19).replace('T',' '))}</td><td>${esc(a.approval_username)}</td><td>${esc(a.decision)}</td><td>${money(a.approved_amount)}</td><td>${esc(a.instruction)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="text-secondary small">Belum ada keputusan.</div>'}</div>
- <div class="ma-detail-section"><h3><i class="bi bi-arrow-left-right"></i>Riwayat Alokasi</h3>${d.allocations.length?`<div class="table-responsive"><table class="table table-sm"><thead><tr><th>Jenis</th><th>Sumber Budget ID</th><th>Target Budget ID</th><th>Nominal</th><th>Instruksi</th></tr></thead><tbody>${d.allocations.map(a=>`<tr><td>${esc(a.allocation_type)}</td><td>${esc(a.source_budget_id)}</td><td>${esc(a.target_budget_id)}</td><td>${money(a.amount)}</td><td>${esc(a.instruction)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="text-secondary small">Belum ada aktivitas alokasi.</div>'}</div>
+ ${renderApprovalDecisionHistory(d)}
+ ${renderApprovalAllocationHistory(d)}
  ${x.request_status === 'Pending' && Number(x.request_amount)<=Number(x.current_available_amount) ? `
   <div class="ma-action-panel">
     <h3><i class="bi bi-shield-check me-1" style="color:var(--red)"></i>Tindakan Approval</h3>
@@ -1386,7 +1781,7 @@ async function openDetail(id){
     <div class="ma-action-buttons">
       <button type="button" class="ma-action-btn" onclick="submitDirectApprove()"><i class="bi bi-check-circle me-1"></i>Approve</button>
     </div>
-    <div class="mt-3"><label class="form-label" for="directApproveInstruction">Instruksi / Catatan (opsional)</label><input id="directApproveInstruction" class="form-control" type="text" maxlength="2000" placeholder="Tambahkan catatan keputusan"></div>
+    <div class="mt-3"><label class="form-label" for="directApproveInstruction">Keterangan</label><input id="directApproveInstruction" class="form-control" type="text" maxlength="2000" placeholder="Keterangan Keputusan"></div>
     <div id="directApproveFeedback" class="ma-action-feedback"></div>
   </div>` : x.request_status === 'Pending' && Number(x.request_amount)>Number(x.current_available_amount) ? `
   <div class="ma-action-panel">
@@ -1437,7 +1832,7 @@ async function openDetail(id){
                 <tbody id="reallocationRows"></tbody>
               </table>
             </div>
-            <div class="ma-reallocation-status">Pilih Unit Entity dan Biro donor. Commitment Item wajib untuk semua scope; Funds Center hanya ditampilkan dan divalidasi untuk FC_CI.</div>
+            <div class="ma-reallocation-status">Commitment Item wajib untuk semua scope budget. Funds Center hanya ditampilkan dan divalidasi untuk scope budget Funds Center & Commitment Item yang sama.</div>
             <div class="ma-reallocation-summary-live" id="reallocationLiveSummary">
               <div><div class="label">Kebutuhan Realokasi</div><div class="value" id="reallocationRequired">—</div></div>
               <div><div class="label">Total Nominal</div><div class="value" id="reallocationTotal">Rp0</div></div>
@@ -1447,13 +1842,13 @@ async function openDetail(id){
         </div>
       </div>
       <div class="row g-3" id="approvalGeneralFields">
-        <div class="col-md-6" id="approvalAmountWrap"><label class="form-label" for="approvalAmount">Nominal yang Dibuka</label><input id="approvalAmount" class="form-control" type="number" min="0.01" step="0.01" placeholder="Nominal terisi otomatis"><div class="ma-action-note" id="approvalAmountHint"></div></div>
-        <div class="col-md-6" id="approvalInstructionWrap"><label class="form-label" for="approvalInstruction">Instruksi / Catatan</label><input id="approvalInstruction" class="form-control" type="text" maxlength="2000" placeholder="Opsional"></div>
+        <div class="col-md-6" id="approvalAmountWrap"><label class="form-label" for="approvalAmount">Nominal Dibuka</label><input id="approvalAmount" class="form-control" type="number" min="0.01" step="0.01" placeholder="Nominal terisi otomatis"><div class="ma-action-note" id="approvalAmountHint"></div></div>
+        <div class="col-md-6" id="approvalInstructionWrap"><label class="form-label" for="approvalInstruction">Keterangan</label><input id="approvalInstruction" class="form-control" type="text" maxlength="2000" placeholder="Opsional"></div>
       </div>
       <div id="approvalActionFeedback" class="ma-action-feedback"></div>
       <div class="d-flex justify-content-end gap-2 mt-3"><button type="button" class="ma-action-cancel" onclick="hideApprovalAction()">Batal</button><button type="button" class="ma-action-submit" id="approvalActionSubmit" onclick="submitApprovalAction()">Konfirmasi Tindakan</button></div>
     </div>
-  </div>` : `<div class="ma-alert"><strong>Informasi:</strong> Pengajuan ini tidak memiliki shortage yang perlu dibuka atau statusnya bukan Pending.</div>`}`;
+  </div>` : ''}`;
 }
 
 let activeApprovalRequestId = null;
@@ -1565,12 +1960,13 @@ function renderReallocationTableHead(){
  const head=document.getElementById('reallocationTableHead');
  if(!head)return;
  const fc=reallocationBudgetScope==='FC_CI';
+ head.closest('table').classList.toggle('has-funds-center', fc);
  head.innerHTML=`<tr><th>Tanggal</th><th>Unit Entity</th><th>Biro</th>${fc?'<th>Funds Center</th>':''}<th>Commitment Item</th><th>Nominal</th><th>Aksi</th></tr>`;
 }
 function addReallocationRow(copyFrom=null){
  const body=document.getElementById('reallocationRows'); if(!body)return;
  const fcRequired=reallocationBudgetScope==='FC_CI';
- const row=document.createElement('tr'); row.className='ma-reallocation-card';
+ const row=document.createElement('tr'); row.className='ma-reallocation-row';
  row.innerHTML=`
   <td><input class="ma-col-date" data-role="date" type="date" value="${localDateValue()}"></td>
   <td><select class="ma-col-entity" data-role="entity"><option value="">Pilih Unit Entity</option></select><input type="hidden" data-role="source"></td>
@@ -1598,7 +1994,7 @@ function addReallocationRow(copyFrom=null){
   row.querySelector('[data-role="ci"]').value=item.commitment_item_code||'';
   const amount=row.querySelector('[data-role="amount"]'); amount.max=String(item.available_amount||0);
   if(!amount.value){const remain=getRemainingReallocationShortage(amount);amount.value=Math.min(remain,Number(item.available_amount)||0)||'';}
-  validation.textContent=`${item.budget_scope} · Available ${money(item.available_amount)} · Commitment Item tervalidasi${fcRequired?' · Funds Center tervalidasi':''}`;
+  validation.textContent=`${item.budget_scope} · Available ${money(item.available_amount)} · Commitment Item tervalidasi${fcRequired?' · Funds Center tervalidasi':''}.`;
   validation.className='text-success'; updateReallocationTotals();
  };
  entity.addEventListener('change',()=>{
@@ -1657,7 +2053,7 @@ async function submitApprovalAction(){
    payload.amount=amount; endpoint=`/api/approval/requests/${activeApprovalRequestId}/open-budget`;
  }else if(activeApprovalAction==='reallocate'){
    endpoint=`/api/approval/requests/${activeApprovalRequestId}/reallocate`;
-   const cards=[...document.querySelectorAll('#reallocationRows .ma-reallocation-card')];
+   const cards=[...document.querySelectorAll('#reallocationRows .ma-reallocation-row')];
    payload.allocations=cards.map(card=>({
      source_budget_id:card.querySelector('[data-role="source"]')?.value,
      funds_center_code:card.querySelector('[data-role="fc"]')?.value.trim()||null,
@@ -1787,8 +2183,6 @@ document.getElementById('selectAllBatchDetail').addEventListener('change',event=
   });
   updateBatchDetailSelection();
 });
-document.getElementById('batchApproveButton').addEventListener('click',submitBatchApproval);
-document.getElementById('clearBatchSelection').addEventListener('click',()=>{selectedBatchRequestIds.clear();bindBatchSelectionEvents();});
 
 document.getElementById('applyFilter').addEventListener('click',()=>{currentPage=1;loadRequests();});
 document.getElementById('resetFilter').addEventListener('click',()=>{
@@ -1801,7 +2195,7 @@ document.getElementById('refreshBtn').addEventListener('click',async()=>{try{awa
 
 
 document.getElementById('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter'){currentPage=1;loadRequests();}});
-(async()=>{try{await loadSummary();await loadRequests();}catch(e){document.getElementById('requestRows').innerHTML=`<tr><td colspan="11" class="ma-empty">${esc(e.message)}</td></tr>`;}})();
+(async()=>{try{await loadSummary();await loadRequests();}catch(e){document.getElementById('requestRows').innerHTML=`<tr><td colspan="7" class="ma-empty">${esc(e.message)}</td></tr>`;}})();
 </script>
 </body>
 </html>
