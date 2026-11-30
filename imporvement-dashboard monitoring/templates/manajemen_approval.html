@@ -791,9 +791,111 @@ body,body button,body input,body select,body textarea,body table{font-family:var
 .ma-history-details[open] > summary { margin-bottom:14px; }
 .ma-history-party { display:block; font-size:11px; color:#687587; margin:4px 0 0; line-height:1.5; }
 
+
+/* Preview riwayat: filter kompak di pojok kanan, scoped agar menu lain tetap sama. */
+#approvalHistoryPanel {overflow:visible}
+.ma-preview-summary {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:18px 22px 6px}
+.ma-preview-metric {border:1px solid #e3e8f0;border-radius:12px;padding:14px 15px;background:#fff;min-width:0}
+.ma-preview-metric span {display:block;color:#687587;font-size:12px;font-weight:650;margin-bottom:6px}
+.ma-preview-metric strong {display:block;color:#344054;font-size:18px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.ma-preview-metric .positive {color:#18764e}
+.ma-preview-warning {color:#9a6700;font-size:12px;padding:6px 22px;margin:0}
+#approvalHistoryPanel .ma-preview-toolbar {display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:14px;padding:14px 22px;border-bottom:0;flex-wrap:wrap}
+#approvalHistoryPanel .ma-preview-toolbar .ma-history-search {flex:0 1 430px;max-width:430px;min-width:150px;width:auto}
+.ma-preview-filter {position:relative;margin-left:auto;flex-shrink:0}
+.ma-preview-filter>summary {list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap;border:1px solid #dce3ec;border-radius:9px;padding:10px 14px;font-size:12px;font-weight:700;color:#344054;background:#fff}
+.ma-preview-filter>summary::-webkit-details-marker {display:none}
+.ma-preview-filter[open]>summary {border-color:#f3a4a7;color:#d91e28}
+.ma-preview-filter-popup {position:absolute;z-index:20;right:0;top:calc(100% + 8px);width: min(440px, 85vw);padding:16px;background:#fff;border:1px solid #e0e5ed;border-radius:12px;box-shadow:0 12px 32px #25304426}
+.ma-preview-filter-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ma-preview-filter-grid label {font-size:12px;color:#687587;font-weight:650;display:block;margin-bottom:5px}
+.ma-preview-filter-grid input,.ma-preview-filter-grid select {width:100%;height:36px;border:1px solid #dee4ec;border-radius:8px;padding:4px 8px;background:#fff;color:#344054;font-size:12px;min-width:0}
+.ma-preview-filter-actions {display:flex;justify-content:flex-end;gap:8px;padding-top:14px}
+.ma-preview-tabs {display:flex;gap:8px;padding:0 22px;border-bottom:1px solid #e3e8f0}
+.ma-preview-tabs button {background:transparent;border:0;border-bottom:2px solid transparent;padding:12px 15px;color:#687587;font-size:13px;font-weight:700}
+.ma-preview-tabs button.active {color:var(--red);border-bottom-color:var(--red)}
+.ma-preview-list {padding:16px 22px;display:grid;gap:14px}
+.ma-preview-group {min-width:0;border:1px solid #e3e8f0;border-radius:11px;overflow:hidden}
+.ma-preview-group-header {padding:12px 15px;background:#f7f8fa;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px solid #e3e8f0}
+.ma-preview-group-header strong {color:#344054;font-size:13px}
+.ma-preview-request {padding:12px 15px;min-width:0}
+.ma-preview-request+.ma-preview-request {border-top:1px solid #e3e8f0}
+.ma-preview-request-head {display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:13px;color:#344054;margin-bottom:5px}
+.ma-preview-meta {color:#687587;font-size:12px;line-height:1.65;overflow-wrap:anywhere;margin-bottom:8px}
+.ma-preview-table {width:100%;min-width:760px;table-layout:fixed;border-collapse:collapse;font-size:12px;color:#344054}
+.ma-preview-table.eight {min-width:930px}
+.ma-preview-table th,.ma-preview-table td {text-align:center;padding:9px 6px;vertical-align:middle;overflow-wrap:anywhere;border-bottom:1px solid #e3e8f0}
+.ma-preview-table th {font-weight:700;color:#687587;background:#f7f8fa}
+.ma-preview-table td:last-child {font-weight:700;white-space:normal;font-variant-numeric:tabular-nums}
+.ma-preview-table.eight th:nth-child(3) {width:22%}
+.ma-preview-table.eight th:nth-child(4) {width:8%}
+.ma-preview-table.eight th:first-child {width:11%}
+.ma-preview-table tbody tr:nth-child(even) {background:#fafbfc}
+.ma-preview-subheading {font-size:13px;font-weight:700;color:#344054;margin:15px 0 6px}
+.ma-preview-note {font-size:11px;color:#687587;margin:8px 0 0;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap}
+@media(max-width:900px){.ma-preview-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.ma-preview-metric strong{font-size:15px}.ma-preview-toolbar{gap:8px!important}}
+@media(max-width:480px){.ma-preview-list,.ma-preview-summary{padding-left:12px;padding-right:12px}.ma-preview-filter-popup{width:min(330px,85vw)}.ma-preview-filter-grid{grid-template-columns:1fr}}
+
+/* Tabel ringkas riwayat: header sejajar, detail expandable per baris. */
+.ma-preview-list{padding:0;display:block}
+.ma-history-index-wrap{width:100%;max-width:100%;overflow-x:auto}
+.ma-history-index{width:100%;min-width:1020px;table-layout:fixed;border-collapse:collapse;color:#344054;font-size:12px;background:#fff}
+.ma-history-index>thead>tr>th{background:#f7f8fa;color:#687587;font-weight:700;font-size:11px;letter-spacing:.12px;text-transform:uppercase;text-align:center;vertical-align:middle;line-height:1.4;padding:12px 8px;border-bottom:1px solid #e3e8f0;overflow-wrap:anywhere}
+.ma-history-index>tbody>.ma-history-index-row>td{padding:12px 9px;vertical-align:middle;line-height:1.45;border-bottom:1px solid #e3e8f0;overflow-wrap:anywhere}
+.ma-history-index>tbody>.ma-history-index-row:hover>td{background:#fafbfc}
+.ma-history-index>tbody>.ma-history-index-row.is-open>td{background:#f8f9fb}
+.ma-history-index .ma-history-center{text-align:center}
+.ma-history-index .ma-history-number{color:#687587;font-variant-numeric:tabular-nums}
+.ma-history-index .ma-history-main{display:block;font-weight:700;color:#344054}
+.ma-history-index .ma-history-secondary{display:block;margin-top:3px;color:#687587;font-size:11px;line-height:1.4;font-weight:400}
+.ma-history-index .ma-history-amount{font-weight:700;font-variant-numeric:tabular-nums}
+.ma-history-index .ma-history-amount.is-match{color:#147a55}
+.ma-history-index .ma-history-amount.is-incomplete{color:#ce202b}
+.ma-history-index .ma-pill{max-width:100%;white-space:normal;justify-content:center;text-align:center}
+.ma-history-toggle{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:0;border-radius:7px;color:#687587;background:transparent;cursor:pointer}
+.ma-history-toggle:hover{background:#edf0f4;color:#344054}
+.ma-history-toggle:focus-visible{outline:2px solid #ed777b;outline-offset:2px}
+.ma-history-toggle i{transition:transform .18s ease}
+.ma-history-toggle[aria-expanded="true"] i{transform:rotate(180deg)}
+.ma-history-index-detail[hidden]{display:none!important}
+.ma-history-index-detail>td{padding:0 18px 14px;border-bottom:1px solid #e3e8f0;background:#fff}
+.ma-history-expanded-content{padding:12px 10px 2px;min-width:0}
+.ma-history-expanded-content .ma-preview-table{min-width:760px}
+.ma-history-expanded-content .ma-preview-table.eight{min-width:930px}
+.ma-history-batch-title{margin:3px 0 9px;color:#687587;font-size:12px;font-weight:700}
+.ma-history-index.is-nested{min-width:960px;border:1px solid #e3e8f0}
+.ma-history-index.is-nested>thead>tr>th{padding:9px 6px;background:#f8f9fb}
+.ma-history-index.is-nested>tbody>.ma-history-index-row>td{padding:10px 7px}
+.ma-preview-decision-meta{font-size:12px;color:#687587;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:6px 24px}
+/* Filter riwayat: single chevron seragam dengan filter Approval Satuan/Batch. */
+.ma-preview-filter-grid select {
+  appearance:none;-webkit-appearance:none;-moz-appearance:none;
+  border:1px solid #dce3ed;border-radius:9px;background-color:#fff;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%233f4b5e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;background-size:14px;
+  box-shadow:none;padding:6px 28px 6px 10px;font-family:inherit;font-weight:600;
+}
+.ma-preview-filter-grid select:focus,.ma-preview-filter-grid input:focus{outline:0;border-color:#ed777b;box-shadow:0 0 0 3px #ed1c2412}
+.ma-preview-filter>summary .bi-chevron-down{transition:transform .18s ease}
+.ma-preview-filter[open]>summary .bi-chevron-down{transform:rotate(180deg)}
+.ma-history-index .ma-history-date{display:block;color:#687587;font-size:11px;line-height:1.35;margin-top:3px;font-variant-numeric:tabular-nums}
+.ma-history-index .ma-history-secondary{overflow-wrap:anywhere}
+/* Riwayat dapat bertambah tinggi ketika rincian dibuka.
+   Sidebar tetap mengikuti layout asli; scroll vertikal berlangsung di halaman. */
+html.ma-history-page{min-height:100%;height:auto!important;max-height:none!important;overflow-y:auto!important}
+body.ma-approval-page.ma-history-page:not(.modal-open){height:auto!important;min-height:100vh;max-height:none!important;overflow:visible!important}
+body.ma-approval-page.ma-history-page .dashboard-layout{height:auto!important;min-height:100vh;max-height:none!important;overflow:visible!important}
+body.ma-approval-page.ma-history-page .main-content.ma-main{height:auto!important;min-height:100vh;max-height:none!important;overflow:visible!important;min-width:0}
+body.ma-approval-page.ma-history-page .ma-content{height:auto!important;max-height:none!important;overflow:visible!important}
+#approvalHistoryPanel,#approvalHistoryRows{height:auto!important;max-height:none!important;overflow:visible!important}
+#approvalHistoryRows .ma-history-index-wrap,#approvalHistoryRows .ma-approval-history-wrap{height:auto!important;max-height:none!important;overflow-x:auto;overflow-y:visible}
+#approvalHistoryRows .ma-history-index-detail:not([hidden]){display:table-row!important}
+#approvalHistoryRows .ma-history-index-row{display:table-row!important}
+#approvalHistoryRows .ma-history-index-detail[hidden]{display:none!important}
+.ma-preview-period-title{grid-column:1/-1;font-size:13px;font-weight:700;color:#344054;margin-bottom:-4px}
 {% endraw %}</style>
 </head>
-<body>
+<body class="ma-approval-page">
 <div class="dashboard-layout">
 <aside class="sidebar">
   <div class="sidebar-brand"><div class="brand-icon">S</div><div><strong>SILOG</strong><small>Budget Monitoring &amp; Approval</small></div></div>
@@ -832,24 +934,6 @@ body,body button,body input,body select,body textarea,body table{font-family:var
   <div class="ma-heading">
     <div><h1><i class="bi bi-clipboard-check"></i>Manajemen Approval</h1><p></p></div>
     <button class="ma-refresh" id="refreshBtn"><i class="bi bi-arrow-clockwise me-1"></i> Refresh Data</button>
-  </div>
-  <div class="ma-kpis">
-    <div class="ma-kpi">
-      <div class="ma-kpi-copy"><div class="label">TOTAL PENGAJUAN</div><div class="value" id="kpiTotal">—</div><div class="sub">Seluruh pengajuan tercatat</div></div>
-      <div class="ma-kpi-icon total"><i class="bi bi-files"></i></div>
-    </div>
-    <div class="ma-kpi">
-      <div class="ma-kpi-copy"><div class="label">MENUNGGU APPROVAL</div><div class="value" id="kpiPending" style="color:#bd7b00">—</div><div class="sub">Menunggu keputusan</div></div>
-      <div class="ma-kpi-icon pending"><i class="bi bi-hourglass-split"></i></div>
-    </div>
-    <div class="ma-kpi">
-      <div class="ma-kpi-copy"><div class="label">DISETUJUI</div><div class="value" id="kpiApproved" style="color:#18805d">—</div><div class="sub">Pengajuan disetujui</div></div>
-      <div class="ma-kpi-icon approved"><i class="bi bi-check-circle"></i></div>
-    </div>
-    <div class="ma-kpi">
-      <div class="ma-kpi-copy"><div class="label">DITOLAK</div><div class="value" id="kpiRejected" style="color:#d92c3a">—</div><div class="sub">Pengajuan ditolak</div></div>
-      <div class="ma-kpi-icon rejected"><i class="bi bi-x-circle"></i></div>
-    </div>
   </div>
   <div class="ma-mode-tabs" role="tablist" aria-label="Jenis approval">
     <button type="button" class="ma-mode-tab active" id="singleModeTab" role="tab" aria-selected="true"><i class="bi bi-file-earmark-text me-1"></i>Approval Satuan</button>
@@ -938,19 +1022,36 @@ body,body button,body input,body select,body textarea,body table{font-family:var
   </div>
 
   <div class="ma-panel" id="approvalHistoryPanel" style="display:none">
-    <div class="ma-panel-head"><div><h2>Riwayat Approval</h2></div><div class="ma-toolbar-actions"><a class="ma-detail-btn text-decoration-none" id="exportHistoryExcelBtn" href="/approval/export-history.xlsx" title="Laporan audit lengkap (3 sheet)"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Export Audit</a><a class="ma-detail-btn text-decoration-none" id="exportHistoryFormatBtn" href="/approval/export-history-format.xlsx" title="Format operasional APPROVAL dan USER (2 sheet)"><i class="bi bi-file-earmark-excel me-1"></i>Export Approval / User</a><span class="ma-pill p-approved" id="historyCount">Memuat...</span></div></div>
-    <div class="ma-filters ma-history-toolbar">
-      <label class="ma-search-wrap ma-history-search" for="historySearch"><i class="bi bi-search"></i><input class="ma-search-input" id="historySearch" type="search" placeholder="Cari Request ID, PIC, pengusul, atau kode batch..."></label>
-      <div class="ma-history-filterbar">
-        <div class="ma-history-filtergroup"><label for="historyKind">Jenis Pengajuan</label><select class="ma-history-select" id="historyKind"><option value="ALL">Semua</option><option value="SATUAN">Satuan</option><option value="BATCH">Excel</option></select></div>
-        <div class="ma-history-filtergroup"><label for="historyStatus">Status</label><select class="ma-history-select" id="historyStatus"><option value="ALL">Semua</option><option value="Approved">Approved</option><option value="Rejected">Rejected</option></select></div>
-        <button class="ma-btn" id="applyHistoryFilter" type="button">Terapkan</button>
-      </div>
+    <div class="ma-panel-head"><div><h2>Riwayat Approval</h2></div><div class="ma-toolbar-actions">
+      <a class="ma-detail-btn text-decoration-none" id="exportHistoryExcelBtn" href="/approval/export-history.xlsx" title="Laporan audit lengkap (4 sheet)"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Unduh Riwayat Audit</a>
+      <a class="ma-detail-btn text-decoration-none" id="exportHistoryFormatBtn" href="/approval/export-history-format.xlsx" title="Format operasional APPROVAL dan USER"><i class="bi bi-file-earmark-excel me-1"></i>Unduh Data Approval &amp; User</a>
+      <span class="ma-pill p-approved" id="historyCount">Memuat...</span>
+    </div></div>
+    <p class="ma-preview-warning" id="historyWarning" hidden></p>
+    <div class="ma-filters ma-preview-toolbar">
+      <label class="ma-search-wrap ma-history-search" for="historySearch"><i class="bi bi-search"></i><input class="ma-search-input" id="historySearch" type="search" maxlength="150" placeholder="Cari berdasarkan Request ID atau PIC..."></label>
+      <details class="ma-preview-filter" id="historyFilterPopup">
+        <summary><i class="bi bi-funnel"></i> Filter <span id="historyFilterCount"></span> <i class="bi bi-chevron-down"></i></summary>
+        <div class="ma-preview-filter-popup">
+          <div class="ma-preview-filter-grid">
+            <div class="ma-preview-period-title">Periode Keputusan Approval</div>
+            <div><label for="historyFrom">Dari Tanggal</label><input type="date" id="historyFrom"></div>
+            <div><label for="historyTo">Sampai Tanggal</label><input type="date" id="historyTo"></div>
+            <div><label for="historyKind">Jenis Pengajuan</label><select id="historyKind"><option value="ALL">Semua Jenis</option><option value="SATUAN">Satuan</option><option value="BATCH">Pengajuan Batch Excel</option></select></div>
+            <div><label for="historyStatus">Status Pengajuan</label><select id="historyStatus"><option value="ALL">Semua Status</option><option value="Approved">Approved</option><option value="Rejected">Rejected</option></select></div>
+            <div><label for="historyEntity">Unit Entity</label><select id="historyEntity"><option value="">Semua Unit Entity</option></select></div>
+            <div><label for="historyBiro">Biro</label><select id="historyBiro"><option value="">Semua Biro</option></select></div>
+            <div><label for="historyDecision">Keputusan Approval</label><select id="historyDecision"><option value="ALL">Semua Keputusan</option><option value="Approve">Approve</option><option value="Open Budget">Approve with Open Budget</option><option value="Approve with Reallocation">Approve with Reallocation</option><option value="Reject">Reject</option></select></div>
+          </div>
+          <div class="ma-preview-filter-actions"><button class="ma-reset-btn" id="resetHistoryFilter" type="button">Reset</button><button class="ma-btn" id="applyHistoryFilter" type="button">Terapkan</button></div>
+        </div>
+      </details>
     </div>
-    <div class="ma-table-wrap"><table class="ma-table" style="min-width:950px">
-      <thead><tr><th>Tanggal Keputusan</th><th>Request ID</th><th>Jenis</th><th>Batch / File Excel</th><th>Pengusul / PIC</th><th>Nominal</th><th>Keputusan</th><th>Status</th><th>Aksi</th></tr></thead>
-      <tbody id="approvalHistoryRows"><tr><td colspan="9" class="ma-loading">Memuat riwayat...</td></tr></tbody>
-    </table></div>
+    <div class="ma-preview-tabs" role="tablist" aria-label="Preview riwayat">
+      <button type="button" id="historyUserTab" class="active" role="tab" aria-selected="true">Data Pengajuan User</button>
+      <button type="button" id="historyApprovalTab" role="tab" aria-selected="false">Data Riwayat Approval</button>
+    </div>
+    <div class="ma-preview-list" id="approvalHistoryRows"><div class="ma-loading">Memuat riwayat...</div></div>
     <div class="ma-footer"><span id="approvalHistoryInfo">—</span><div class="ma-pages" id="approvalHistoryPages"></div></div>
   </div>
 </section>
@@ -979,6 +1080,8 @@ let activeBatchRows = [];
 let batchDetailLoadId = 0;
 
 function setApprovalMode(mode){
+  document.documentElement.classList.toggle('ma-history-page',mode==='history');
+  document.body.classList.toggle('ma-history-page',mode==='history');
   activeBatchId = null; batchDetailLoadId++;
   const single = mode === 'single';
   const batch = mode === 'batch';
@@ -1178,14 +1281,6 @@ function renderBatchDetailRows(){
   </tr>`).join('');
 }
 
-async function loadSummary(){
- const r=await fetch('/api/approval/summary'); const d=await r.json(); if(!r.ok) throw Error(d.error||'Gagal memuat ringkasan');
- document.getElementById('kpiTotal').textContent=d.total_requests;
- document.getElementById('kpiPending').textContent=d.pending;
- document.getElementById('kpiApproved').textContent=d.approved;
- document.getElementById('kpiRejected').textContent=d.rejected;
-
-}
 // Urutkan berdasarkan keberadaan keputusan, bukan status pengajuan.
 let singleRequestsCache = [];
 let singleRequestsLoadId = 0;
@@ -1634,7 +1729,7 @@ async function submitDirectApprove(){
    if(!r.ok) throw Error(d.error||'Approve gagal diproses.');
    feedback.className='ma-action-feedback success';
    feedback.textContent=d.message;
-   await Promise.all([loadSummary(),loadRequests(), activeBatchId ? openBatchDetail(activeBatchId) : Promise.resolve()]);
+   await Promise.all([loadRequests(), activeBatchId ? openBatchDetail(activeBatchId) : Promise.resolve()]);
    // Modal detail tetap terbuka agar pengguna dapat membaca notifikasi,
    // lalu menekan Tutup untuk kembali ke Manajemen Approval.
  }catch(e){
@@ -1934,77 +2029,249 @@ async function submitApprovalAction(){
    const d=await r.json(); if(!r.ok) throw Error(d.error||'Tindakan approval gagal diproses.');
    if(isReallocation)reallocationConfirmed=true;
    feedback.className='ma-action-feedback success';feedback.textContent=`${d.message} Status: ${d.request_status}. Dibuka dari Hold: ${money(d.opened_from_hold||0)}. Realokasi: ${money(d.allocated_amount||0)}. Sisa shortage: ${money(d.remaining_shortage||0)}.`;
-   await Promise.all([loadSummary(),loadRequests(), activeBatchId ? openBatchDetail(activeBatchId) : Promise.resolve()]);
+   await Promise.all([loadRequests(), activeBatchId ? openBatchDetail(activeBatchId) : Promise.resolve()]);
  }catch(e){feedback.className='ma-action-feedback error';feedback.textContent=e.message;}
  finally{reallocationSubmitting=false;submit.textContent='Konfirmasi Tindakan';if(isReallocation)updateReallocationTotals();else submit.disabled=false;}
 }
 
 
-let historyPage = 1;
-async function loadApprovalHistory(){
- const body=document.getElementById('approvalHistoryRows');
- body.innerHTML='<tr><td colspan="9" class="ma-loading">Memuat riwayat Approval...</td></tr>';
- const params=new URLSearchParams({
-   page:String(historyPage), per_page:'5',
-   kind:document.getElementById('historyKind').value,
-   status:document.getElementById('historyStatus').value,
-   q:document.getElementById('historySearch').value.trim()
- });
- try{
-  const response=await fetch('/api/approval/history?'+params.toString());
-  const data=await response.json();
-  if(!response.ok) throw Error(data.error||'Gagal memuat riwayat.');
-  const items=data.items||[], pg=data.pagination||{};
-  document.getElementById('historyCount').textContent=`${pg.total||0} Riwayat`;
-  if(!items.length) body.innerHTML='<tr><td colspan="9" class="ma-empty">Belum ada pengajuan yang selesai diputuskan.</td></tr>';
-  else body.innerHTML=items.map(x=>{
-   const isBatch=x.batch_id!==null && x.batch_id!==undefined;
-   const date=x.decision_date||x.request_date||'';
-   return `<tr>
-    <td>${esc(date?new Date(date).toLocaleString('id-ID'):'—')}</td>
-    <td><strong>REQ-${String(x.request_id).padStart(6,'0')}</strong></td>
-    <td><span class="ma-pill ${isBatch?'p-sufficient':'p-review'}">${isBatch?'Excel':'Satuan'}</span></td>
-    <td>${isBatch?`<div class="ma-id">${esc(x.batch_code||'—')}</div><div class="ma-muted">${esc(x.uploaded_filename||'')}</div>`:'—'}</td>
-    <td>${esc(x.requester_username||'—')}<div class="ma-muted">${esc(x.pic||'')}</div></td>
-    <td class="ma-money">${money(x.request_amount)}</td>
-    <td>${esc(x.approval_decision||'—')}</td>
-    <td><span class="ma-pill ${statusClass(x.request_status)}">${esc(x.request_status)}</span></td>
-    <td><div class="d-flex gap-1"><button type="button" class="ma-detail-btn" onclick="openDetail(${Number(x.request_id)})"><i class="bi bi-eye"></i>Detail</button><a class="ma-detail-btn text-decoration-none" href="/approval/export-budget/${Number(x.request_id)}.xlsx" title="Unduh pengajuan"><i class="bi bi-download"></i></a></div></td>
-   </tr>`;
-  }).join('');
-  const historyTotal = Number(pg.total || 0);
-  const historyPerPage = Number(pg.per_page || 5);
-  const historyFirst = historyTotal ? (historyPage - 1) * historyPerPage + 1 : 0;
-  const historyLast = historyTotal ? Math.min(historyFirst + items.length - 1, historyTotal) : 0;
-  document.getElementById('approvalHistoryInfo').textContent = `Menampilkan ${historyFirst}–${historyLast} dari ${historyTotal} data`;
-  renderNumberedPagination('approvalHistoryPages', historyPage, Number(pg.pages||0), next=>{
-   historyPage=next;
-   loadApprovalHistory();
-  });
- }catch(e){body.innerHTML=`<tr><td colspan="9" class="ma-empty">${esc(e.message)}</td></tr>`;}
+let historyPage = 1, historyPerPage = 5, historyView = 'user', historyLoadId = 0;
+let historyItems = [], historyBiros = [];
+let historyApplied = {kind:'ALL',status:'ALL',decision:'ALL',entity:'',biro:'',from:'',to:'',q:''};
+const historyControls = {kind:'historyKind',status:'historyStatus',decision:'historyDecision',entity:'historyEntity',biro:'historyBiro',from:'historyFrom',to:'historyTo',q:'historySearch'};
+const previewHeaders = ['Tanggal','PIC','Aktivitas','Instruction','Fund','Funds Center','Commitment Item','Nominal'];
+const historyReqId = x => 'REQ-'+String(x.request_id).padStart(6,'0');
+function historyPreviewTable(headers, rows){
+ return `<div class="ma-approval-history-wrap"><table class="ma-preview-table ${headers.length===8?'eight':''}">
+ <thead><tr>${headers.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead>
+ <tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
-
+function historyPreviewMappedRow(x,date,activity,sign,mapping,amount){
+ const row=historyMappedRow(date,activity,sign,mapping,amount);
+ row.splice(1,0,esc(historyText(x.pic)));
+ return row;
+}
+function historyPreviewUser(x){
+ const row=[historyDate(x.transaction_date||x.request_date),historyText(x.pic),
+   historyText(x.input_profit_center),historyText(x.input_cost_center),historyText(x.input_gl_account),money(x.request_amount)].map(esc);
+ return historyPreviewTable(['Tanggal','PIC','Profit Center','Cost Center','CoA / GL Account','Nominal'],[row])+
+   `<p class="ma-preview-note"><strong>Keterangan:</strong> ${esc(historyText(x.request_description))}</p>`;
+}
+function historyPreviewApproval(x){
+ const mapping=historyTargetMapping(x), date=x.decision_date;
+ const allocations=x.allocations||[];
+ const openedLines=allocations.filter(a=>a.allocation_type==='Open Budget');
+ const donorLines=allocations.filter(a=>/^Reallocation\b/i.test(String(a.allocation_type||'')));
+ const reallocation=x.approval_decision==='Approve with Reallocation';
+ const open=x.approval_decision==='Open Budget';
+ if(x.request_status==='Rejected'){
+   return `<p class="ma-preview-note"><strong>Nominal Disetujui:</strong> Rp0 · Tidak ada transaksi anggaran.<br><strong>Alasan Penolakan:</strong> ${esc(historyText(x.approval_instruction))}</p>`;
+ }
+ if(!['Approve','Open Budget','Approve with Reallocation'].includes(x.approval_decision)){
+   return '<p class="ma-preview-note">Keputusan historis belum tersedia. Rincian pemenuhan tidak dapat dipastikan.</p>';
+ }
+ const rows=[historyPreviewMappedRow(x,date,'Total Pengajuan Disetujui',null,mapping,x.request_amount)];
+ let note='';
+ if(open || reallocation){
+   const opened=openedLines.length || (reallocation && donorLines.length) ? historyAllocationTotal(openedLines) : null;
+   const moved=reallocation ? (donorLines.length?historyAllocationTotal(donorLines):null) : 0;
+   const total=historyAllocationTotal([{amount:x.request_amount}]);
+   const remainder=total!==null&&opened!==null&&moved!==null?Math.round(total*100)-Math.round(opened*100)-Math.round(moved*100):null;
+   rows.push(historyPreviewMappedRow(x,date,'Available Budget Awal',null,mapping,remainder!==null&&remainder>=0?remainder/100:null));
+   rows.push(historyPreviewMappedRow(x,date,'Open Budget','+',mapping,opened));
+   if(reallocation) rows.push(historyPreviewMappedRow(x,date,'Realokasi Masuk','+',mapping,moved));
+   if(remainder===null||remainder<0) note='Rincian historis tidak lengkap atau tidak konsisten; nominal yang tidak dapat dipastikan ditampilkan sebagai —.';
+ }
+ let result=historyPreviewTable(previewHeaders,rows);
+ if(note) result+=`<p class="ma-preview-note">${esc(note)}</p>`;
+ if(reallocation || donorLines.length){
+   result+='<h3 class="ma-preview-subheading"><i class="bi bi-arrow-left-right me-1"></i>Rincian Realokasi Budget</h3>';
+   if(!donorLines.length) result+='<p class="ma-preview-note">Rincian donor dan target belum tersedia.</p>';
+   else{
+     const allocRows=[];
+     let reference=false;
+     donorLines.forEach((a,i)=>{
+       const m=historyAllocationMapping(a,x);
+       const d=m.date||date;
+       const src=historyPreviewMappedRow(x,d,`Donor ${i+1} · Keluar`,'-',m.source,a.amount);
+       const dst=historyPreviewMappedRow(x,d,`Target ${i+1} · Masuk`,'+',m.target,a.amount);
+       src[2]+=`<span class="ma-history-party">Unit Entity: ${esc(m.sourceEntity)}<br>Biro: ${esc(m.sourceBiro)}</span>`;
+       dst[2]+=`<span class="ma-history-party">Unit Entity: ${esc(m.targetEntity)}<br>Biro: ${esc(m.targetBiro)}</span>`;
+       allocRows.push(src,dst);
+       if(m.fundReference==='historical_unique_reference')reference=true;
+     });
+     result+=historyPreviewTable(previewHeaders,allocRows)+
+       `<div class="ma-history-total"><span>Total Realokasi Masuk</span><strong>${esc(money(historyAllocationTotal(donorLines)))}</strong></div>`+
+       `<p class="ma-preview-note">Unit Entity dan Biro mengacu pada master budget terkait. Tanda — berarti data tidak tersedia atau tidak berlaku untuk scope budget tersebut.${reference?' Fund donor merupakan referensi historis unik, bukan snapshot transaksi.':''}</p>`;
+   }
+ }
+ return result;
+}
+function historyPreviewDecisionMeta(x){
+ return `<div class="ma-preview-decision-meta"><span>Approver: <strong>${esc(historyText(x.approval_username))}</strong></span><span>Tanggal Keputusan: <strong>${esc(historyDate(x.decision_date,true))}</strong></span><span>Keputusan Approval: <strong>${esc(historyDecisionLabel(x.approval_decision))}</strong></span></div>`;
+}
+function historyIndexStatus(items){
+ const statuses=[...new Set(items.map(x=>historyText(x.request_status)))];
+ if(statuses.length===1) return {label:statuses[0],cls:statusClass(statuses[0]),description:''};
+ const approved=items.filter(x=>x.request_status==='Approved').length;
+ const rejected=items.filter(x=>x.request_status==='Rejected').length;
+ return {label:'Mixed',cls:'p-review',description:[approved?approved+' Approved':'',rejected?rejected+' Rejected':'',items.length-approved-rejected?(items.length-approved-rejected)+' Lainnya':''].filter(Boolean).join(' · ')};
+}
+function historyIndexTable(rows, nested=false){
+ const approval=historyView==='approval';
+ const widths=[4,15,20,20,12,13,10,6];
+ const headers=['No.','Kode Pengajuan / Tanggal','Pengusul / PIC','Unit Entity / Biro','Nominal Pengajuan',...(approval?['Nominal Disetujui']:[]),'Status','Rincian'];
+ return `<div class="ma-history-index-wrap"><table class="ma-history-index${nested?' is-nested':''}"><colgroup>${widths.map(w=>`<col style="width:${w}%">`).join('')}</colgroup>
+ <thead><tr>${headers.map(h=>`<th scope="col"${!approval&&h==='Nominal Pengajuan'?' colspan="2"':''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function historyIndexDate(items){
+ const dates=[...new Set(items.map(x=>String(x.request_date||'').match(/^\d{4}-\d{2}-\d{2}/)?.[0]).filter(Boolean))].sort();
+ if(!dates.length)return '—';
+ return dates.length===1?historyDate(dates[0]):historyDate(dates[0])+' – '+historyDate(dates[dates.length-1]);
+}
+function historyIndexRow(items,number,id,key,expanded,detail,isBatch=false,isChild=false){
+ const first=items[0], approval=historyView==='approval';
+ const values=field=>[...new Set(items.map(x=>historyText(x[field])))].map(esc).join(' / ');
+ const total=historyAllocationTotal(items.map(x=>({amount:x.request_amount})));
+ const approved=historyAllocationTotal(items.filter(x=>x.request_status==='Approved').map(x=>({amount:x.request_amount})));
+ const status=historyIndexStatus(items);
+ const code=isBatch?historyText(first.batch_code):historyReqId(first);
+ const type=isBatch?'Pengajuan Batch Excel · '+items.length+' Pengajuan':isChild?'Pengajuan Batch':'Pengajuan Satuan';
+ const pair=(main,sub)=>`<span class="ma-history-main">${main}</span><span class="ma-history-secondary">${sub}</span>`;
+ const open=expanded.has(key);
+ return `<tr class="ma-history-index-row${open?' is-open':''}">
+    <td class="ma-history-center ma-history-number">${number}</td>
+    <td>${pair(esc(code),esc(type))}<span class="ma-history-date" title="Tanggal pengajuan">${esc(historyIndexDate(items))}</span></td>
+    <td>${pair(values('requester_username'),values('pic'))}</td>
+    <td><span>${values('unit_entity')}</span><span class="ma-history-secondary">${values('biro_name')}</span></td>
+    <td class="ma-history-center ma-history-amount"${approval?'':' colspan="2"'}>${esc(money(total))}</td>
+    ${approval?`<td class="ma-history-center ma-history-amount ${approved!==null&&total!==null&&approved===total?'is-match':'is-incomplete'}">${esc(money(approved))}</td>`:''}
+    <td class="ma-history-center"><span class="ma-pill ${status.cls}">${esc(status.label)}</span>${status.description?`<span class="ma-history-secondary">${esc(status.description)}</span>`:''}</td>
+    <td class="ma-history-center"><button type="button" class="ma-history-toggle" data-group="${esc(key)}" aria-controls="${id}" aria-expanded="${open}" aria-label="Tampilkan atau sembunyikan rincian ${esc(code)}"><i class="bi bi-chevron-down" aria-hidden="true"></i></button></td>
+ </tr><tr class="ma-history-index-detail" id="${id}"${open?'':' hidden'}><td colspan="8"><div class="ma-history-expanded-content">${detail}</div></td></tr>`;
+}
+function renderHistoryPreview(){
+ const body=document.getElementById('approvalHistoryRows');
+ if(!historyItems.length){body.innerHTML='<div class="ma-empty">Belum ada pengajuan yang sesuai filter.</div>';return;}
+ const expanded=new Set([...body.querySelectorAll('.ma-history-toggle[aria-expanded="true"]')].map(d=>d.dataset.group));
+ const groups=new Map();
+ historyItems.forEach(x=>{
+    const key=x.group_key||('R:'+x.request_id);
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push(x);
+ });
+ const renderDetails=x=>historyView==='user'?historyPreviewUser(x):historyPreviewDecisionMeta(x)+historyPreviewApproval(x);
+ const rows=[...groups.entries()].map(([key,items],index)=>{
+   const first=items[0], isBatch=first.batch_id!==null&&first.batch_id!==undefined;
+   const number=(historyPage-1)*historyPerPage+index+1;
+   const id='history-preview-'+index;
+   const details=isBatch?`<p class="ma-history-batch-title">Rincian Batch · ${items.length} pengajuan sesuai filter</p>`+historyIndexTable(items.map((x,i)=>historyIndexRow([x],i+1,id+'-child-'+i,key+'/R:'+x.request_id,expanded,renderDetails(x),false,true)).join(''),true):renderDetails(first);
+   return historyIndexRow(items,number,id,key,expanded,details,isBatch);
+ }).join('');
+ body.innerHTML=historyIndexTable(rows);
+ body.querySelectorAll('.ma-history-toggle').forEach(button=>{
+   button.addEventListener('click',()=>{
+     // Only toggle the detail row immediately after this summary row.
+     // Do not hide any other request, batch, or pagination row.
+     const row=button.closest('tr.ma-history-index-row');
+     const detail=row?.nextElementSibling;
+     if(!detail||!detail.classList.contains('ma-history-index-detail')||detail.id!==button.getAttribute('aria-controls'))return;
+     const open=button.getAttribute('aria-expanded')!=='true';
+     button.setAttribute('aria-expanded',String(open));
+     detail.hidden=!open;
+     row.classList.toggle('is-open',open);
+   });
+ });
+}
+function setHistoryView(view){
+ historyView=view;
+ ['historyUserTab','historyApprovalTab'].forEach((id,i)=>{
+   const active=(i===0?view==='user':view==='approval');
+   const tab=document.getElementById(id);tab.classList.toggle('active',active);tab.setAttribute('aria-selected',String(active));
+ });
+ renderHistoryPreview();
+}
+function populateHistoryBiros(selected=''){
+ const entity=document.getElementById('historyEntity').value;
+ const available=historyBiros.filter(x=>!entity||String(x.entity_id)===entity);
+ const el=document.getElementById('historyBiro');
+ el.innerHTML='<option value="">Semua Biro</option>'+available.map(x=>`<option value="${esc(x.biro_id)}">${esc(x.biro_name)}</option>`).join('');
+ el.value=selected;
+ if(el.selectedIndex<0)el.value='';
+}
+function populateHistoryFilters(filters){
+ const ent=document.getElementById('historyEntity'), previous=ent.value;
+ const biro=document.getElementById('historyBiro').value;
+ ent.innerHTML='<option value="">Semua Unit Entity</option>'+(filters.entities||[]).map(x=>`<option value="${esc(x.entity_id)}">${esc(x.unit_entity)}</option>`).join('');
+ ent.value=previous;if(ent.selectedIndex<0)ent.value='';
+ historyBiros=filters.biros||[];
+ populateHistoryBiros(biro);
+}
+function updateHistoryExportLink(){
+ const params=new URLSearchParams(historyApplied);
+ document.getElementById('exportHistoryExcelBtn').href='/approval/export-history.xlsx?'+params;
+ document.getElementById('exportHistoryFormatBtn').href='/approval/export-history-format.xlsx?'+params;
+}
+function applyHistoryFilters(){
+ const next=Object.fromEntries(Object.entries(historyControls).map(([key,id])=>[key,document.getElementById(id).value.trim()]));
+ if(next.from&&next.to&&next.from>next.to){alert('Tanggal awal tidak boleh melebihi tanggal akhir.');return;}
+ historyApplied=next;
+ const count=Object.entries(next).filter(([k,v])=>k!=='q'&&v&&v!=='ALL').length;
+ document.getElementById('historyFilterCount').textContent=count?'('+count+')':'';
+ document.getElementById('historyFilterPopup').open=false;
+ historyPage=1;updateHistoryExportLink();loadApprovalHistory();
+}
+async function loadApprovalHistory(){
+ const body=document.getElementById('approvalHistoryRows'), loadId=++historyLoadId;
+ historyItems=[];
+ body.innerHTML='<div class="ma-loading">Memuat riwayat Approval...</div>';
+ document.getElementById('historyWarning').hidden=true;
+ document.getElementById('approvalHistoryInfo').textContent='Memuat...';
+ document.getElementById('historyCount').textContent='Memuat...';
+ document.getElementById('approvalHistoryPages').innerHTML='';
+ const params=new URLSearchParams({...historyApplied,page:String(historyPage),per_page:'5'});
+ try{
+   const response=await fetch('/api/approval/history?'+params);
+   const data=await response.json();
+   if(loadId!==historyLoadId)return;
+   if(!response.ok)throw Error(data.error||'Gagal memuat riwayat.');
+   historyItems=data.items||[];
+   const pg=data.pagination||{}, summary=data.summary||{};
+   historyPage=Number(pg.page||1);
+   historyPerPage=Number(pg.per_page||5);
+   const warning=document.getElementById('historyWarning');
+   warning.hidden=!summary.incomplete;
+   warning.textContent=summary.incomplete?`${summary.incomplete} pengajuan memiliki catatan pemenuhan yang belum lengkap. Rincian yang tidak dapat dipastikan ditampilkan sebagai —.`:'';
+   document.getElementById('historyCount').textContent=`${summary.request_count||0} Pengajuan`;
+   populateHistoryFilters(data.filters||{});
+   renderHistoryPreview();
+   const total=Number(pg.total||0), per=Number(pg.per_page||5);
+   const first=total?(historyPage-1)*per+1:0, last=total?Math.min(historyPage*per,total):0;
+   document.getElementById('approvalHistoryInfo').textContent=`Menampilkan ${first}–${last} dari ${total} kelompok · ${summary.request_count||0} pengajuan sesuai filter`;
+   renderNumberedPagination('approvalHistoryPages',historyPage,Number(pg.pages||0),next=>{historyPage=next;loadApprovalHistory();});
+   updateHistoryExportLink();
+ }catch(e){if(loadId===historyLoadId){
+   body.innerHTML=`<div class="ma-empty">${esc(e.message)}</div>`;
+   document.getElementById('approvalHistoryInfo').textContent='Gagal memuat riwayat.';
+   document.getElementById('historyCount').textContent='—';
+ }}
+}
 document.getElementById('singleModeTab').addEventListener('click',()=>setApprovalMode('single'));
 document.getElementById('batchModeTab').addEventListener('click',()=>setApprovalMode('batch'));
 document.getElementById('historyModeTab').addEventListener('click',()=>setApprovalMode('history'));
-// Export audit mengikuti filter Riwayat Approval yang sedang dipakai, bukan hanya halaman aktif.
-function updateHistoryExportLink(){
-  const params = new URLSearchParams({
-    kind: document.getElementById('historyKind').value,
-    status: document.getElementById('historyStatus').value,
-    q: document.getElementById('historySearch').value.trim()
-  });
-  document.getElementById('exportHistoryExcelBtn').href = '/approval/export-history.xlsx?' + params.toString();
-  document.getElementById('exportHistoryFormatBtn').href = '/approval/export-history-format.xlsx?' + params.toString();
-}
-document.getElementById('exportHistoryExcelBtn').addEventListener('click', updateHistoryExportLink);
-document.getElementById('exportHistoryFormatBtn').addEventListener('click', updateHistoryExportLink);
-document.getElementById('applyHistoryFilter').addEventListener('click',()=>{historyPage=1;loadApprovalHistory();});
-document.getElementById('historySearch').addEventListener('keydown',e=>{if(e.key==='Enter'){historyPage=1;loadApprovalHistory();}});
-document.getElementById('historyKind').addEventListener('change',()=>{historyPage=1;loadApprovalHistory();});
-document.getElementById('historyStatus').addEventListener('change',()=>{historyPage=1;loadApprovalHistory();});
+document.getElementById('historyUserTab').addEventListener('click',()=>setHistoryView('user'));
+document.getElementById('historyApprovalTab').addEventListener('click',()=>setHistoryView('approval'));
+document.getElementById('applyHistoryFilter').addEventListener('click',applyHistoryFilters);
+document.getElementById('resetHistoryFilter').addEventListener('click',()=>{
+ Object.entries(historyControls).forEach(([key,id])=>document.getElementById(id).value=['kind','status','decision'].includes(key)?'ALL':'');
+ populateHistoryBiros();applyHistoryFilters();
+});
+document.getElementById('historySearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyHistoryFilters();}});
+document.getElementById('historyEntity').addEventListener('change',()=>populateHistoryBiros());
+document.addEventListener('click',e=>{const popup=document.getElementById('historyFilterPopup');if(popup.open&&!popup.contains(e.target))popup.open=false;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('historyFilterPopup').open=false;});
 document.getElementById('refreshSingleBtn').addEventListener('click',async()=>{
-  try{await Promise.all([loadSummary(),loadRequests()]);}
+  try{await Promise.all([loadRequests()]);}
   catch(e){alert(e.message||'Gagal memuat ulang pengajuan.');}
 });
 document.getElementById('refreshBatchesBtn').addEventListener('click',loadBatches);
@@ -2033,7 +2300,7 @@ document.getElementById('resetFilter').addEventListener('click',()=>{
 });
 document.getElementById('refreshBtn').addEventListener('click',async()=>{
  try{
-   await loadSummary();
+   
    if(activeBatchId) await openBatchDetail(activeBatchId);
    else if(document.getElementById('batchListPanel').classList.contains('active')) await loadBatches();
    else if(document.getElementById('historyModeTab').classList.contains('active')) await loadApprovalHistory();
@@ -2043,7 +2310,7 @@ document.getElementById('refreshBtn').addEventListener('click',async()=>{
 
 
 document.getElementById('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter'){currentPage=1;loadRequests();}});
-(async()=>{try{await loadSummary();await loadRequests();}catch(e){document.getElementById('requestRows').innerHTML=`<tr><td colspan="7" class="ma-empty">${esc(e.message)}</td></tr>`;}})();
+(async()=>{try{await loadRequests();}catch(e){document.getElementById('requestRows').innerHTML=`<tr><td colspan="7" class="ma-empty">${esc(e.message)}</td></tr>`;}})();
 {% endraw %}</script>
 </body>
 </html>

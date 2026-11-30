@@ -4559,23 +4559,29 @@ def api_approval_direct_approve(request_id):
     finally:
         if conn: conn.close()
 
-@app.route("/api/approval/history", methods=["GET"])
-def api_approval_history():
-    """Riwayat seluruh pengajuan satuan dan Excel yang sudah diputuskan."""
-    guard = approval_api_guard()
-    if guard is not None:
-        return guard
+def _approval_history_filters():
+    """One filter contract for the two previews and both history exports."""
     kind = request.args.get("kind", "ALL").upper().strip()
     status = request.args.get("status", "ALL").strip()
     keyword = request.args.get("q", "").strip()
-    page = max(1, request.args.get("page", 1, type=int))
-    per_page = min(max(request.args.get("per_page", 20, type=int), 5), 100)
-    if kind not in {"ALL", "SATUAN", "BATCH"}:
-        return jsonify({"error":"Filter jenis pengajuan tidak valid."}), 400
-    if status not in {"ALL", "Approved", "Rejected"}:
-        return jsonify({"error":"Filter status riwayat tidak valid."}), 400
-    if len(keyword) > 150:
-        return jsonify({"error":"Kata pencarian terlalu panjang."}), 400
+    decision = request.args.get("decision", "ALL").strip()
+    entity = request.args.get("entity", "").strip()
+    biro = request.args.get("biro", "").strip()
+    start_date = request.args.get("from", "").strip()
+    end_date = request.args.get("to", "").strip()
+    if kind not in {"ALL", "SATUAN", "BATCH"} or status not in {"ALL", "Approved", "Rejected"}:
+        raise ValueError("Filter jenis atau status pengajuan tidak valid.")
+    if decision not in {"ALL", "Approve", "Open Budget", "Approve with Reallocation", "Reject"}:
+        raise ValueError("Filter keputusan tidak valid.")
+    if len(keyword) > 150 or len(entity) > 100 or len(biro) > 100:
+        raise ValueError("Filter terlalu panjang.")
+    try:
+        since = date.fromisoformat(start_date) if start_date else None
+        until = date.fromisoformat(end_date) if end_date else None
+    except ValueError:
+        raise ValueError("Periode tidak valid.")
+    if since and until and since > until:
+        raise ValueError("Tanggal awal tidak boleh melebihi tanggal akhir.")
 
     where = ["br.request_status IN ('Approved','Rejected')"]
     params = []
@@ -4586,73 +4592,250 @@ def api_approval_history():
     if status != "ALL":
         where.append("br.request_status = %s")
         params.append(status)
+    if decision != "ALL":
+        where.append("latest_decision.decision = %s")
+        params.append(decision)
+    if since:
+        where.append("latest_decision.decision_date::date >= %s")
+        params.append(since)
+    if until:
+        where.append("latest_decision.decision_date::date <= %s")
+        params.append(until)
+    if entity:
+        where.append("br.entity_id::text = %s")
+        params.append(entity)
+    if biro:
+        # Prefer the mapped budget's bureau, then the submitter's bureau
+        # only if it belongs to the request's entity (as in the detail view).
+        where.append("""COALESCE(
+            (SELECT bm.biro_id::text FROM public.budget_master bm
+             JOIN public.biro bi ON bi.biro_id=bm.biro_id AND bi.entity_id=bm.entity_id
+             WHERE bm.budget_id=br.budget_id AND bm.entity_id=br.entity_id LIMIT 1),
+            (SELECT bi.biro_id::text FROM public.biro bi
+             WHERE bi.biro_id=u.biro_id AND bi.entity_id=br.entity_id LIMIT 1)
+        ) = %s""")
+        params.append(biro)
     if keyword:
         where.append("""(
-            CAST(br.request_id AS TEXT) ILIKE %s
+            br.request_id::text ILIKE %s
+            OR ('REQ-' || LPAD(br.request_id::text, GREATEST(6,LENGTH(br.request_id::text)), '0')) ILIKE %s
             OR COALESCE(br.pic,'') ILIKE %s
             OR COALESCE(br.request_description,'') ILIKE %s
             OR COALESCE(u.username,'') ILIKE %s
             OR COALESCE(bb.batch_code,'') ILIKE %s
-            OR COALESCE(('BXL-' || LPAD(bb.batch_id::text, GREATEST(6, LENGTH(bb.batch_id::text)), '0')), '') ILIKE %s
+            OR COALESCE(('BXL-' || LPAD(bb.batch_id::text,GREATEST(6,LENGTH(bb.batch_id::text)),'0')), '') ILIKE %s
+            OR COALESCE(br.input_profit_center::text,'') ILIKE %s
+            OR COALESCE(br.input_cost_center::text,'') ILIKE %s
+            OR COALESCE(br.input_gl_account::text,'') ILIKE %s
+            OR EXISTS (SELECT 1 FROM public.fund f WHERE f.fund_id=br.mapped_fund_id AND f.fund_code::text ILIKE %s)
+            OR EXISTS (SELECT 1 FROM public.funds_center fc WHERE fc.funds_center_id=br.mapped_funds_center_id AND fc.funds_center_code::text ILIKE %s)
+            OR EXISTS (SELECT 1 FROM public.commitment_item ci WHERE ci.commitment_item_id=br.mapped_commitment_item_id AND ci.commitment_item_code::text ILIKE %s)
         )""")
-        params.extend([f"%{keyword}%"]*6)
+        params.extend([f"%{keyword}%"]*13)
+    return kind, status, keyword, where, params
+
+
+def _history_json_row(row):
+    return {k: str(v) if isinstance(v, Decimal) else v.isoformat()
+            if hasattr(v, "isoformat") else v for k, v in row.items()}
+
+
+@app.route("/api/approval/history", methods=["GET"])
+def api_approval_history():
+    """Read-only preview, paginated by submission group (never split a batch)."""
+    guard = approval_api_guard()
+    if guard is not None:
+        return guard
+    try:
+        _, _, _, where, params = _approval_history_filters()
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    page = max(1, request.args.get("page", 1, type=int))
+    per_page = min(max(request.args.get("per_page", 5, type=int), 1), 30)
     where_sql = " AND ".join(where)
+    base = f"""
+        SELECT br.request_id, br.batch_id, br.transaction_date, br.request_date,
+               br.pic, br.input_profit_center, br.input_cost_center, br.input_gl_account,
+               br.request_amount, br.request_description, br.request_status,
+               u.username AS requester_username, ue.unit_entity,
+               COALESCE(budget_biro.biro_name,b.biro_name) AS biro_name,
+               ('BXL-' || LPAD(bb.batch_id::text,GREATEST(6,LENGTH(bb.batch_id::text)),'0')) AS batch_code,
+               f.fund_code, fc.funds_center_code, ci.commitment_item_code,
+               latest_decision.decision AS approval_decision, latest_decision.decision_date,
+               latest_decision.instruction AS approval_instruction,
+               approver.username AS approval_username,
+               CASE WHEN br.batch_id IS NULL THEN 'R:' || br.request_id::text
+                    ELSE 'B:' || br.batch_id::text END AS group_key
+        FROM public.budget_request br
+        JOIN public.users u ON u.user_id=br.user_id
+        LEFT JOIN public.budget_request_batch bb ON bb.batch_id=br.batch_id
+        LEFT JOIN public.unit_entity ue ON ue.entity_id=br.entity_id
+        LEFT JOIN public.biro b ON b.biro_id=u.biro_id AND b.entity_id=br.entity_id
+        LEFT JOIN public.budget_master bm ON bm.budget_id=br.budget_id
+        LEFT JOIN public.biro budget_biro ON budget_biro.biro_id=bm.biro_id
+            AND budget_biro.entity_id=bm.entity_id AND bm.entity_id=br.entity_id
+        LEFT JOIN public.fund f ON f.fund_id=br.mapped_fund_id
+        LEFT JOIN public.funds_center fc ON fc.funds_center_id=br.mapped_funds_center_id
+        LEFT JOIN public.commitment_item ci ON ci.commitment_item_id=br.mapped_commitment_item_id
+        LEFT JOIN LATERAL (
+            SELECT ad.decision, ad.decision_date, ad.instruction, ad.approval_user_id
+            FROM public.approval_decision ad WHERE ad.request_id=br.request_id
+            ORDER BY ad.decision_date DESC, ad.approval_id DESC LIMIT 1
+        ) latest_decision ON TRUE
+        LEFT JOIN public.users approver ON approver.user_id=latest_decision.approval_user_id
+        WHERE {where_sql}
+    """
     conn = None
     try:
         conn = get_db_connection()
-        with conn.cursor(cursor_factory=RealDictCursor) as cursor:
-            cursor.execute(f"""
-                SELECT COUNT(*)::integer AS total
-                FROM public.budget_request br
-                JOIN public.users u ON u.user_id=br.user_id
-                LEFT JOIN public.budget_request_batch bb ON bb.batch_id=br.batch_id
-                WHERE {where_sql}
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            # Aggregate allocation once per request; no multiplication by joins.
+            cur.execute(f"""
+                WITH filtered AS ({base}),
+                alloc AS (
+                    SELECT ba.request_id,
+                        SUM(ba.amount) FILTER (WHERE ba.allocation_type='Open Budget') AS opened,
+                        SUM(ba.amount) FILTER (WHERE ba.allocation_type IN ('Reallocation FC_CI','Reallocation CI_Only')) AS reallocated
+                    FROM public.budget_allocation ba
+                    JOIN filtered fr ON fr.request_id=ba.request_id
+                    GROUP BY ba.request_id
+                )
+                SELECT COUNT(DISTINCT fr.group_key)::integer AS total,
+                       COUNT(*)::integer AS request_count,
+                       COALESCE(SUM(fr.request_amount),0) AS requested,
+                       COALESCE(SUM(fr.request_amount) FILTER (WHERE fr.request_status='Approved'),0) AS approved,
+                       COALESCE(SUM(a.opened) FILTER (WHERE fr.request_status='Approved'),0) AS opened,
+                       COALESCE(SUM(a.reallocated) FILTER (WHERE fr.request_status='Approved'),0) AS reallocated,
+                       COUNT(*) FILTER (WHERE fr.request_status='Approved' AND (
+                           fr.approval_decision IS NULL OR
+                           (fr.approval_decision='Open Budget' AND a.opened IS NULL) OR
+                           (fr.approval_decision='Approve with Reallocation' AND a.reallocated IS NULL)
+                       ))::integer AS incomplete
+                FROM filtered fr LEFT JOIN alloc a ON a.request_id=fr.request_id
             """, params)
-            total = cursor.fetchone()["total"]
-            cursor.execute(f"""
-                SELECT br.request_id, br.batch_id,
-                       ('BXL-' || LPAD(bb.batch_id::text, GREATEST(6, LENGTH(bb.batch_id::text)), '0')) AS batch_code,
-                       bb.batch_code AS batch_code_original,
-                       bb.uploaded_filename, br.request_date, br.pic,
-                       br.request_amount, br.request_description,
-                       br.request_status, br.budget_status,
-                       u.username AS requester_username,
-                       ue.unit_entity, b.biro_name,
-                       latest_decision.decision AS approval_decision,
-                       latest_decision.decision_date
-                FROM public.budget_request br
-                JOIN public.users u ON u.user_id=br.user_id
-                LEFT JOIN public.budget_request_batch bb ON bb.batch_id=br.batch_id
-                LEFT JOIN public.unit_entity ue ON ue.entity_id=br.entity_id
-                LEFT JOIN public.biro b ON b.biro_id=u.biro_id AND b.entity_id=br.entity_id
-                LEFT JOIN LATERAL (
-                    SELECT ad.decision, ad.decision_date
-                    FROM public.approval_decision ad
-                    WHERE ad.request_id=br.request_id
-                    ORDER BY ad.decision_date DESC, ad.approval_id DESC
-                    LIMIT 1
-                ) latest_decision ON TRUE
-                WHERE {where_sql}
-                ORDER BY COALESCE(latest_decision.decision_date, br.request_date) DESC,
-                         br.request_id DESC
-                LIMIT %s OFFSET %s
+            summary = cur.fetchone()
+            total = summary["total"]
+            pages = (total+per_page-1)//per_page
+            page = min(page, max(1,pages))
+            cur.execute(f"""
+                WITH filtered AS ({base}),
+                selected_groups AS (
+                    SELECT group_key, MAX(COALESCE(decision_date,request_date)) AS group_date,
+                           MAX(request_id) AS group_order
+                    FROM filtered GROUP BY group_key
+                    ORDER BY group_date DESC NULLS LAST, group_order DESC
+                    LIMIT %s OFFSET %s
+                )
+                SELECT fr.* FROM filtered fr JOIN selected_groups sg ON sg.group_key=fr.group_key
+                ORDER BY sg.group_date DESC NULLS LAST, sg.group_order DESC,
+                         fr.decision_date DESC NULLS LAST, fr.request_id DESC
             """, params+[per_page,(page-1)*per_page])
-            rows=cursor.fetchall()
-        items=[]
+            rows = cur.fetchall()
+            ids = [int(r["request_id"]) for r in rows]
+            allocations = {}
+            if ids:
+                cur.execute("""
+                SELECT
+                    ba.request_id, ba.allocation_id,
+                    ba.allocation_type,
+                    ba.amount,
+                    ba.instruction,
+                    ba.source_budget_id,
+                    ba.target_budget_id,
+                    ba.approved_by,
+                    sue.unit_entity AS source_unit_entity,
+                    sbiro.biro_name AS source_biro,
+                    sfc.funds_center_code AS source_fc,
+                    sci.commitment_item_code AS source_ci,
+                    CASE WHEN exact_fund.fund_count > 1 THEN NULL
+                         ELSE COALESCE(exact_fund.fund_code, historical_fund.fund_code)
+                    END AS source_fund,
+                    CASE
+                        WHEN exact_fund.fund_count > 1 THEN NULL
+                        WHEN exact_fund.fund_code IS NOT NULL THEN 'confirmed_request_import'
+                        WHEN historical_fund.fund_code IS NOT NULL THEN 'historical_unique_reference'
+                        ELSE NULL
+                    END AS source_fund_basis,
+                    tue.unit_entity AS target_unit_entity,
+                    tbiro.biro_name AS target_biro,
+                    tfc.funds_center_code AS target_fc,
+                    tci.commitment_item_code AS target_ci
+                FROM public.budget_allocation ba
+                LEFT JOIN LATERAL (
+                    SELECT ad.decision_date FROM public.approval_decision ad
+                    WHERE ad.request_id = ba.request_id
+                    ORDER BY ad.decision_date DESC, ad.approval_id DESC LIMIT 1
+                ) allocation_decision ON TRUE
+                LEFT JOIN public.budget_master sb ON sb.budget_id = ba.source_budget_id
+                LEFT JOIN public.unit_entity sue ON sue.entity_id = sb.entity_id
+                LEFT JOIN public.biro sbiro
+                  ON sbiro.biro_id = sb.biro_id AND sbiro.entity_id = sb.entity_id
+                LEFT JOIN public.funds_center sfc ON sfc.funds_center_id = sb.funds_center_id
+                LEFT JOIN public.commitment_item sci ON sci.commitment_item_id = sb.commitment_item_id
+                LEFT JOIN public.budget_master tb ON tb.budget_id = ba.target_budget_id
+                LEFT JOIN public.unit_entity tue ON tue.entity_id = tb.entity_id
+                LEFT JOIN public.biro tbiro
+                  ON tbiro.biro_id = tb.biro_id AND tbiro.entity_id = tb.entity_id
+                LEFT JOIN public.funds_center tfc ON tfc.funds_center_id = tb.funds_center_id
+                LEFT JOIN public.commitment_item tci ON tci.commitment_item_id = tb.commitment_item_id
+                -- Fund is not a key of budget_master. First try the actual processed
+                -- import for this request and donor; never borrow the target's Fund.
+                LEFT JOIN LATERAL (
+                    SELECT MIN(NULLIF(TRIM(air.fund_code), '')) AS fund_code,
+                           COUNT(DISTINCT NULLIF(TRIM(air.fund_code), '')) AS fund_count
+                    FROM public.approval_import_rows air
+                    JOIN public.approval_import_batches aib
+                      ON aib.approval_import_id = air.approval_import_id
+                    WHERE air.request_id = ba.request_id
+                      AND air.source_budget_id = ba.source_budget_id
+                      AND air.validation_status = 'processed'
+                      AND aib.import_status IN ('completed','partially_processed')
+                ) exact_fund ON TRUE
+                -- A legacy manual donor may only have a historical request reference.
+                -- Offer it only when there is exactly one distinct prior Fund code.
+                LEFT JOIN LATERAL (
+                    SELECT MIN(ref.fund_code) AS fund_code
+                    FROM (
+                        SELECT NULLIF(TRIM(f.fund_code), '') AS fund_code
+                        FROM public.budget_request sr
+                        JOIN public.fund f ON f.fund_id = sr.mapped_fund_id
+                        WHERE sr.budget_id = ba.source_budget_id
+                          AND sr.request_date <= allocation_decision.decision_date
+                        UNION
+                        SELECT NULLIF(TRIM(air.fund_code), '') AS fund_code
+                        FROM public.approval_import_rows air
+                        JOIN public.approval_import_batches aib
+                          ON aib.approval_import_id = air.approval_import_id
+                        WHERE air.source_budget_id = ba.source_budget_id
+                          AND air.validation_status = 'processed'
+                          AND aib.import_status IN ('completed','partially_processed')
+                          AND aib.confirmed_at <= allocation_decision.decision_date
+                    ) ref
+                    HAVING COUNT(DISTINCT ref.fund_code) = 1
+                ) historical_fund ON TRUE
+                WHERE ba.request_id = ANY(%s)
+                ORDER BY ba.request_id, ba.allocation_id
+            """, (ids,))
+                for a in cur.fetchall():
+                    allocations.setdefault(a["request_id"], []).append(_history_json_row(a))
+            cur.execute("SELECT entity_id, unit_entity FROM public.unit_entity ORDER BY unit_entity")
+            entities = [_history_json_row(r) for r in cur.fetchall()]
+            cur.execute("SELECT entity_id, biro_id, biro_name FROM public.biro ORDER BY biro_name")
+            biros = [_history_json_row(r) for r in cur.fetchall()]
+        items = []
         for row in rows:
-            item={}
-            for key,value in row.items():
-                if isinstance(value, Decimal): item[key]=str(value)
-                elif hasattr(value,"isoformat"): item[key]=value.isoformat()
-                else: item[key]=value
+            item = _history_json_row(row)
+            item["allocations"] = allocations.get(row["request_id"], [])
             items.append(item)
-        return jsonify({"items":items,"pagination":{"page":page,"per_page":per_page,
-            "total":total,"pages":(total+per_page-1)//per_page}})
+        return jsonify({"items":items, "summary":_history_json_row(summary),
+            "filters":{"entities":entities,"biros":biros},
+            "pagination":{"page":page,"per_page":per_page,"total":total,"pages":pages}})
     except psycopg2.Error:
-        app.logger.exception("Gagal memuat riwayat Approval")
+        app.logger.exception("Gagal memuat preview riwayat Approval")
         return jsonify({"error":"Gagal memuat riwayat Approval."}),500
     finally:
-        if conn is not None: conn.close()
+        if conn is not None:
+            conn.close()
 
 
 @app.route("/api/approval/batches", methods=["GET"])
@@ -6051,35 +6234,10 @@ def export_approval_history_audit():
     if guard is not None:
         return guard
 
-    kind = request.args.get("kind", "ALL").strip().upper()
-    status = request.args.get("status", "ALL").strip()
-    keyword = request.args.get("q", "").strip()
-    if kind not in {"ALL", "SATUAN", "BATCH"}:
-        return jsonify({"error": "Jenis pengajuan tidak valid."}), 400
-    if status not in {"ALL", "Approved", "Rejected"}:
-        return jsonify({"error": "Status pengajuan tidak valid."}), 400
-    if len(keyword) > 150:
-        return jsonify({"error": "Pencarian terlalu panjang."}), 400
-
-    where = ["br.request_status IN ('Approved','Rejected')"]
-    params = []
-    if kind == "SATUAN":
-        where.append("br.batch_id IS NULL")
-    elif kind == "BATCH":
-        where.append("br.batch_id IS NOT NULL")
-    if status != "ALL":
-        where.append("br.request_status = %s")
-        params.append(status)
-    if keyword:
-        where.append("""(
-            CAST(br.request_id AS TEXT) ILIKE %s
-            OR COALESCE(br.pic,'') ILIKE %s
-            OR COALESCE(br.request_description,'') ILIKE %s
-            OR COALESCE(u.username,'') ILIKE %s
-            OR COALESCE(bb.batch_code,'') ILIKE %s
-            OR COALESCE(('BXL-' || LPAD(bb.batch_id::text, GREATEST(6, LENGTH(bb.batch_id::text)), '0')), '') ILIKE %s
-        )""")
-        params.extend([f"%{keyword}%"] * 6)
+    try:
+        kind, status, keyword, where, params = _approval_history_filters()
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
     where_sql = " AND ".join(where)
 
     conn = None
@@ -6098,7 +6256,7 @@ def export_approval_history_audit():
                        br.budget_id, br.budget_scope,
                        u.username AS requester_username,
                        ue.unit_entity,
-                       COALESCE(b.biro_name, budget_biro.biro_name) AS biro_name,
+                       COALESCE(budget_biro.biro_name, b.biro_name) AS biro_name,
                        ci.commitment_item_code, ci.commitment_item_name,
                        latest_decision.decision AS approval_decision,
                        latest_decision.decision_date,
@@ -6112,7 +6270,7 @@ def export_approval_history_audit():
                 LEFT JOIN public.biro b ON b.biro_id = u.biro_id AND b.entity_id = br.entity_id
                 LEFT JOIN public.budget_master audit_bm ON audit_bm.budget_id = br.budget_id
                 LEFT JOIN public.biro budget_biro ON budget_biro.biro_id = audit_bm.biro_id
-                    AND budget_biro.entity_id = audit_bm.entity_id
+                    AND budget_biro.entity_id = audit_bm.entity_id AND audit_bm.entity_id = br.entity_id
                 LEFT JOIN public.commitment_item ci ON ci.commitment_item_id = br.mapped_commitment_item_id
                 LEFT JOIN LATERAL (
                     SELECT ad.decision, ad.decision_date, ad.instruction,
@@ -6352,35 +6510,11 @@ def export_approval_history_format():
     if guard is not None:
         return guard
 
-    kind = request.args.get("kind", "ALL").strip().upper()
-    status = request.args.get("status", "ALL").strip()
-    keyword = request.args.get("q", "").strip()
-    if kind not in {"ALL", "SATUAN", "BATCH"}:
-        return jsonify({"error": "Jenis pengajuan tidak valid."}), 400
-    if status not in {"ALL", "Approved", "Rejected"}:
-        return jsonify({"error": "Status pengajuan tidak valid."}), 400
-    if len(keyword) > 150:
-        return jsonify({"error": "Pencarian terlalu panjang."}), 400
-
-    where = ["br.request_status IN ('Approved','Rejected')"]
-    params = []
-    if kind == "SATUAN":
-        where.append("br.batch_id IS NULL")
-    elif kind == "BATCH":
-        where.append("br.batch_id IS NOT NULL")
-    if status != "ALL":
-        where.append("br.request_status = %s")
-        params.append(status)
-    if keyword:
-        where.append("""(
-            CAST(br.request_id AS TEXT) ILIKE %s
-            OR COALESCE(br.pic,'') ILIKE %s
-            OR COALESCE(br.request_description,'') ILIKE %s
-            OR COALESCE(u.username,'') ILIKE %s
-            OR COALESCE(bb.batch_code,'') ILIKE %s
-            OR COALESCE(('BXL-' || LPAD(bb.batch_id::text, GREATEST(6, LENGTH(bb.batch_id::text)), '0')), '') ILIKE %s
-        )""")
-        params.extend([f"%{keyword}%"] * 6)
+    try:
+        kind, status, keyword, where, params = _approval_history_filters()
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    where_sql = " AND ".join(where)
 
     conn = None
     try:
@@ -6396,7 +6530,7 @@ def export_approval_history_format():
                 JOIN public.users u ON u.user_id = br.user_id
                 LEFT JOIN public.budget_request_batch bb ON bb.batch_id = br.batch_id
                 LEFT JOIN LATERAL (
-                    SELECT ad.decision_date
+                    SELECT ad.decision_date, ad.decision
                     FROM public.approval_decision ad
                     WHERE ad.request_id = br.request_id
                     ORDER BY ad.decision_date DESC, ad.approval_id DESC LIMIT 1
