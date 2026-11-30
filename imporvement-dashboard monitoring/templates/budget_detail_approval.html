@@ -367,6 +367,151 @@
             padding-right: 25px;
         }
 
+        
+        /* Layout Budget Detail mengikuti Manajemen Approval. */
+        .budget-detail-page {
+            --silog-background: #f3f4f6;
+            --silog-border: #e7e8ed;
+        }
+        .budget-detail-page .main-content {
+            flex: 1;
+            min-width: 0;
+        }
+        .budget-detail-page .dashboard-content {
+            box-sizing: border-box;
+            width: 100%;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 30px 38px 48px;
+        }
+        .budget-detail-page .topbar {
+            height: 80px;
+            min-height: 80px;
+            padding: 0 34px;
+            background: #fff;
+            border-bottom: 1px solid #e7e8ed;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+        .budget-detail-page .topbar .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 8px 10px;
+            border: 0;
+            border-radius: 12px;
+            background: transparent;
+            color: #252a34;
+            text-align: left;
+        }
+        .budget-detail-page .topbar .user-profile:hover {
+            background: #f8f8fa;
+        }
+        .budget-detail-page .topbar .user-avatar {
+            width: 40px;
+            height: 40px;
+            flex: 0 0 40px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: #fff0f1;
+            color: #ed1c24;
+            font-size: 18px;
+        }
+        .budget-detail-page .topbar .user-info strong {
+            font-size: 12px;
+            font-weight: 800;
+            line-height: 1.35;
+        }
+        .budget-detail-page .topbar .user-info small {
+            color: #8992a1;
+            font-size: 10px;
+            margin-top: 2px;
+        }
+        .budget-detail-page .topbar .dropdown-chevron {
+            font-size: 11px;
+            color: #8992a1;
+        }
+        .budget-detail-page .detail-card {
+            border: 1px solid #e7e8ed;
+            border-radius: 14px;
+            box-shadow: none;
+        }
+        .budget-detail-page .detail-card-header {
+            padding: 0;
+        }
+        .budget-detail-page .detail-heading-row {
+            padding: 22px 24px 18px;
+        }
+        .budget-detail-page .detail-header-divider {
+            margin: 0;
+            background: #e7e8ed;
+        }
+        .budget-detail-page .detail-toolbar {
+            padding: 18px 20px;
+        }
+        .budget-detail-page .detail-search {
+            border-color: #dfe4ec;
+        }
+        .budget-detail-page .budget-table-wrapper {
+            border-top-color: #e7e8ed;
+        }
+        /* Total proporsi kolom 100%; nilai nominal tetap rata kanan.
+           Pada viewport sempit, tabel bisa digulir secara horizontal. */
+        .budget-detail-page .budget-table {
+            min-width: 1450px;
+        }
+        .budget-detail-page .budget-table th,
+        .budget-detail-page .budget-table td {
+            padding-left: 8px;
+            padding-right: 8px;
+        }
+        .budget-detail-page .budget-table th:nth-child(1),
+        .budget-detail-page .budget-table td:nth-child(1) { width: 6.5%; }
+        .budget-detail-page .budget-table th:nth-child(2),
+        .budget-detail-page .budget-table td:nth-child(2) { width: 9.5%; }
+        .budget-detail-page .budget-table th:nth-child(3),
+        .budget-detail-page .budget-table td:nth-child(3) { width: 8%; }
+        .budget-detail-page .budget-table th:nth-child(4),
+        .budget-detail-page .budget-table td:nth-child(4) { width: 15.5%; }
+        .budget-detail-page .budget-table th:nth-child(n+5):nth-child(-n+9),
+        .budget-detail-page .budget-table td:nth-child(n+5):nth-child(-n+9) { width: 8.5%; }
+        .budget-detail-page .budget-table th:nth-child(n+10),
+        .budget-detail-page .budget-table td:nth-child(n+10) { width: 9%; }
+        .budget-detail-page .budget-table td {
+            line-height: 1.4;
+        }
+        .budget-detail-page .budget-table .amount-value {
+            font-size: 10px;
+        }
+        .budget-detail-page .utilization-wrapper {
+            gap: 5px;
+        }
+        .budget-detail-page .utilization-progress {
+            flex: 1 1 64px;
+            min-width: 16px;
+            max-width: 64px;
+        }
+        .budget-detail-page .utilization-value {
+            flex: 0 0 auto;
+            min-width: 0;
+            font-size: 10px;
+        }
+        .budget-detail-page .detail-card-footer {
+            padding: 15px 20px;
+        }
+        @media (max-width: 1000px) {
+            .budget-detail-page .dashboard-content { padding: 26px 22px 48px; }
+        }
+        @media (max-width: 650px) {
+            .budget-detail-page .dashboard-content { padding: 22px 14px 48px; }
+            .budget-detail-page .topbar { padding: 0 12px; }
+            .budget-detail-page .detail-heading-row { padding: 19px 18px; flex-wrap: wrap; }
+            .budget-detail-page .detail-toolbar { padding: 16px 18px; }
+            .budget-detail-page .detail-toolbar-actions { flex-wrap: wrap; }
+        }
+
         </style>
 
 </head>
@@ -458,7 +603,7 @@
 
                            <strong>{{ username | default('Approval') | upper }}</strong>
 
-                           <small>Approval Budget</small>
+                           <small>Approval</small>
 
                        </div>
 
