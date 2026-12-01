@@ -3079,8 +3079,8 @@ def pengajuan_template_excel():
     for idx, width in enumerate(widths, 1):
         ws.column_dimensions[get_column_letter(idx)].width = width
         cell = ws.cell(1, idx)
-        cell.font = Font(bold=True, color="FFFFFF")
-        cell.fill = PatternFill("solid", fgColor="C8102E")
+        cell.font = Font(bold=True, color="263445")
+        cell.fill = PatternFill("solid", fgColor="DCEBD8")
         cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
     ws.row_dimensions[1].height = 30
     entities = get_pengusul_entity_options(session["user_id"])
@@ -3180,7 +3180,7 @@ def pengajuan_template_excel():
         info.append(row)
     info.column_dimensions["A"].width = 34
     info.column_dimensions["B"].width = 110
-    info["A1"].font = Font(bold=True, color="C8102E", size=14)
+    info["A1"].font = Font(bold=True, color="18764E", size=14)
     for row in info.iter_rows(min_row=3, max_col=2):
         row[0].font = Font(bold=True)
     output = BytesIO()

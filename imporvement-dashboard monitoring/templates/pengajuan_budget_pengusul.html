@@ -241,18 +241,12 @@
         }
 
         /* =================================================
-           FORM GRID: 3 - 3 - 2 - 2
+           FORM GRID: 3 - 3 - 3
         ================================================= */
 
         .pengajuan-page .field-grid-three {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 14px;
-        }
-
-        .pengajuan-page .field-grid-two {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 14px;
         }
 
@@ -359,80 +353,13 @@
         }
 
         /* =================================================
-           KETERANGAN & LAMPIRAN
+           KETERANGAN
         ================================================= */
 
         .pengajuan-page .description-input {
             min-height: 84px;
             padding-top: 10px;
             resize: vertical;
-        }
-
-        .pengajuan-page .upload-area {
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            width: 100%;
-            min-height: 84px;
-            padding: 12px;
-            border: 1px dashed #d6dee8;
-            border-radius: 9px;
-            background: #fafbfc;
-            text-align: center;
-            transition: .18s;
-        }
-
-        .pengajuan-page .upload-area:hover {
-            border-color: #f0a8ae;
-            background: #fffafb;
-        }
-
-        .pengajuan-page .upload-area i {
-            color: var(--red);
-            font-size: 17px;
-        }
-
-        .pengajuan-page .upload-title {
-            max-width: 100%;
-            overflow: hidden;
-            color: #596575;
-            font-size: 11px;
-            font-weight: 650;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .pengajuan-page .upload-subtitle {
-            color: #98a3b0;
-            font-size: 10px;
-        }
-
-        .pengajuan-page .upload-area input[type="file"] {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            opacity: 0;
-            cursor: pointer;
-        }
-
-        .pengajuan-page .upload-area:focus-within {
-            outline: 2px solid var(--red);
-            outline-offset: 2px;
-        }
-
-        .pengajuan-page .upload-warning {
-            margin-top: 8px;
-            padding: 9px 11px;
-            border: 1px solid #f4e0b6;
-            border-radius: 9px;
-            background: #fff8e9;
-            color: #96681b;
-            font-size: 10px;
-            line-height: 1.5;
         }
 
         /* =================================================
@@ -453,6 +380,24 @@
             background: #fff;
             box-shadow: none;
             font-size: 12px;
+        }
+
+        /* Chevron seragam dengan dropdown Manajemen Approval.
+           Kontrol asli dan pencarian Tom Select tetap digunakan. */
+        .pengajuan-page #entity_id.form-select,
+        .pengajuan-page #budgetRequestForm .ts-wrapper.single .ts-control {
+            -webkit-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 14px 14px;
+            padding-right: 34px;
+        }
+
+        /* Hindari ikon panah ganda dari tema Tom Select. */
+        .pengajuan-page #budgetRequestForm .ts-wrapper.single .ts-control::after {
+            display: none;
         }
 
         .pengajuan-page .ts-wrapper.focus .ts-control {
@@ -673,12 +618,12 @@
             line-height: 1.55;
         }
 
-        .modal-result.success {
+        .modal-result.success,
+        .modal-result.warning {
             background: #edf8f2;
             color: #216b4d;
         }
 
-        .modal-result.warning,
         .modal-result.error {
             background: #fff3f4;
             color: #b9303b;
@@ -717,8 +662,7 @@
         }
 
         @media (max-width: 700px) {
-            .pengajuan-page .field-grid-three,
-            .pengajuan-page .field-grid-two {
+            .pengajuan-page .field-grid-three {
                 grid-template-columns: 1fr;
             }
         }
@@ -755,9 +699,14 @@
         }
 
         /* IMPORT EXCEL */
-        .pengajuan-page .entry-mode { display:flex; gap:8px; margin:0 0 18px; }
-        .pengajuan-page .entry-mode button { border:1px solid #e1e6ed; background:#fff; color:#667281; border-radius:9px; padding:10px 16px; font-size:12px; font-weight:700; }
-        .pengajuan-page .entry-mode button.active { background:#fff1f2; border-color:#efb8bd; color:#c8102e; }
+        /* Tab metode pengajuan mengikuti ma-mode-tabs pada Manajemen Approval. */
+        .pengajuan-page .entry-mode { display:flex; gap:8px; margin:0 0 16px; padding:5px; background:#fff; border:1px solid var(--line); border-radius:12px; width:max-content; max-width:100%; }
+        .pengajuan-page .entry-mode button { border:0; background:transparent; color:#667085; border-radius:9px; padding:10px 17px; font-size:12px; font-weight:750; }
+        .pengajuan-page .entry-mode button.active { background:#fff0f1; color:var(--red-dark); box-shadow:0 1px 4px rgba(0,0,0,.06); }
+        @media (max-width:700px) {
+            .pengajuan-page .entry-mode { width:100%; }
+            .pengajuan-page .entry-mode button { flex:1; padding:10px 8px; }
+        }
         .pengajuan-page .import-panel { background:#fff; border:1px solid #e7ebf1; border-radius:14px; padding:22px; }
         .pengajuan-page .import-panel h2 { font-size:16px; font-weight:750; margin:0 0 6px; }
         .pengajuan-page .import-panel p { color:#7c8795; font-size:12px; }
@@ -784,7 +733,7 @@
         .pengajuan-page .import-table-wrap { overflow:auto; margin-top:14px; }
         .pengajuan-page .import-table { width:100%; border-collapse:collapse; min-width:680px; font-size:11px; }
         .pengajuan-page .import-table th,.pengajuan-page .import-table td { padding:10px; border-bottom:1px solid #edf0f4; text-align:left; vertical-align:top; }
-        .pengajuan-page .import-table th { background:#f7f8fa; color:#657182; font-weight:750; }
+        .pengajuan-page .import-table th { background:#f8f9fb; color:#858c9b; font-weight:700; border-bottom-color:#e7e9ee; }
         .pengajuan-page .import-pill { display:inline-block; padding:4px 8px; border-radius:20px; font-weight:700; white-space:nowrap; }
         .pengajuan-page .import-pill.ready { color:#216b4d; background:#eaf6ef; }
         .pengajuan-page .import-pill.failed { color:#b9303b; background:#fff0f1; }
@@ -928,8 +877,8 @@
                 {% endwith %}
 
                 <div class="entry-mode" role="tablist" aria-label="Metode pengajuan">
-                    <button type="button" id="manualModeBtn" class="active" aria-selected="true"> <i class="bi bi-pencil-square me-1"></i> Input Manual</button>
-                    <button type="button" id="excelModeBtn" aria-selected="false"><i class="bi bi-file-earmark-spreadsheet me-1"></i> Import Excel</button>
+                    <button type="button" id="manualModeBtn" class="active" role="tab" aria-selected="true" aria-controls="budgetRequestForm"> <i class="bi bi-pencil-square me-1"></i> Input Manual</button>
+                    <button type="button" id="excelModeBtn" role="tab" aria-selected="false" aria-controls="excelImportPanel"><i class="bi bi-file-earmark-spreadsheet me-1"></i> Import Excel</button>
                 </div>
 
                 <!-- FORM INPUT MANUAL -->
@@ -943,8 +892,8 @@
                             </div>
 
                             <div>
-                                <h2>Informasi Pengajuan</h2>
-                                <p>Lengkapi identitas dan kebutuhan anggaran</p>
+                                <h2>Pengajuan Anggaran</h2>
+                                <p>Lengkapi identitas dan kebutuhan anggaran.</p>
                             </div>
                         </div>
 
@@ -1043,7 +992,7 @@
                         </div>
 
                         <!-- BARIS 3 -->
-                        <div class="field-grid-two">
+                        <div class="field-grid-three">
 
                             <div class="field-group">
                                 <label for="requestAmount" class="field-label">
@@ -1071,7 +1020,7 @@
 
                             <div class="field-group">
                                 <label for="shortageAmount" class="field-label">
-                                    Shortage Amount
+                                    Kekurangan Anggaran
                                 </label>
 
                                 <div class="money-input">
@@ -1089,10 +1038,6 @@
                                     Lengkapi kode master dan nominal terlebih dahulu
                                 </p>
                             </div>
-                        </div>
-
-                        <!-- BARIS 4 -->
-                        <div class="field-grid-two">
 
                             <div class="field-group">
                                 <label for="keterangan" class="field-label">
@@ -1108,37 +1053,6 @@
                                           required></textarea>
                             </div>
 
-                            <div class="field-group">
-                                <label for="lampiran" class="field-label">
-                                    Lampiran Pendukung
-                                </label>
-
-                                <div class="upload-area">
-                                    <i class="bi bi-cloud-arrow-up"></i>
-
-                                    <span class="upload-title" id="uploadTitle">
-                                        Pilih dokumen pendukung
-                                    </span>
-
-                                    <span class="upload-subtitle" id="uploadSubtitle">
-                                        PDF, JPG, PNG, atau XLSX
-                                    </span>
-
-                                    <input type="file"
-                                           id="lampiran"
-                                           name="lampiran"
-                                           accept=".pdf,.png,.jpg,.jpeg,.xlsx"
-                                           aria-label="Pilih lampiran pendukung">
-                                </div>
-
-                                <div class="upload-warning"
-                                     id="attachmentWarning"
-                                     hidden>
-                                    <i class="bi bi-info-circle me-1"></i>
-                                    Penyimpanan lampiran belum tersedia.
-                                    Hapus lampiran sebelum mengirim pengajuan.
-                                </div>
-                            </div>
                         </div>
 
                         <!-- STATUS -->
@@ -1148,7 +1062,7 @@
                              aria-live="polite">
                             <i class="bi bi-info-circle"></i>
                             <span id="formStatusText">
-                                Lengkapi form. Shortage Amount akan dihitung
+                                Lengkapi form. Kekurangan Anggaran akan dihitung
                                 otomatis setelah kode master dan nominal tersedia.
                             </span>
                         </div>
@@ -1272,7 +1186,7 @@
                             <td id="modalAmount">—</td>
                         </tr>
                         <tr>
-                            <td>Shortage Amount</td>
+                            <td>Kekurangan Anggaran</td>
                             <td id="modalShortage">—</td>
                         </tr>
                     </tbody>
@@ -1349,11 +1263,6 @@ const confirmBtn = document.getElementById("confirmMappingBtn");
 
 const statusBox = document.getElementById("formStatus");
 const statusText = document.getElementById("formStatusText");
-
-const attachment = document.getElementById("lampiran");
-const attachmentWarning = document.getElementById("attachmentWarning");
-const uploadTitle = document.getElementById("uploadTitle");
-const uploadSubtitle = document.getElementById("uploadSubtitle");
 
 const modalElement = document.getElementById("budgetCheckModal");
 const modalInstance = typeof bootstrap !== "undefined"
@@ -1627,10 +1536,6 @@ function validateFullForm(data) {
         return "Keterangan maksimal 2000 karakter.";
     }
 
-    if (attachment.files.length > 0) {
-        return "Upload lampiran belum tersedia. Hapus lampiran untuk mengirim pengajuan.";
-    }
-
     return null;
 }
 
@@ -1643,8 +1548,7 @@ function updateSubmitButton() {
         !confirmedData ||
         pendingCheck ||
         pendingSubmit ||
-        submitSuccess ||
-        attachment.files.length > 0
+        submitSuccess
     );
 }
 
@@ -1733,7 +1637,7 @@ function scheduleShortage() {
 
             setShortage(
                 "—",
-                error.message || "Perhitungan Shortage Amount gagal."
+                error.message || "Perhitungan Kekurangan Anggaran gagal."
             );
         }
     }, SHORTAGE_DELAY);
@@ -2008,33 +1912,6 @@ submitBtn.addEventListener("click", async () => {
 
     element.addEventListener("input", invalidateForm);
     element.addEventListener("change", invalidateForm);
-});
-
-/* =================================================
-   LAMPIRAN
-================================================= */
-
-attachment.addEventListener("change", () => {
-    const file = attachment.files[0];
-
-    if (file) {
-        uploadTitle.textContent = file.name;
-        uploadSubtitle.textContent = "Dokumen telah dipilih";
-        attachmentWarning.hidden = false;
-    } else {
-        uploadTitle.textContent = "Pilih dokumen pendukung";
-        uploadSubtitle.textContent = "PDF, JPG, PNG, atau XLSX";
-        attachmentWarning.hidden = true;
-    }
-
-    invalidateForm();
-
-    if (file) {
-        setStatus(
-            "error",
-            "Upload lampiran belum tersedia. Hapus file sebelum mengirim pengajuan."
-        );
-    }
 });
 
 /* =================================================
