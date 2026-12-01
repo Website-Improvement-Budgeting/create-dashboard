@@ -246,7 +246,7 @@
             background: white;
             border: 1px solid var(--line);
             border-radius: 15px;
-            overflow: hidden;
+            overflow: visible;
             box-shadow: 0 5px 20px rgba(0,0,0,.025);
         }
 
@@ -303,6 +303,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            flex-wrap: wrap;
             gap: 18px;
             width: 100%;
         }
@@ -351,17 +352,64 @@
             color: #a0a4ae;
         }
 
-        .filter-bar {
-            display: flex;
-            align-items: flex-end;
-            gap: 11px;
-            flex-shrink: 0;
+        .history-filter-popup {
+            position: relative;
             margin-left: auto;
-            padding: 12px 14px;
-            background: white;
-            border: 1px solid var(--line);
+            flex-shrink: 0;
+        }
+
+        .history-filter-popup > summary {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            white-space: nowrap;
+            border: 1px solid #dce3ec;
+            border-radius: 9px;
+            padding: 10px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #344054;
+            background: #fff;
+        }
+
+        .history-filter-popup > summary::-webkit-details-marker { display: none; }
+        .history-filter-popup[open] > summary { border-color: #f3a4a7; color: #d91e28; }
+        .history-filter-popup > summary .bi-chevron-down { transition: transform .18s ease; }
+        .history-filter-popup[open] > summary .bi-chevron-down { transform: rotate(180deg); }
+
+        .filter-bar {
+            position: absolute;
+            z-index: 20;
+            right: 0;
+            top: calc(100% + 8px);
+            width: min(440px, calc(100vw - 64px));
+            padding: 16px;
+            background: #fff;
+            border: 1px solid #e0e5ed;
             border-radius: 12px;
-            box-shadow: 0 3px 12px rgba(0,0,0,.02);
+            box-shadow: 0 12px 32px #25304426;
+        }
+
+        .history-filter-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0,1fr));
+            gap: 12px;
+        }
+
+        .history-filter-period {
+            grid-column: 1 / -1;
+            font-size: 12px;
+            color: #344054;
+            font-weight: 700;
+        }
+
+        .history-filter-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            padding-top: 14px;
         }
 
         .filter-group {
@@ -374,12 +422,12 @@
         .filter-group label {
             margin: 0;
             color: #858f9c;
-            font-size: 10px;
-            font-weight: 700;
+            font-size: 12px;
+            font-weight: 650;
         }
 
         .filter-select {
-            width: 175px;
+            width: 100%;
             height: 36px;
             padding: 6px 27px 6px 10px;
             background: white;
@@ -390,6 +438,18 @@
             font-weight: 600;
             outline: none;
             cursor: pointer;
+        }
+
+        .filter-date {
+            width: 100%;
+            padding-right: 9px;
+            min-width: 0;
+        }
+
+        .filter-error {
+            color: #c32937;
+            font-size: 12px;
+            margin: 10px 0 0;
         }
 
         .filter-select:focus {
@@ -451,7 +511,7 @@
 
         .history-table {
             width: 100%;
-            min-width: 950px;
+            min-width: 1200px;
             margin: 0;
             border-collapse: collapse;
         }
@@ -461,6 +521,7 @@
         }
 
         .history-table th {
+            text-align: center;
             padding: 16px 14px;
             color: #858c9b;
             font-size: 11px;
@@ -471,6 +532,7 @@
         }
 
         .history-table td {
+            text-align: center;
             padding: 18px 14px;
             color: #48546a;
             font-size: 12px;
@@ -481,11 +543,13 @@
         .history-table th:first-child,
         .history-table td:first-child {
             padding-left: 24px;
+            padding-right: 24px;
         }
 
         .history-table th:last-child,
         .history-table td:last-child {
             padding-right: 24px;
+            padding-left: 24px;
         }
 
         .history-table tbody tr:hover {
@@ -744,9 +808,6 @@
                 max-width: none;
             }
 
-            .filter-bar {
-                margin-left: auto;
-            }
         }
 
         @media (max-width: 1050px) {
@@ -803,26 +864,9 @@
                 max-width: 100%;
             }
 
-            .filter-bar {
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 10px;
-                width: 100%;
-                margin: 0;
-            }
-
-            .filter-group {
-                grid-column: 1 / -1;
-            }
-
-            .filter-select {
-                width: 100%;
-            }
-
-            .btn-filter,
-            .btn-reset {
-                width: 100%;
-            }
+            .history-filter-popup { align-self: flex-end; }
+            .filter-bar { width: min(330px, calc(100vw - 64px)); }
+            .history-filter-grid { grid-template-columns: 1fr; }
 
             .history-footer {
                 flex-direction: column;
@@ -852,6 +896,22 @@
             background-size: 13px 13px !important;
             padding-right: 28px !important;
         }
+        .modal-xl { --bs-modal-width: 1500px; }
+        .approval-history-section { margin-top: 22px; border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+        .approval-history-section > summary { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; font-weight: 750; list-style: none; }
+        .approval-history-section > summary::-webkit-details-marker { display: none; }
+        .approval-history-section > summary > .bi-clock-history { color: #d72736; }
+        .history-chevron { margin-left: auto; }
+        .approval-history-section[open] .history-chevron { transform: rotate(180deg); }
+        .approval-table-wrap { overflow-x: auto; margin-top: 12px; }
+        .approval-detail-table { width: 100%; border-collapse: collapse; min-width: 680px; table-layout: fixed; font-size: 12px; text-align: center; color: #364257; }
+        .approval-detail-table th { color: #687485; padding: 12px 8px; border-bottom: 1px solid var(--line); background: #f8f9fb; font-weight: 700; }
+        .approval-detail-table td { padding: 12px 8px; border-bottom: 1px solid #edf0f3; overflow-wrap: anywhere; }
+        .approval-detail-table tbody tr:nth-child(even) { background: #f8f9fb; }
+        .history-subtitle { margin: 18px 0 0; }
+        .approval-positive { color: #197451; }
+        .history-note { margin: 12px 0 0; font-size: 12px; color: #687485; }
+
     </style>
 </head>
 
@@ -1067,12 +1127,12 @@
                         <div class="history-heading-row">
                             <div>
                                 <h2>Daftar Pengajuan Budget</h2>
-                                <p>Seluruh pengajuan budget</p>
+                                <p>Pending terlama terlebih dahulu, dilanjutkan Approved dan Rejected terbaru.</p>
                             </div>
 
                             <span class="history-record-count">
                                 <i class="bi bi-list-ul"></i>
-                                {{ total_rows }} Data
+                                {{ total_rows }} Pengajuan
                             </span>
                         </div>
 
@@ -1096,53 +1156,51 @@
                                        name="q"
                                        id="historySearch"
                                        value="{{ keyword }}"
-                                       placeholder="Cari ID, PIC, keterangan..."
+                                       placeholder="Cari berdasarkan ID Batch, ID Pengajuan..."
                                        autocomplete="off">
                             </label>
 
-                            <!-- FILTER CONTAINER -->
-                            <div class="filter-bar">
-
-                                <div class="filter-group">
-                                    <label for="statusFilter">
-                                        Status Pengajuan
-                                    </label>
-
-                                    <select name="status"
-                                            id="statusFilter"
-                                            class="filter-select">
-
-                                        <option value=""
-                                            {% if not selected_status %}selected{% endif %}>
-                                            Semua Status
-                                        </option>
-
-                                        {% for status in status_options %}
-                                            <option value="{{ status }}"
-                                                {% if selected_status == status %}
-                                                    selected
-                                                {% endif %}>
-                                                {{ status }}
-                                            </option>
-                                        {% endfor %}
-                                    </select>
+                            <!-- FILTER DROPDOWN — konsisten dengan Riwayat Approval -->
+                            {% set active_filter_count = (1 if start_date else 0) + (1 if end_date else 0) + (1 if selected_status else 0) %}
+                            <details class="history-filter-popup" id="historyFilterPopup"{% if filter_error %} open{% endif %}>
+                                <summary>
+                                    <i class="bi bi-funnel"></i> Filter
+                                    {% if active_filter_count %}<span>({{ active_filter_count }})</span>{% endif %}
+                                    <i class="bi bi-chevron-down"></i>
+                                </summary>
+                                <div class="filter-bar">
+                                    <div class="history-filter-grid">
+                                        <div class="history-filter-period">Periode Pengajuan</div>
+                                        <div class="filter-group">
+                                            <label for="startDate">Dari Tanggal</label>
+                                            <input type="date" name="start_date" id="startDate"
+                                                   class="filter-select filter-date" value="{{ start_date }}">
+                                        </div>
+                                        <div class="filter-group">
+                                            <label for="endDate">Sampai Tanggal</label>
+                                            <input type="date" name="end_date" id="endDate"
+                                                   class="filter-select filter-date" value="{{ end_date }}">
+                                        </div>
+                                        <div class="filter-group">
+                                            <label for="statusFilter">Status Pengajuan</label>
+                                            <select name="status" id="statusFilter" class="filter-select">
+                                                <option value="" {% if not selected_status %}selected{% endif %}>Semua Status</option>
+                                                {% for status in status_options %}
+                                                <option value="{{ status }}" {% if selected_status == status %}selected{% endif %}>{{ status }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="history-filter-actions">
+                                        <a href="{{ url_for('riwayat_pengajuan_pengusul') }}" class="btn-reset">Reset</a>
+                                        <button type="submit" class="btn-filter">Terapkan</button>
+                                    </div>
                                 </div>
-
-                                <!-- TERAPKAN -->
-                                <button type="submit"
-                                        class="btn-filter">
-                                    <i class="bi bi-funnel"></i>
-                                    Terapkan
-                                </button>
-
-                                <!-- RESET -->
-                                <a href="{{ url_for('riwayat_pengajuan_pengusul') }}"
-                                   class="btn-reset">
-                                    Reset
-                                </a>
-
-                            </div>
+                            </details>
                         </form>
+                        {% if filter_error %}
+                        <p class="filter-error" role="alert">{{ filter_error }}</p>
+                        {% endif %}
 
                     </div>
 
@@ -1156,92 +1214,43 @@
                         <table class="history-table">
                             <thead>
                                 <tr>
+                                    <th>ID Batch</th>
                                     <th>ID Pengajuan</th>
-                                    <th>Tanggal</th>
+                                    <th>Tanggal Pengajuan</th>
+                                    <th>Tanggal Keputusan</th>
                                     <th>Unit Entity</th>
                                     <th>PIC</th>
-                                    <th>Nominal</th>
-                                    <th>Shortage</th>
+                                    <th>Nominal Pengajuan</th>
                                     <th>Status</th>
                                     <th>Aksi</th>
                                 </tr>
                             </thead>
-
                             <tbody>
-                                {% for item in history_rows[:5] %}
-
+                                {% for item in history_rows %}
                                 <tr>
-                                    <!-- ID -->
-                                    <td>
-                                        <span class="request-id">
-                                            #{{ item.request_id }}
-                                        </span>
-                                    </td>
-
-                                    <!-- DATE -->
+                                    <td><span class="request-id">{{ item.batch_code or "—" }}</span></td>
+                                    <td><span class="request-id">{{ item.request_code }}</span></td>
                                     <td class="request-date">
                                         {% if item.request_date_local %}
                                             {{ item.request_date_local.strftime('%d/%m/%Y') }}
-                                            <div class="request-time">
-                                                {{ item.request_date_local.strftime('%H:%M') }} WIB
-                                            </div>
-                                        {% else %}
-                                            —
-                                        {% endif %}
+                                            <div class="request-time">{{ item.request_date_local.strftime('%H:%M') }} WIB</div>
+                                        {% else %}—{% endif %}
                                     </td>
-
-                                    <!-- ENTITY -->
-                                    <td class="request-entity">
-                                        {{ item.unit_entity or "—" }}
+                                    <td class="request-date">
+                                        {% if item.decision_date_local and (item.request_status or '')|lower in ['approved', 'rejected'] %}
+                                            {{ item.decision_date_local.strftime('%d/%m/%Y') }}
+                                            <div class="request-time">{{ item.decision_date_local.strftime('%H:%M') }} WIB</div>
+                                        {% else %}—{% endif %}
                                     </td>
-
-                                    <!-- PIC -->
-                                    <td>
-                                        {{ item.pic or "—" }}
-                                    </td>
-
-                                    <!-- NOMINAL -->
-                                    <td>
-                                        <span class="money-value">
-                                            {{ format_rupiah(item.request_amount) }}
-                                        </span>
-                                    </td>
-
-                                    <!-- SHORTAGE -->
-                                    <td>
-                                        <span class="money-value
-                                            {% if item.shortage_amount and item.shortage_amount > 0 %}
-                                                shortage-positive
-                                            {% endif %}">
-                                            {{ format_rupiah(item.shortage_amount) }}
-                                        </span>
-                                    </td>
-
-                                    <!-- STATUS -->
-                                    <td>
-                                        {% set status_name = (item.request_status or '') | lower %}
-
-                                        <span class="status-pill
-                                            {% if status_name == 'pending' %}pending
-                                            {% elif status_name == 'approved' %}approved
-                                            {% elif status_name == 'rejected' %}rejected
-                                            {% endif %}">
-                                            {{ item.request_status or "—" }}
-                                        </span>
-                                    </td>
-
-                                    <!-- DETAIL -->
-                                    <td>
-                                        <button type="button"
-                                                class="btn-detail"
-                                                data-bs-toggle="modal"
-                                                data-bs-target="#detailModal{{ item.request_id }}">
-                                            <i class="bi bi-eye"></i>
-                                            Lihat Detail
-                                        </button>
-                                    </td>
+                                    <td class="request-entity">{{ item.unit_entity or "—" }}</td>
+                                    <td>{{ item.pic or "—" }}</td>
+                                    <td class="money-value">{{ format_rupiah(item.request_amount) }}</td>
+                                    <td><span class="status-pill {{ (item.request_status or '')|lower }}">{{ item.request_status or "—" }}</span></td>
+                                    <td><button type="button" class="btn-detail" data-bs-toggle="modal"
+                                        data-bs-target="#detailModal{{ item.request_id }}">
+                                        <i class="bi bi-eye"></i> Detail
+                                    </button></td>
                                 </tr>
-
                                 {% endfor %}
                             </tbody>
                         </table>
@@ -1268,9 +1277,9 @@
 
                         <span class="history-count">
                             {% if total_rows > 0 %}
-                                Menampilkan {{ (page - 1) * 5 + 1 }}–{{ [page * 5, total_rows] | min }} dari {{ total_rows }} data
+                                Menampilkan {{ (page - 1) * per_page + 1 }}–{{ [page * per_page, total_rows] | min }} dari {{ total_rows }} pengajuan
                             {% else %}
-                                Menampilkan 0–0 dari 0 data
+                                Menampilkan 0 pengajuan
                             {% endif %}
                         </span>
 
@@ -1283,7 +1292,7 @@
                                    href="{{ url_for('riwayat_pengajuan_pengusul',
                                                     page=page-1,
                                                     q=keyword,
-                                                    status=selected_status) }}">
+                                                    status=selected_status, start_date=start_date, end_date=end_date) }}">
                                     <i class="bi bi-chevron-left"></i>
                                 </a>
                             {% else %}
@@ -1308,7 +1317,7 @@
                                        href="{{ url_for('riwayat_pengajuan_pengusul',
                                                         page=page_number,
                                                         q=keyword,
-                                                        status=selected_status) }}">
+                                                        status=selected_status, start_date=start_date, end_date=end_date) }}">
                                         {{ page_number }}
                                     </a>
                                 {% endif %}
@@ -1321,7 +1330,7 @@
                                    href="{{ url_for('riwayat_pengajuan_pengusul',
                                                     page=page+1,
                                                     q=keyword,
-                                                    status=selected_status) }}">
+                                                    status=selected_status, start_date=start_date, end_date=end_date) }}">
                                     <i class="bi bi-chevron-right"></i>
                                 </a>
                             {% else %}
@@ -1343,19 +1352,19 @@
      DETAIL MODALS
 ========================================== -->
 
-{% for item in history_rows[:5] %}
+{% for item in history_rows %}
 
 <div class="modal fade"
      id="detailModal{{ item.request_id }}"
      tabindex="-1"
      aria-hidden="true">
 
-    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+    <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
         <div class="modal-content">
 
             <div class="modal-header">
                 <h2 class="modal-title">
-                    Detail Pengajuan #{{ item.request_id }}
+                    Detail Pengajuan {{ item.request_code }}
                 </h2>
 
                 <button type="button"
@@ -1373,6 +1382,14 @@
 
                 <div class="detail-grid">
 
+                    <div>
+                        <span class="detail-label">ID Pengajuan</span>
+                        <strong class="detail-value">{{ item.request_code }}</strong>
+                    </div>
+                    <div>
+                        <span class="detail-label">ID Batch</span>
+                        <strong class="detail-value">{{ item.batch_code or "—" }}</strong>
+                    </div>
                     <div>
                         <span class="detail-label">Tanggal Pengajuan</span>
                         <strong class="detail-value">
@@ -1420,7 +1437,7 @@
                     </div>
 
                     <div>
-                        <span class="detail-label">GL Account</span>
+                        <span class="detail-label">CoA / GL Account</span>
                         <strong class="detail-value">
                             {{ item.input_gl_account or "—" }}
                         </strong>
@@ -1434,7 +1451,7 @@
                     </div>
 
                     <div>
-                        <span class="detail-label">Shortage Amount</span>
+                        <span class="detail-label">Kekurangan Anggaran</span>
                         <strong class="detail-value">
                             {{ format_rupiah(item.shortage_amount) }}
                         </strong>
@@ -1489,7 +1506,7 @@
                     <div>
                         <span class="detail-label">Status Mapping</span>
                         <strong class="detail-value">
-                            {{ item.mapping_status or "—" }}
+                            {{ "Sesuai" if (item.mapping_status or "")|lower == "oke" else (item.mapping_status or "—") }}
                         </strong>
                     </div>
 
@@ -1511,6 +1528,68 @@
 
                 <div class="detail-description">{{ item.request_description or "Tidak ada keterangan." }}</div>
 
+                <details class="approval-history-section">
+                    <summary><i class="bi bi-clock-history"></i> Riwayat Keputusan <i class="bi bi-chevron-down history-chevron"></i></summary>
+                    {% if item.decisions %}
+                    <div class="approval-table-wrap">
+                        <table class="approval-detail-table">
+                            <thead><tr><th>Tanggal</th><th>Approval</th><th>Keputusan</th><th>Nominal</th></tr></thead>
+                            <tbody>
+                            {% for decision in item.decisions %}
+                                <tr>
+                                    <td>{{ decision.decision_date.strftime('%d/%m/%Y %H:%M:%S') if decision.decision_date else "—" }}</td>
+                                    <td>{{ decision.approval_username or "—" }}</td>
+                                    <td>{{ decision.label or "—" }}</td>
+                                    <td><strong>{{ format_rupiah(decision.amount) }}</strong></td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                        <p class="history-note">Belum ada keputusan approval yang tercatat.</p>
+                    {% endif %}
+                    <h4 class="detail-section-title history-subtitle">Data Pengajuan User</h4>
+                    <div class="approval-table-wrap">
+                        <table class="approval-detail-table">
+                            <thead><tr><th>Tanggal</th><th>PIC</th><th>Profit Center</th><th>Cost Center</th><th>CoA / GL Account</th><th>Nominal</th></tr></thead>
+                            <tbody><tr>
+                                {% set transaction_date = item.transaction_date or item.request_date_local %}
+                                <td>{{ transaction_date.strftime('%d/%m/%Y') if transaction_date else "—" }}</td>
+                                <td>{{ item.pic or "—" }}</td>
+                                <td>{{ item.input_profit_center or "—" }}</td>
+                                <td>{{ item.input_cost_center or "—" }}</td>
+                                <td>{{ item.input_gl_account or "—" }}</td>
+                                <td>{{ format_rupiah(item.request_amount) }}</td>
+                            </tr></tbody>
+                        </table>
+                    </div>
+                    {% if item.request_status == "Approved" %}
+                    <h4 class="detail-section-title history-subtitle">Rincian Budget Approval</h4>
+                    {% if item.budget_breakdown %}
+                    <div class="approval-table-wrap">
+                        <table class="approval-detail-table">
+                            <thead><tr><th>Tanggal</th><th>Aktivitas</th><th>Instruction</th><th>Fund</th><th>Funds Center</th><th>Commitment Item</th><th>Nominal</th></tr></thead>
+                            <tbody>
+                            {% for line in item.budget_breakdown %}
+                                <tr>
+                                    <td>{{ line.date.strftime('%d/%m/%Y') if line.date else "—" }}</td>
+                                    <td>{{ line.activity }}</td>
+                                    <td>{% if line.sign %}<span class="status-pill approved">+</span>{% else %}—{% endif %}</td>
+                                    <td>{{ item.mapped_fund_code or "—" }}</td>
+                                    <td>{{ item.mapped_fc_code or "—" }}</td>
+                                    <td>{{ item.mapped_ci_code or "—" }}</td>
+                                    <td class="{{ 'approval-positive' if line.sign else '' }}"><strong>{{ format_rupiah(line.amount) }}</strong></td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endif %}
+                    <p class="history-note">{{ item.budget_note }}</p>
+                    {% endif %}
+                </details>
+
             </div>
 
             <div class="modal-footer">
@@ -1529,5 +1608,33 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
+
+<script>
+    const historyFilterPopup = document.getElementById('historyFilterPopup');
+    document.addEventListener('click', function (event) {
+        if (historyFilterPopup.open && !historyFilterPopup.contains(event.target)) {
+            historyFilterPopup.open = false;
+        }
+    });
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && historyFilterPopup.open) {
+            historyFilterPopup.open = false;
+            historyFilterPopup.querySelector('summary').focus();
+        }
+    });
+    document.getElementById('historySearch').addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' && !event.isComposing) {
+            event.preventDefault();
+            document.getElementById('historyFilterForm').requestSubmit();
+        }
+    });
+
+    document.querySelectorAll('[id^="detailModal"]').forEach(function (modal) {
+        modal.addEventListener('show.bs.modal', function () {
+            const history = modal.querySelector('.approval-history-section');
+            if (history) history.open = false;
+        });
+    });
+</script>
 </body>
 </html>

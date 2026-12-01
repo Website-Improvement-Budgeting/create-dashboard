@@ -3349,6 +3349,44 @@ def format_rupiah_riwayat(value):
     return "Rp" + f"{value:,.0f}".replace(",", ".")
 
 
+def _pengusul_history_breakdown(item, allocations):
+    """Mirror Approval history using historical amounts, never current balance."""
+    approved = next((d for d in item["decisions"] if d["decision"] in
+                     ("Approve", "Open Budget", "Approve with Reallocation")), None)
+    if item["request_status"] != "Approved":
+        return
+    if approved is None:
+        item["budget_note"] = "Keputusan historis tidak tersedia; rincian pemenuhan belum dapat dipastikan."
+        return
+
+    total = approved["amount"]
+    decision = approved["decision"]
+    def emit(activity, amount, sign=False):
+        item["budget_breakdown"].append({
+            "date": approved["decision_date"], "activity": activity,
+            "amount": amount, "sign": sign
+        })
+
+    emit("Total Pengajuan Disetujui", total)
+    if decision == "Approve":
+        item["budget_note"] = "Pengajuan disetujui menggunakan Available Budget tanpa membuka atau memindahkan anggaran."
+        return
+    uses_reallocation = decision == "Approve with Reallocation"
+    opened = allocations.get("open", Decimal("0") if uses_reallocation and "reallocation" in allocations else None)
+    moved = allocations.get("reallocation") if uses_reallocation else Decimal("0")
+    available = total - opened - moved if None not in (total, opened, moved) else None
+    if available is not None and available < 0:
+        available = None
+    emit("Available Budget Awal", available)
+    emit("Open Budget", opened, True)
+    if uses_reallocation:
+        emit("Reallocation Budget (Masuk)", moved, True)
+    item["budget_note"] = ("Available Budget Awal + Open Budget" +
+        (" + Reallocation Budget" if uses_reallocation else "") + " = Pengajuan Disetujui.")
+    if available is None:
+        item["budget_note"] += " Rincian historis tidak lengkap atau tidak konsisten; nilai yang tidak dapat dipastikan ditampilkan sebagai —."
+
+
 @app.route("/riwayat-pengajuan", methods=["GET"])
 def riwayat_pengajuan_pengusul():
 
@@ -3370,13 +3408,27 @@ def riwayat_pengajuan_pengusul():
         "status", ""
     ).strip()[:50]
 
+    start_date = request.args.get("start_date", "").strip()[:80]
+    end_date = request.args.get("end_date", "").strip()[:80]
+    since = until = None
+    filter_error = ""
+    try:
+        since = date.fromisoformat(start_date) if start_date else None
+        until = date.fromisoformat(end_date) if end_date else None
+        if (since and since.isoformat() != start_date) or (until and until.isoformat() != end_date):
+            filter_error = "Format tanggal tidak valid."
+        elif since and until and since > until:
+            filter_error = "Tanggal awal tidak boleh melebihi tanggal akhir."
+    except ValueError:
+        filter_error = "Format tanggal tidak valid."
+
     page = request.args.get(
         "page", 1, type=int
     )
 
     page = max(1, page)
 
-    per_page = 10
+    per_page = 5
 
     conn = None
 
@@ -3464,6 +3516,8 @@ def riwayat_pengajuan_pengusul():
                     """
                     (
                         br.request_id::text ILIKE %s
+                        OR ('REQ-' || LPAD(br.request_id::text, GREATEST(6,LENGTH(br.request_id::text)), '0')) ILIKE %s
+                        OR ('BXL-' || LPAD(br.batch_id::text, GREATEST(6,LENGTH(br.batch_id::text)), '0')) ILIKE %s
                         OR br.pic ILIKE %s
                         OR br.request_description ILIKE %s
                     )
@@ -3473,10 +3527,19 @@ def riwayat_pengajuan_pengusul():
                 search = f"%{keyword}%"
 
                 params.extend([
-                    search,
-                    search,
-                    search
+                    search, search, search, search, search
                 ])
+
+            # Apply the same local date used by the displayed submission timestamp.
+            if filter_error:
+                conditions.append("FALSE")
+            else:
+                if since:
+                    conditions.append("(br.request_date AT TIME ZONE 'Asia/Jakarta')::date >= %s")
+                    params.append(since)
+                if until:
+                    conditions.append("(br.request_date AT TIME ZONE 'Asia/Jakarta')::date <= %s")
+                    params.append(until)
 
             where_sql = " AND ".join(conditions)
 
@@ -3511,8 +3574,9 @@ def riwayat_pengajuan_pengusul():
             cursor.execute(
                 f"""
                 SELECT
-                    br.request_id,
+                    br.request_id, br.batch_id, br.transaction_date,
                     br.entity_id,
+                    latest_decision.decision_date AS decision_date,
 
                     br.request_date
                         AT TIME ZONE 'Asia/Jakarta'
@@ -3562,18 +3626,100 @@ def riwayat_pengajuan_pengusul():
                   ON br.mapped_commitment_item_id =
                      ci.commitment_item_id
 
+                LEFT JOIN LATERAL (
+                    SELECT ad.decision_date
+                    FROM public.approval_decision ad
+                    WHERE ad.request_id = br.request_id
+                      AND (
+                            (LOWER(br.request_status) = 'approved'
+                             AND ad.decision IN ('Approve', 'Open Budget', 'Approve with Reallocation'))
+                         OR (LOWER(br.request_status) = 'rejected' AND ad.decision = 'Reject')
+                      )
+                    ORDER BY ad.decision_date DESC NULLS LAST, ad.approval_id DESC
+                    LIMIT 1
+                ) latest_decision ON TRUE
+
                 WHERE {where_sql}
-
                 ORDER BY
-                    br.request_date DESC,
+                    CASE LOWER(br.request_status)
+                        WHEN 'pending' THEN 0
+                        WHEN 'approved' THEN 1
+                        WHEN 'rejected' THEN 2
+                        ELSE 3
+                    END,
+                    CASE WHEN LOWER(br.request_status) = 'pending'
+                         THEN br.request_date END ASC NULLS LAST,
+                    CASE WHEN LOWER(br.request_status) = 'pending'
+                         THEN br.request_id END ASC NULLS LAST,
+                    CASE WHEN LOWER(br.request_status) IS DISTINCT FROM 'pending'
+                         THEN COALESCE(latest_decision.decision_date, br.request_date)
+                    END DESC NULLS LAST,
                     br.request_id DESC
-
                 LIMIT %s OFFSET %s
                 """,
                 params + [per_page, offset]
             )
 
             history_rows = cursor.fetchall()
+            # Same WIB convention as the existing Approval export (naive timestamps are UTC).
+            from datetime import timezone
+            from zoneinfo import ZoneInfo
+            jakarta = ZoneInfo("Asia/Jakarta")
+            by_id = {}
+            for item in history_rows:
+                decision_date = item.get("decision_date")
+                if isinstance(decision_date, datetime):
+                    if decision_date.tzinfo is None:
+                        decision_date = decision_date.replace(tzinfo=timezone.utc)
+                    decision_date = decision_date.astimezone(jakarta)
+                item["decision_date_local"] = decision_date
+                item["request_code"] = f"REQ-{int(item['request_id']):06d}"
+                item["batch_code"] = format_batch_code(item["batch_id"])
+                item["decisions"] = []
+                item["budget_breakdown"] = []
+                item["budget_note"] = ""
+                by_id[item["request_id"]] = item
+
+            if by_id:
+                # Restrict both histories to the logged-in owner's selected requests.
+                cursor.execute("""
+                    SELECT ad.request_id, ad.decision, ad.decision_date,
+                           u.username AS approval_username
+                    FROM public.approval_decision ad
+                    JOIN public.budget_request br ON br.request_id = ad.request_id
+                    LEFT JOIN public.users u ON u.user_id = ad.approval_user_id
+                    WHERE br.user_id = %s AND ad.request_id = ANY(%s)
+                    ORDER BY ad.decision_date DESC NULLS LAST, ad.approval_id DESC
+                """, (user_id, list(by_id)))
+                for decision in cursor.fetchall():
+                    item = by_id[decision["request_id"]]
+                    decision["label"] = ("Approve with Open Budget"
+                        if decision["decision"] == "Open Budget" else decision["decision"])
+                    decision["amount"] = (item["request_amount"]
+                        if item["request_status"] == "Approved" and decision["decision"] in
+                        ("Approve", "Open Budget", "Approve with Reallocation") else Decimal("0"))
+                    item["decisions"].append(decision)
+
+                # Aggregate only amounts; never retrieve donor identities or instructions.
+                cursor.execute("""
+                    SELECT ba.request_id,
+                           CASE WHEN ba.allocation_type = 'Open Budget' THEN 'open'
+                                ELSE 'reallocation' END AS kind,
+                           CASE WHEN COUNT(*) = COUNT(ba.amount)
+                                AND MIN(ba.amount) >= 0 THEN SUM(ba.amount) END AS amount
+                    FROM public.budget_allocation ba
+                    JOIN public.budget_request br ON br.request_id = ba.request_id
+                    WHERE br.user_id = %s AND ba.request_id = ANY(%s)
+                      AND (ba.allocation_type = 'Open Budget'
+                           OR ba.allocation_type LIKE 'Reallocation %%')
+                    GROUP BY ba.request_id, kind
+                """, (user_id, list(by_id)))
+                allocations = {}
+                for allocation in cursor.fetchall():
+                    allocations.setdefault(allocation["request_id"], {})[allocation["kind"]] = allocation["amount"]
+
+                for item in history_rows:
+                    _pengusul_history_breakdown(item, allocations.get(item["request_id"], {}))
 
         return render_template(
             "riwayat_pengajuan_pengusul.html",
@@ -3581,9 +3727,13 @@ def riwayat_pengajuan_pengusul():
             username=session.get("username", ""),
 
             history_rows=history_rows,
+            per_page=per_page,
             summary=summary,
 
             keyword=keyword,
+            start_date=start_date,
+            end_date=end_date,
+            filter_error=filter_error,
             selected_status=selected_status,
             status_options=status_options,
 
