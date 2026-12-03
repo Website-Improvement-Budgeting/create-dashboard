@@ -988,12 +988,13 @@ def get_approval_budget_options():
             cursor.execute("""
                 SELECT
                     commitment_item_id,
-                    commitment_item_code
+                    commitment_item_code,
+                    commitment_item_name
                 FROM public.commitment_item
                 ORDER BY commitment_item_code
             """)
             commitment_items = [
-                {"id": row[0], "code": row[1]}
+                {"id": row[0], "code": row[1], "name": row[2]}
                 for row in cursor.fetchall()
             ]
 
@@ -1648,14 +1649,14 @@ def budget_detail_approval():
 
 # Read-only metrics untuk Tab Monitoring Approval.
 # Tidak mengubah saldo, status request, maupun shared approval engine.
-def get_dashboard_approval_monitor(budget_year, entity_id="all", biro_id="all"):
+def get_dashboard_approval_monitor(budget_year, entity_id="all", biro_id="all", scope="all", fc="all", ci="all"):
     from decimal import Decimal
     from psycopg2.extras import RealDictCursor
     from approval_engine_silog import budget_plan, ApprovalEngineError
 
     # Untuk request tanpa budget_id, gunakan tahun pengajuan agar tidak hilang
     # dari antrean; statusnya tetap "Mapping / Sumber Belum Valid".
-    where = ["(bm.budget_year = %s OR (bm.budget_id IS NULL AND EXTRACT(YEAR FROM br.request_date) = %s))"]
+    where = ["(bm.budget_year = %s OR (bm.budget_id IS NULL AND EXTRACT(YEAR FROM br.request_date AT TIME ZONE 'Asia/Jakarta') = %s))"]
     params = [budget_year, budget_year]
     if entity_id != "all":
         where.append("br.entity_id = %s")
@@ -1663,6 +1664,10 @@ def get_dashboard_approval_monitor(budget_year, entity_id="all", biro_id="all"):
     if biro_id != "all":
         where.append("u.biro_id = %s")
         params.append(int(biro_id))
+    for column, value in (("budget_scope", scope), ("funds_center_id", fc), ("commitment_item_id", ci)):
+        if value != "all":
+            where.append(f"bm.{column}::text = %s")
+            params.append(str(value))
     clause = " AND ".join(where)
     conn = get_db_connection()
     try:
@@ -1746,6 +1751,346 @@ def get_dashboard_approval_monitor(budget_year, entity_id="all", biro_id="all"):
         return result
     finally:
         conn.close()
+
+# Budget Overview — read-only view model; tidak mengubah agregasi lama.
+def build_budget_overview(summary, visualization_data):
+    from math import isclose
+
+    def ratio(numerator, denominator):
+        return numerator / denominator * 100 if denominator > 0 else None
+
+    def composition_valid(row):
+        parts = (row["consumed_budget"], row["available_amount"], row["approval_hold"])
+        return (row["current_budget"] > 0 and all(value >= 0 for value in parts)
+                and isclose(sum(parts), row["current_budget"], rel_tol=1e-12, abs_tol=0.02))
+
+    current = summary["current_budget"]
+    opened = summary["consumable_budget"]
+    consumed = summary["consumed_budget"]
+    entities = sorted(
+        (dict(row) for row in visualization_data["entity_budget_composition"]),
+        key=lambda row: (-row["current_budget"], row["label"])
+    )
+    scale = max((row["current_budget"] for row in entities), default=0)
+    for row in entities:
+        row["contribution"] = ratio(row["current_budget"], current)
+        row["utilization_rate"] = ratio(row["consumed_budget"], row["consumable_budget"])
+        row["composition_valid"] = composition_valid(row)
+        row["bar_width"] = ratio(row["current_budget"], scale) if row["composition_valid"] else 0
+    return {
+        "has_data": bool(summary["total_records"]),
+        "absorption": ratio(consumed, current),
+        "utilization": ratio(consumed, opened),
+        "release_rate": ratio(opened, current),
+        "composition_valid": composition_valid(summary),
+        "entities": entities,
+        "max_entity_budget": scale,
+    }
+
+
+def get_budget_overview_movement(year, entity_id="all", biro_id="all",
+                                 scope="all", fc="all", ci="all"):
+    """Nominal alokasi Approved, dihitung sekali per transaksi.
+    Cakupan mengikuti Approval Monitoring lama (sisi request/target),
+    bukan net movement atau realokasi keluar dari donor.
+    """
+    result = {"open_budget_amount": None, "reallocation_amount": None}
+    conn = None
+    where = ["(bm.budget_year = %s OR (bm.budget_id IS NULL AND EXTRACT(YEAR FROM br.request_date AT TIME ZONE 'Asia/Jakarta') = %s))"]
+    params = [year, year]
+    if entity_id != "all":
+        where.append("br.entity_id = %s")
+        params.append(int(entity_id))
+    if biro_id != "all":
+        where.append("u.biro_id = %s")
+        params.append(int(biro_id))
+    for column, value in (("budget_scope", scope), ("funds_center_id", fc), ("commitment_item_id", ci)):
+        if value != "all":
+            where.append(f"bm.{column}::text = %s")
+            params.append(str(value))
+    try:
+        conn = get_db_connection()
+        with conn.cursor() as cur:
+            cur.execute(f"""
+                SELECT
+                    COALESCE(SUM(ba.amount) FILTER (WHERE ba.allocation_type = 'Open Budget'), 0),
+                    COALESCE(SUM(ba.amount) FILTER (WHERE ba.allocation_type IN ('Reallocation FC_CI', 'Reallocation CI_Only')), 0)
+                FROM public.budget_allocation ba
+                JOIN public.budget_request br ON br.request_id = ba.request_id
+                LEFT JOIN public.budget_master bm ON bm.budget_id = br.budget_id
+                JOIN public.users u ON u.user_id = br.user_id
+                WHERE {" AND ".join(where)} AND br.request_status = 'Approved'
+            """, params)
+            opened, reallocated = cur.fetchone()
+            result.update(open_budget_amount=opened, reallocation_amount=reallocated)
+    except psycopg2.Error:
+        app.logger.exception("Gagal membaca Budget Movement untuk Budget Overview")
+    finally:
+        if conn is not None:
+            conn.close()
+    return result
+
+
+# Dashboard Executive Overview: SELECT-only, tidak mengubah approval engine.
+def get_executive_overview(year, entity_id, biro_id, scope="all", fc="all", ci="all", include_trend=True):
+    from zoneinfo import ZoneInfo
+    from collections import defaultdict
+    now = datetime.now(ZoneInfo("Asia/Jakarta"))
+    result = {
+        "as_of": now.strftime("%d/%m/%Y %H:%M WIB"),
+        "risk": {"status": "no-data", "biro_count": None, "shortage": None, "unassigned": 0, "rows": [], "total_positions": 0},
+        "approval": {"status": "no-data", "pending": None, "oldest_days": None, "late": None},
+
+    }
+    conn = get_db_connection()
+    try:
+        with conn.cursor() as cur:
+            # Risiko dihitung per budget_id. Biro adalah pemilik pos, bukan biro pengusul.
+            cur.execute("""
+                WITH positions AS (
+                    SELECT bm.budget_id, bm.entity_id, bm.biro_id, bm.available_amount,
+                           bm.current_budget, bm.consumable_budget, bm.consumed_budget
+                    FROM public.budget_master bm
+                    WHERE bm.budget_year = %s
+                      AND (%s = 'all' OR bm.entity_id::text = %s)
+                      AND (%s = 'all' OR bm.biro_id::text = %s)
+                      AND (%s = 'all' OR bm.budget_scope = %s)
+                      AND (%s = 'all' OR bm.funds_center_id::text = %s)
+                      AND (%s = 'all' OR bm.commitment_item_id::text = %s)
+                ), demand AS (
+                    SELECT br.budget_id, SUM(br.request_amount) AS pending
+                    FROM public.budget_request br
+                    JOIN positions p ON p.budget_id = br.budget_id
+                    WHERE br.request_status = 'Pending' AND br.mapping_status = 'Oke'
+                    GROUP BY br.budget_id
+                )
+                SELECT p.budget_id, p.entity_id, p.biro_id, ue.unit_entity, b.biro_name,
+                       p.available_amount, COALESCE(d.pending,0),
+                       GREATEST(COALESCE(d.pending,0)-p.available_amount,0),
+                       GREATEST(COALESCE(d.pending,0)-(p.current_budget-p.consumed_budget),0),
+                       p.consumable_budget, p.consumed_budget
+                FROM positions p LEFT JOIN demand d ON d.budget_id=p.budget_id
+                LEFT JOIN public.unit_entity ue ON ue.entity_id=p.entity_id
+                LEFT JOIN public.biro b ON b.biro_id=p.biro_id AND b.entity_id=p.entity_id
+                ORDER BY 8 DESC, p.budget_id
+            """, (year, entity_id, entity_id, biro_id, biro_id, scope, scope, fc, fc, ci, ci))
+            positions = cur.fetchall()
+            groups = defaultdict(lambda: {"shortage": Decimal("0"), "pending": Decimal("0"),
+                                          "available": Decimal("0"), "beyond": Decimal("0"), "positions": 0})
+            risky_biros = set()
+            total_shortage = Decimal("0")
+            unassigned = Decimal("0")
+            warn = False
+            for bid, eid, bi, entity, name, available, pending, shortage, beyond, consumable, consumed in positions:
+                total_shortage += shortage
+                if shortage > 0:
+                    if bi is not None and name is not None:
+                        risky_biros.add((eid, bi))
+                    else:
+                        unassigned += shortage
+                if consumable > 0 and consumed / consumable >= Decimal("0.9"):
+                    warn = True
+                if shortage <= 0:
+                    continue
+                key = (eid, bi)
+                g = groups[key]
+                g.update(entity=entity or "—", biro=name or "Tanpa Biro")
+                g["available"] += available
+                g["pending"] += pending
+                g["shortage"] += shortage
+                g["beyond"] += beyond
+                g["positions"] += 1
+            risk = result["risk"]
+            if positions:
+                risk.update(status="critical" if total_shortage > 0 else "warning" if warn else "normal",
+                            biro_count=len(risky_biros), shortage=total_shortage, unassigned=unassigned,
+                            total_positions=len(positions))
+                risk["rows"] = sorted(groups.values(), key=lambda g:g["shortage"], reverse=True)
+            # Filter Biro approval mengacu pada pengguna (konsisten dengan monitor lama).
+            cur.execute("""
+                SELECT COUNT(*),
+                    MAX(GREATEST((CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Jakarta')::date -
+                        (br.request_date AT TIME ZONE 'Asia/Jakarta')::date, 0)),
+                    COUNT(*) FILTER (WHERE (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Jakarta')::date -
+                        (br.request_date AT TIME ZONE 'Asia/Jakarta')::date > 3)
+                FROM public.budget_request br
+                LEFT JOIN public.budget_master bm ON bm.budget_id=br.budget_id
+                JOIN public.users u ON u.user_id=br.user_id
+                WHERE br.request_status='Pending'
+                  AND (bm.budget_year=%s OR (bm.budget_id IS NULL AND
+                       EXTRACT(YEAR FROM br.request_date AT TIME ZONE 'Asia/Jakarta')=%s))
+                  AND (%s='all' OR br.entity_id::text=%s)
+                  AND (%s='all' OR u.biro_id::text=%s)
+                  AND (%s='all' OR bm.budget_scope=%s)
+                  AND (%s='all' OR bm.funds_center_id::text=%s)
+                  AND (%s='all' OR bm.commitment_item_id::text=%s)
+            """, (year, year, entity_id, entity_id, biro_id, biro_id, scope, scope, fc, fc, ci, ci))
+            count, oldest, late = cur.fetchone()
+            result["approval"].update(pending=count, oldest_days=oldest, late=late,
+                status="warning" if late else "normal")
+    finally:
+        conn.close()
+
+    if include_trend:
+        result["trend"] = get_dashboard_trend_data(year, entity_id, biro_id, scope, fc, ci)
+    return result
+
+
+def get_dashboard_trend_data(year, entity_id, biro_id, scope="all", fc="all", ci="all"):
+    """Read-only PNL/RKAP query; also used by the local chart filter."""
+    from zoneinfo import ZoneInfo
+    now = datetime.now(ZoneInfo("Asia/Jakarta"))
+    trend = {"status": "no-data", "rows": [], "labels": [], "rkap": [], "pnl": [], "ratio": None,
+                  "rkap_total": None, "pnl_total": None, "last_month": None, "variance": None,
+                  "note": "Belum ada data PNL atau RKAP aktif untuk filter ini.", "coverage_note": "",
+                  "variance_note": "Belum dapat dibandingkan: cut-off historis Consumed Budget belum terverifikasi."}
+    trend.update(rkap_monthly=[], pnl_monthly=[], delta=None)
+    # Dimensi trend hanya Entity dan CI. Jangan memperluas filter secara diam-diam.
+    if biro_id != "all" or scope != "all" or fc != "all":
+        trend["note"] = "PNL/RKAP tidak memiliki dimensi Biro, Scope, atau Funds Center. Pilih Semua untuk menampilkan grafik."
+        trend["variance_note"] = "Cakupan filter tidak sebanding."
+        return trend
+
+    # Koneksi terpisah: kegagalan sumber trend tidak menghilangkan KPI/risk lainnya.
+    conn = None
+    try:
+        conn = get_db_connection()
+        with conn.cursor() as cur:
+            # Pilih versi per bulan DAN jenis data, bukan menjumlahkan semua versi.
+            # Pointer periode aktif diprioritaskan jika jenisnya sesuai. Jika tidak
+            # ada pointer yang sesuai, gunakan versi ACTIVE terbaru untuk jenis itu.
+            # ARCHIVED tanpa pointer, DRAFT, VALIDATED, FAILED tidak dipakai.
+            cur.execute("""
+                WITH import_months AS (
+                    SELECT DISTINCT tm.fiscal_year, tm.month, tm.trend_import_id
+                    FROM public.budget_trend_monthly tm
+                    WHERE tm.fiscal_year=%s
+                    UNION
+                    SELECT ap.fiscal_year, ap.month, ap.trend_import_id
+                    FROM public.budget_trend_active_period ap
+                    WHERE ap.fiscal_year=%s
+                ), candidates AS (
+                    SELECT im.fiscal_year, im.month, im.trend_import_id,
+                           ti.update_type, ti.update_scope, metric.name AS metric,
+                           (ap.trend_import_id IS NOT NULL) AS is_pointer,
+                           ROW_NUMBER() OVER (
+                               PARTITION BY im.fiscal_year, im.month, metric.name
+                               ORDER BY (ap.trend_import_id IS NOT NULL) DESC,
+                                        ti.version_number DESC, ti.uploaded_at DESC,
+                                        ti.trend_import_id DESC
+                           ) AS rn
+                    FROM import_months im
+                    JOIN public.budget_trend_import ti
+                      ON ti.trend_import_id=im.trend_import_id
+                     AND ti.fiscal_year=im.fiscal_year
+                    LEFT JOIN public.budget_trend_active_period ap
+                      ON ap.fiscal_year=im.fiscal_year AND ap.month=im.month
+                     AND ap.trend_import_id=im.trend_import_id
+                    CROSS JOIN (VALUES ('RKAP'), ('REALIZATION')) AS metric(name)
+                    WHERE (ti.status='ACTIVE' OR
+                          (ti.status='ARCHIVED' AND ap.trend_import_id IS NOT NULL))
+                      AND (ti.update_type='BOTH' OR ti.update_type=metric.name)
+                      AND (ti.update_scope='FULL_YEAR' OR ti.reporting_month=im.month)
+                )
+                SELECT c.month, c.metric, c.trend_import_id, c.update_type,
+                       c.update_scope, c.is_pointer, COUNT(tm.trend_monthly_id),
+                       SUM(CASE WHEN c.metric='RKAP' THEN tm.rkap_amount
+                                ELSE tm.realization_amount END)
+                FROM candidates c
+                LEFT JOIN public.budget_trend_monthly tm
+                  ON tm.trend_import_id=c.trend_import_id
+                  AND tm.fiscal_year=c.fiscal_year AND tm.month=c.month
+                  AND (%s='all' OR tm.entity_id::text=%s)
+                  AND (%s='all' OR tm.commitment_item_id::text=%s)
+                WHERE c.rn=1
+                GROUP BY c.month, c.metric, c.trend_import_id, c.update_type,
+                         c.update_scope, c.is_pointer
+                ORDER BY c.month, c.metric
+            """, (year, year, entity_id, entity_id, ci, ci))
+            rows = cur.fetchall()
+    except psycopg2.Error:
+        app.logger.exception("Gagal membaca periode aktif PNL/RKAP untuk Executive Overview")
+        trend["note"] = "Data PNL/RKAP belum dapat dimuat."
+        return trend
+    finally:
+        if conn is not None:
+            conn.close()
+
+    # Nilai nominal per bulan dijumlahkan menjadi akumulasi.
+    # Grafik menunjukkan bulan yang memiliki data; tidak mengisi bulan kosong
+    # dengan nol. RKAP dapat tampil sampai akhir tahun, PNL sampai bulan berjalan
+    # jika ada impor aktual. Rasio resmi hanya menggunakan bulan selesai dan
+    # cakupan berurutan dari Januari pada kedua seri.
+    max_actual = 12 if year < now.year else now.month if year == now.year else 0
+    max_closed = 12 if year < now.year else now.month - 1 if year == now.year else 0
+    names = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"]
+    series = {"RKAP": {}, "REALIZATION": {}}
+    source = {}
+    for month, metric, import_id, typ, update_scope, pointer, count, value in rows:
+        source[(month, metric)] = (import_id, typ, update_scope, pointer, count)
+        if count and value is not None and (metric == "RKAP" or month <= max_actual):
+            series[metric][month] = value
+
+    for month in range(1, 13):
+        if not any((month, metric) in source for metric in series):
+            continue
+        plan_src = source.get((month, "RKAP"))
+        actual_src = source.get((month, "REALIZATION"))
+        trend["rows"].append({
+            "month": names[month-1],
+            "rkap_source": (f"#{plan_src[0]} · {plan_src[1]}" if plan_src else None),
+            "pnl_source": (f"#{actual_src[0]} · {actual_src[1]}" if actual_src else None),
+            "rkap_records": plan_src[4] if plan_src else 0,
+            "pnl_records": actual_src[4] if actual_src else 0,
+            "rkap": series["RKAP"].get(month),
+            "pnl": series["REALIZATION"].get(month),
+            "paired": month <= max_closed and month in series["RKAP"] and month in series["REALIZATION"]
+        })
+
+    available_months = set(series["RKAP"]) | set(series["REALIZATION"])
+    if not available_months:
+        return trend
+
+    plot_end = max(available_months)
+    trend["labels"] = names[:plot_end]
+    trend["rkap_monthly"] = [float(series["RKAP"][month]) if month in series["RKAP"] else None for month in range(1,plot_end+1)]
+    trend["pnl_monthly"] = [float(series["REALIZATION"][month]) if month in series["REALIZATION"] else None for month in range(1,plot_end+1)]
+    incomplete = []
+    for metric, key in (("RKAP", "rkap"), ("REALIZATION", "pnl")):
+        data = series[metric]
+        running = Decimal("0")
+        for month in range(1, plot_end+1):
+            if month in data:
+                running += data[month]
+                trend[key].append(float(running))
+            else:
+                trend[key].append(None)
+        if data and any(month not in data for month in range(1,max(data)+1)):
+            incomplete.append("RKAP" if metric == "RKAP" else "PNL")
+
+    # Total dan rasio hanya sampai bulan selesai terakhir yang sama, tanpa gap.
+    rkap_sum = pnl_sum = Decimal("0")
+    for month in range(1, max_closed+1):
+        if month not in series["RKAP"] or month not in series["REALIZATION"]:
+            break
+        rkap_sum += series["RKAP"][month]
+        pnl_sum += series["REALIZATION"][month]
+        trend["last_month"] = month
+    if trend["last_month"]:
+        ratio = float(pnl_sum / rkap_sum * 100) if rkap_sum > 0 else None
+        trend.update(rkap_total=rkap_sum, pnl_total=pnl_sum, ratio=ratio,
+                     status="critical" if ratio is not None and ratio > 110 else
+                            "warning" if ratio is not None and ratio < 90 else "no-data")
+        trend["delta"] = pnl_sum - rkap_sum
+        trend["ratio_period"] = f"Jan–{names[trend['last_month']-1]} {year}"
+    if incomplete:
+        trend["coverage_note"] = "Akumulasi termasuk bulan yang tersedia saja; data " + " dan ".join(incomplete) + " belum lengkap."
+    elif not series["RKAP"] or not series["REALIZATION"]:
+        trend["coverage_note"] = "Salah satu seri belum memiliki data aktif."
+    trend["note"] = ("Nominal bulanan dari versi aktif per jenis data; " 
+                     "rasio menggunakan bulan selesai yang sama dan berurutan sejak Januari.")
+    return trend
+
 
 # halaman dashboard berdasarkan role
 @app.route("/dashboard")
@@ -1865,6 +2210,19 @@ def dashboard():
             ):
                 selected_biro = "all"
 
+            # Filter Biro harus konsisten dengan Entity.
+            if selected_entity != "all" and selected_biro != "all" and not any(
+                str(item["id"]) == selected_biro and str(item["entity_id"]) == selected_entity
+                for item in options["biros"]
+            ):
+                selected_biro = "all"
+
+            active_tab = request.args.get("tab", "overview")
+            if active_tab == "anggaran":
+                active_tab = "performance"
+            if active_tab not in ("overview", "performance", "realization", "risk", "approval", "movement", "planning", "reconciliation"):
+                active_tab = "overview"
+
             # Ambil data dashboard Approval
             dashboard_data = get_approval_budget_data(
                 budget_year=selected_year,
@@ -1875,9 +2233,25 @@ def dashboard():
                 biro_id=selected_biro
             )
 
-            approval_monitor = get_dashboard_approval_monitor(
-                selected_year, selected_entity, selected_biro
+            approval_monitor = (
+                get_dashboard_approval_monitor(selected_year, selected_entity, selected_biro, selected_scope, selected_fc, selected_ci)
+                if active_tab == "approval" else None
             )
+            executive = (
+                get_executive_overview(selected_year, selected_entity, selected_biro,
+                                       selected_scope, selected_fc, selected_ci,
+                                       include_trend=(active_tab == "realization"))
+                if active_tab in ("overview", "risk", "realization") else None
+            )
+            budget_overview = None
+            if active_tab == "overview":
+                budget_overview = build_budget_overview(
+                    dashboard_data["summary"], dashboard_data["visualization_data"]
+                )
+                budget_overview["movement"] = get_budget_overview_movement(
+                    selected_year, selected_entity, selected_biro, selected_scope,
+                    selected_fc, selected_ci
+                )
 
             # Tampilkan dashboard Approval
             return render_template(
@@ -1901,6 +2275,9 @@ def dashboard():
                 selected_biro=selected_biro,
 
                 # Data dashboard
+                active_tab=active_tab,
+                budget_overview=budget_overview,
+                executive=executive,
                 approval_monitor=approval_monitor,
                 summary=dashboard_data["summary"],
                 scope_summary=dashboard_data["scope_summary"],

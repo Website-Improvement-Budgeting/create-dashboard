@@ -2471,11 +2471,311 @@
     background-size: 13px 13px !important;
     padding-right: 28px !important;
 }
+/* Executive Overview: scope to dashboard only */
+.exec-page-header {position:relative;z-index:20}
+.exec-filter{position:relative;margin-left:auto;flex-shrink:0}
+.exec-filter>summary{list-style:none;display:flex;align-items:center;gap:8px;border:1px solid #dce3ec;background:#fff;color:#344054;padding:10px 15px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer}
+.exec-filter>summary::-webkit-details-marker{display:none}
+.exec-filter[open]>summary{border-color:#f3a4a7;color:#d91e28}
+.exec-filter-year{background:#f2f4f7;padding:2px 6px;border-radius:5px;font-size:10px}
+.exec-filter-popup{position:absolute;top:calc(100% + 8px);right:0;width:min(440px,85vw);padding:16px;background:#fff;border:1px solid #e0e5ed;border-radius:12px;box-shadow:0 12px 32px #25304426}
+.exec-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.exec-filter-grid label{font-size:12px;color:#687587;font-weight:650;display:block;margin-bottom:5px}
+.exec-filter-wide{grid-column:1/-1}
+.exec-filter-grid select{appearance:none;width:100%;height:36px;border:1px solid #dee4ec;border-radius:8px;padding:4px 28px 4px 10px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2352677d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 9px center;color:#344054;font-size:12px;min-width:0}
+.exec-filter-advanced{padding-top:6px;border-top:1px solid #e7ebf0}.exec-filter-advanced>summary{font-size:11px;font-weight:650;color:#667085;cursor:pointer;margin-bottom:8px}.exec-filter-actions{display:flex;justify-content:flex-end;gap:8px;padding-top:14px}
+.exec-reset,.exec-apply{display:inline-flex;align-items:center;gap:5px;border-radius:8px;padding:8px 15px;font-size:12px;font-weight:700;text-decoration:none}
+.exec-reset{border:1px solid #dce3ed;color:#475467;background:#fff}
+.exec-apply{border:1px solid #ed1c24;background:#ed1c24;color:#fff}
+.exec-nav{display:flex;flex-wrap:wrap;gap:8px;background:#fff;padding:5px;border:1px solid #e7e8ed;border-radius:12px;width:max-content;max-width:100%}
+.exec-tab{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;text-align:center;padding:10px 17px;border:0;border-radius:9px;color:#667085;background:transparent;font-size:12px;font-weight:750;line-height:1.4;text-decoration:none;white-space:nowrap}
+.exec-tab:hover{color:#cf171e;background:#fff4f4;text-decoration:none}
+.exec-tab.active{background:#fff0f1;color:#cf171e;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.exec-tab:focus-visible{outline:2px solid #cf171e;outline-offset:2px}
+.exec-context{display:flex;flex-wrap:wrap;gap:7px;align-items:center;font-size:11px;color:#667085;margin:9px 0 14px}
+.exec-context>span:not(.exec-asof){border:1px solid #e1e6ec;border-radius:6px;background:#fff;padding:4px 8px}
+.exec-asof{margin-left:auto}
+.exec-overview{display:grid;gap:15px}
+.exec-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.exec-card{background:#fff;border:1px solid #e0e5ed;border-radius:13px;padding:16px;min-width:0;box-shadow:0 3px 10px rgba(20,30,50,.025)}
+.exec-kpi{padding:12px;display:flex;flex-direction:column;gap:8px;min-height:110px}
+.exec-kpi-heading{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:650;color:#475467}
+.exec-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;height:32px;border-radius:8px;background:#fff0f1;color:#ed1c24;font-size:17px}
+.exec-kpi-number{font-size:clamp(17px,1.6vw,24px);font-weight:750;line-height:1.3;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;color:#18212d}
+.exec-kpi small{font-size:10px;color:#667085;line-height:1.3}
+.exec-charts{display:grid;grid-template-columns:1fr 1.1fr;gap:12px}
+.exec-chart-card{display:flex;flex-direction:column;min-height:260px;gap:12px}
+.exec-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.exec-card h2,.exec-section-title h2{font-size:16px;font-weight:750;margin:0;color:#293344}
+.exec-card-head p,.exec-section-title p,.exec-preview>p{font-size:12px;color:#667085;margin:5px 0 0}
+.exec-neutral{padding:5px 8px;border-radius:6px;background:#f2f4f7;color:#475467;font-size:11px;font-weight:650}
+.exec-stack{display:flex;height:40px;border-radius:8px;overflow:hidden;margin-top:18px}
+.exec-stack>div{display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:12px;overflow:hidden;white-space:nowrap}
+.exec-stack .consumed,.exec-legend .consumed{background:#ed1c24}
+.exec-stack .available,.exec-legend .available{background:#1d925a}
+.exec-stack .hold,.exec-legend .hold{background:#8c99a8}
+.exec-legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.exec-legend>div{display:grid;gap:4px}
+.exec-legend span,.exec-legend small{font-size:11px;color:#667085}
+.exec-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.exec-legend strong{font-size:15px;font-weight:750;overflow-wrap:anywhere}
+.exec-trend-canvas{position:relative;height:170px;min-width:0}
+.exec-trend-totals{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:#667085}
+.exec-trend-totals b{color:#293344}
+.exec-note{font-size:10px;color:#667085;line-height:1.5;margin:0;overflow-wrap:anywhere}
+.exec-chart-card>.exec-note{margin-top:auto}
+.exec-empty{display:flex;align-items:center;justify-content:center;gap:8px;min-height:115px;color:#667085;text-align:center;font-size:12px;background:#f7f8fa;border-radius:8px;padding:12px}
+.exec-section-title{margin:0 0 10px}
+.exec-attention-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.exec-attention-card{display:flex;flex-direction:column;gap:9px}
+.exec-attention-head{display:flex;align-items:center;gap:8px;min-height:36px}
+.exec-attention-head h3{flex:1;font-size:13px;font-weight:750;margin:0;color:#293344;overflow-wrap:anywhere}
+.exec-status{font-size:10px;font-weight:750;border-radius:6px;padding:4px 7px;white-space:nowrap}
+.exec-status.critical{background:#fee2e2;color:#b91c1c}
+.exec-status.warning{background:#fff0c2;color:#926000}
+.exec-status.normal{background:#dcfce7;color:#18764e}
+.exec-status.no-data{background:#edf0f4;color:#64748b}
+.exec-metric{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #e7ebf0;padding:8px 0;color:#475467;font-size:12px}
+.exec-metric strong{color:#18212d;text-align:right;font-size:15px;font-weight:750;overflow-wrap:anywhere;min-width:0}
+.exec-detail{font-size:12px;font-weight:750;color:#d91e28;text-decoration:none;margin-top:auto;padding-top:4px}
+.exec-detail:hover{text-decoration:underline;color:#b91c1c}
+.exec-footnote{font-size:11px;color:#667085;margin:0}
+.exec-preview{display:grid;gap:14px}
+.exec-preview-scroll{overflow:auto}
+.exec-table{width:100%;border-collapse:collapse;font-size:12px;min-width:650px}
+.exec-table th,.exec-table td{padding:10px;border-bottom:1px solid #e1e6ec;text-align:center}
+.exec-table th{background:#f5f6f8;color:#475467}
+.exec-danger{color:#b91c1c;font-weight:750}
+@media(max-width:1200px){.exec-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.exec-attention-head{flex-wrap:wrap}}
+@media(max-width:850px){.exec-charts,.exec-attention-grid{grid-template-columns:1fr}.exec-asof{margin-left:0}.exec-tab{flex-basis:30%}}
+@media(max-width:500px){.exec-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.exec-filter-grid{grid-template-columns:1fr}.exec-filter-popup{width:min(330px,85vw)}.exec-tab{flex-basis:45%}}
+
+
+/* Executive Overview V2 — seragam dengan Budget Performance */
+#executiveOverview{margin-top:14px}
+#executiveOverview .exec-chart-card{padding:13px 14px;gap:9px;min-height:245px}
+#executiveOverview .exec-section-heading h3{font-size:12px;letter-spacing:.15px;font-weight:750}
+#executiveOverview .exec-section-heading p{font-size:10px;font-weight:500;color:#828b98}
+#executiveOverview .exec-stack{margin-top:20px;height:40px}
+#executiveOverview .exec-stack .available,#executiveOverview .exec-legend .available{background:#2774d5}
+#executiveOverview .exec-stack .hold,#executiveOverview .exec-legend .hold{background:#d9dde4;color:#475467}
+#executiveOverview .exec-legend{margin-top:6px;gap:10px}
+#executiveOverview .exec-legend>div{gap:5px;align-content:start}
+#executiveOverview .exec-legend>div>span{font-weight:650;color:#475467}
+#executiveOverview .exec-legend strong{color:#333b47;font-size:14px}
+#executiveOverview .exec-trend-canvas{height:176px}
+#executiveOverview .exec-attention{padding:14px;gap:8px}
+#executiveOverview .exec-attention-card{padding:12px;box-shadow:none;gap:6px}
+#executiveOverview .exec-attention-head{min-height:36px;gap:7px}
+#executiveOverview .exec-attention-head h3{font-size:11px;letter-spacing:.1px}
+#executiveOverview .exec-attention-description{font-size:11px;color:#828b98;line-height:1.45;min-height:32px;margin:2px 0 6px}
+#executiveOverview .exec-metric{border-bottom:0;padding:4px 0;font-size:11px;gap:9px}
+#executiveOverview .exec-metric strong{font-size:13px;font-weight:750}
+#executiveOverview .exec-detail{margin-top:auto;padding-top:8px}
+
+
+/* Executive Overview V3 — Title Case, rapat, filter grafik independen */
+#executiveOverview .exec-section-heading h3,#executiveOverview .exec-attention-head h3{text-transform:none;letter-spacing:0}
+#executiveOverview .exec-stack>div{font-size:11px}
+#executiveOverview .exec-composition-card{justify-content:flex-start}
+#executiveOverview .exec-stack{margin-top:16px}
+#executiveOverview .exec-legend{margin-top:10px;text-align:center}
+#executiveOverview .exec-legend>div{justify-items:center;gap:4px}
+#executiveOverview .exec-legend>div>span{display:flex;align-items:center;justify-content:center;text-align:center}
+#executiveOverview .exec-legend small{font-weight:700;color:#475467}
+#executiveOverview .exec-attention-card{padding:11px 12px;gap:3px;justify-content:flex-start}
+#executiveOverview .exec-attention-head{min-height:30px;margin-bottom:0}
+#executiveOverview .exec-attention-description{min-height:0;margin:2px 0 5px;line-height:1.35}
+#executiveOverview .exec-metric{padding:3px 0;margin:0;line-height:1.35}
+#executiveOverview .exec-detail{padding-top:5px;margin-top:4px}
+#executiveOverview .exec-trend-card{overflow:visible}
+#executiveOverview .exec-trend-header{position:relative;z-index:4;flex-wrap:wrap}
+#executiveOverview .exec-trend-filter>summary{padding:6px 9px;font-size:11px}
+#executiveOverview .exec-trend-popup{z-index:25;width:min(370px,80vw)}
+#executiveOverview .exec-trend-popup .exec-note{margin-top:8px}
+#executiveOverview .exec-trend-search{width:100%;height:33px;border:1px solid #dee4ec;border-radius:8px;padding:6px 9px;margin-bottom:6px;color:#344054;font-size:12px}
+#executiveOverview .exec-trend-selection{display:flex;gap:5px;flex-wrap:wrap;font-size:11px;color:#667085}
+#executiveOverview .exec-trend-selection span{border:1px solid #e1e6ec;border-radius:5px;padding:3px 6px;overflow-wrap:anywhere}
+#executiveOverview .exec-trend-period{font-size:11px;color:#667085}
+#executiveOverview .exec-trend-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#executiveOverview .exec-trend-summary>div{background:#f8f9fb;border-radius:7px;padding:7px;min-width:0;text-align:center}
+#executiveOverview .exec-trend-summary span{display:block;color:#667085;font-size:10px;line-height:1.3;margin-bottom:3px}
+#executiveOverview .exec-trend-summary strong{display:block;font-size:12px;color:#293344;overflow-wrap:anywhere}
+@media(max-width:1050px){ #executiveOverview .exec-trend-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Budget Overview 01 — layout final; tidak mengubah tab lain atau CSS global. */
+.approval-dashboard.bo-page .dashboard-inner{max-width:1606px}
+.approval-dashboard.bo-page .reference-page-header .section-title{font-size:clamp(23px,1.65vw,31px);color:#202c40;line-height:1.25}
+.approval-dashboard.bo-page .reference-page-header .section-caption{font-size:clamp(12px,.85vw,16px);color:#62738a}
+.bo-performance-risk-link{display:flex;justify-content:flex-end;margin:8px 0}
+#budgetOverview{--bo-ink:#202c40;--bo-muted:#62738a;--bo-red:#cf173a;--bo-blue:#2764bb;--bo-hold:#a9b5c5;--bo-line:#dce3eb;display:grid;gap:16px;margin-top:16px;min-width:0;color:var(--bo-ink)}
+#budgetOverview *{box-sizing:border-box}
+#budgetOverview .bo-grid{display:grid;grid-template-columns:minmax(0,.4fr) minmax(0,.6fr);gap:16px;align-items:stretch;min-width:0}
+#budgetOverview .bo-card{background:#fff;border:1px solid var(--bo-line);border-radius:15px;padding:clamp(14px,1.2vw,23px);min-width:0;box-shadow:none}
+#budgetOverview h2{font-size:clamp(17px,1.2vw,23px);font-weight:750;color:var(--bo-ink);margin:0 0 5px;line-height:1.3}
+#budgetOverview .bo-subtitle{font-size:clamp(11px,.74vw,14px);color:var(--bo-muted);margin:0 0 16px;line-height:1.4}
+#budgetOverview .bo-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;flex:1}
+#budgetOverview .bo-kpi{display:flex;flex-direction:column;justify-content:center;gap:4px;background:#f8f9fb;border:1px solid var(--bo-line);border-radius:8px;padding:11px 12px;min-width:0}
+#budgetOverview .bo-position-card,#budgetOverview .bo-composition-card{display:flex;flex-direction:column}
+#budgetOverview .bo-label{font-size:clamp(11px,.75vw,14px);font-weight:700;color:var(--bo-muted);display:block;line-height:1.35}
+#budgetOverview .bo-kpi-value{display:block;font-size:clamp(23px,1.7vw,33px);font-weight:800;line-height:1.3;letter-spacing:-.45px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#budgetOverview small{font-size:clamp(10px,.68vw,13px);line-height:1.4;color:var(--bo-muted)}
+#budgetOverview .bo-kpi small{display:block;margin-top:8px}
+#budgetOverview .bo-red{color:var(--bo-red)}
+#budgetOverview .bo-blue{color:var(--bo-blue)}
+#budgetOverview .bo-amber{color:#a86e0d}
+#budgetOverview .bo-muted{color:var(--bo-muted)}
+#budgetOverview .bo-composition-body{display:flex;flex-direction:column;justify-content:center;flex:1;min-width:0;padding:8px 0 4px}
+#budgetOverview .bo-stack{display:flex;height:48px;width:100%;overflow:hidden;background:#f0f3f7}
+#budgetOverview .bo-segment{display:flex;align-items:center;justify-content:center;flex:0 0 auto;color:#fff;white-space:nowrap;overflow:hidden;font-size:clamp(11px,.9vw,18px);font-weight:750;font-variant-numeric:tabular-nums}
+#budgetOverview .consumed{background:var(--bo-red)}
+#budgetOverview .available{background:var(--bo-blue)}
+#budgetOverview .hold{background:var(--bo-hold);color:#202c40}
+#budgetOverview .bo-legend-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;margin-top:24px}
+#budgetOverview .bo-legend-values>div{min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+#budgetOverview .bo-legend-line{width:34px;height:5px;border-radius:3px;margin-bottom:3px}
+#budgetOverview .bo-legend-values strong{font-size:clamp(18px,1.35vw,27px);font-weight:800;line-height:1.25;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#budgetOverview .bo-legend-values small{display:block}
+/* Overview V3 — independent KPI cards and compact right column. */
+#budgetOverview .bo-entity-grid{grid-template-columns:minmax(0,45fr) minmax(0,55fr);align-items:stretch}
+#budgetOverview .bo-entity-chart-card{display:flex;flex-direction:column}
+#budgetOverview .bo-entity-right{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0;align-content:start}
+#budgetOverview .bo-entity-legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:6px;margin:2px 0 8px;color:var(--bo-muted);font-size:clamp(11px,.72vw,13px)}
+#budgetOverview .bo-entity-legend span{white-space:normal;text-align:center}
+#budgetOverview .bo-entity-rows{display:flex;flex-direction:column;flex:1;gap:3px;min-width:0}
+#budgetOverview .bo-entity-row{flex:1 0 auto;min-height:54px;max-height:88px;display:grid;align-content:center;gap:5px;padding:6px 8px;min-width:0;border-bottom:1px solid var(--bo-line)}
+#budgetOverview .bo-entity-row:nth-child(even){background:#f4f6f8;border-radius:4px}
+#budgetOverview .bo-entity-row-top{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,minmax(45px,auto));gap:8px;align-items:center;min-width:0}
+#budgetOverview .bo-entity-name{font-size:clamp(11px,.72vw,14px);font-weight:750;line-height:1.2;overflow-wrap:anywhere;min-width:0}
+#budgetOverview .bo-entity-share{text-align:right;font-size:clamp(11px,.72vw,14px);font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums}
+#budgetOverview .bo-entity-share-consumed{color:#cf173a}
+#budgetOverview .bo-entity-share-available{color:#2764bb}
+#budgetOverview .bo-entity-share-hold{color:#52647a}
+#budgetOverview .bo-entity-stack{height:22px;border-radius:4px}
+#budgetOverview .bo-entity-row .bo-empty{padding:3px 5px;line-height:18px}
+#budgetOverview .bo-table-scroll{overflow-x:auto;max-width:100%}
+#budgetOverview .bo-table{width:100%;min-width:525px;border-collapse:separate;border-spacing:0;color:var(--bo-ink);font-size:clamp(11px,.72vw,13px);font-variant-numeric:tabular-nums}
+#budgetOverview .bo-table th,#budgetOverview .bo-table td{padding:4px 5px;border-bottom:1px solid var(--bo-line);vertical-align:middle;text-align:right;white-space:nowrap;line-height:1.25}
+#budgetOverview .bo-table thead th{background:#eaf0f4;font-size:clamp(10px,.67vw,12px);line-height:1.2;color:var(--bo-muted);font-weight:750;white-space:normal;text-align:right}
+#budgetOverview .bo-table thead th:first-child,#budgetOverview .bo-table tfoot th:first-child{border-radius:5px 0 0 5px}
+#budgetOverview .bo-table thead th:last-child,#budgetOverview .bo-table tfoot td:last-child{border-radius:0 5px 5px 0}
+#budgetOverview .bo-table th:first-child{text-align:left}
+#budgetOverview .bo-table tbody tr{height:30px}
+#budgetOverview .bo-table tbody tr:nth-child(even){background:#f4f6f8}
+#budgetOverview .bo-table tbody th{font-weight:700;white-space:normal;overflow-wrap:anywhere;min-width:106px}
+#budgetOverview .bo-table tfoot tr{height:30px}
+#budgetOverview .bo-table tfoot th,#budgetOverview .bo-table tfoot td{background:#eaf0f4;border:0;font-weight:750}
+#budgetOverview .bo-table tbody tr:last-child td,#budgetOverview .bo-table tbody tr:last-child th{border-bottom:0}
+#budgetOverview .bo-swatch{display:inline-block;vertical-align:baseline;margin-right:6px;width:9px;height:9px;border-radius:3px}
+#budgetOverview .bo-empty{background:#f7f8fa;border-radius:7px;padding:12px;color:var(--bo-muted);font-size:12px;text-align:center}
+#budgetOverview .bo-attention-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#budgetOverview .bo-insight{border:1px solid var(--bo-line);border-left:3px solid var(--accent);background:#f5f7f9;border-radius:7px;padding:8px 9px;display:flex;flex-direction:column;gap:5px;min-width:0}
+#budgetOverview .bo-insight h3{font-size:clamp(11px,.74vw,14px);font-weight:750;margin:0;color:var(--bo-ink);line-height:1.2}
+#budgetOverview .bo-insight-metrics{display:grid;gap:5px;min-width:0}
+#budgetOverview .bo-insight-metrics>div{min-width:0}
+#budgetOverview .bo-insight-value{display:block;font-size:clamp(16px,1.15vw,22px);font-weight:800;line-height:1.2;color:var(--accent);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#budgetOverview .bo-insight-metrics>div+div .bo-insight-value{font-size:clamp(12px,.8vw,16px)}
+#budgetOverview .bo-insight-link{align-self:flex-start;font-size:clamp(10px,.65vw,12px);font-weight:750;text-decoration:none;color:var(--accent);margin-top:auto;line-height:1.25}
+#budgetOverview .bo-insight-link:hover{text-decoration:underline}
+#budgetOverview .bo-insight small{display:block;font-size:clamp(10px,.62vw,12px)}
+
+
+
+#budgetOverview a:focus-visible,#budgetOverview summary:focus-visible{outline:2px solid var(--bo-blue);outline-offset:3px}
+@media(max-width:1280px){ #budgetOverview .bo-entity-grid{grid-template-columns:1fr}#budgetOverview .bo-entity-row{max-height:none}}
+@media(max-width:1050px){ #budgetOverview .bo-position-grid{grid-template-columns:1fr}}
+@media(max-width:600px){ #budgetOverview .bo-entity-row-top{gap:4px;grid-template-columns:minmax(0,1fr) repeat(3,minmax(40px,auto))}#budgetOverview .bo-attention-grid{grid-template-columns:1fr}}
+@media(max-width:480px){ #budgetOverview .bo-legend-values{grid-template-columns:1fr;gap:12px}#budgetOverview .bo-grid,#budgetOverview .bo-entity-right{gap:12px}#budgetOverview .bo-card{padding:12px}#budgetOverview .bo-kpi-value{font-size:20px}#budgetOverview .bo-kpi{padding:9px}}
+
+
+/* Budget Overview V4 — compact desktop density; preserve all data and avoid clipping. */
+@media (min-width:1281px) {
+  .approval-dashboard.bo-page .dashboard-content{padding-top:10px!important;padding-bottom:14px!important}
+  .approval-dashboard.bo-page .dashboard-inner>.reference-page-header{margin-bottom:8px!important}
+  .approval-dashboard.bo-page .reference-page-header .section-title{font-size:clamp(21px,1.35vw,26px)}
+  .approval-dashboard.bo-page .reference-page-header .section-caption{font-size:12px}
+
+  #budgetOverview{margin-top:10px;gap:12px}
+  #budgetOverview .bo-grid,#budgetOverview .bo-entity-right{gap:12px}
+  #budgetOverview .bo-card{padding:14px 16px;border-radius:12px}
+  #budgetOverview h2{font-size:clamp(16px,.97vw,19px);margin-bottom:3px;line-height:1.25}
+  #budgetOverview .bo-subtitle{font-size:12px;line-height:1.35;margin-bottom:11px}
+  #budgetOverview .bo-kpis{gap:7px}
+  #budgetOverview .bo-kpi{padding:7px 10px;gap:2px}
+  #budgetOverview .bo-label{font-size:12px;line-height:1.3}
+  #budgetOverview .bo-kpi-value{font-size:clamp(22px,1.4vw,28px);line-height:1.15}
+  #budgetOverview .bo-composition-body{padding:5px 0 2px}
+  #budgetOverview .bo-stack{height:36px}
+  #budgetOverview .bo-legend-values{margin-top:14px;gap:6px}
+  #budgetOverview .bo-legend-line{height:4px;margin-bottom:0}
+  #budgetOverview .bo-legend-values strong{font-size:clamp(17px,1.12vw,22px)}
+  #budgetOverview .bo-legend-values>div{gap:3px}
+  #budgetOverview .bo-entity-legend{margin:0 0 5px;font-size:12px}
+  #budgetOverview .bo-entity-rows{gap:2px}
+  #budgetOverview .bo-entity-row{min-height:48px;max-height:70px;gap:4px;padding:4px 7px}
+  #budgetOverview .bo-entity-name,#budgetOverview .bo-entity-share{font-size:clamp(11px,.68vw,13px)}
+  #budgetOverview .bo-entity-stack{height:18px}
+  #budgetOverview .bo-table{font-size:clamp(11px,.68vw,13px)}
+  #budgetOverview .bo-table th,#budgetOverview .bo-table td{padding:3px 5px;line-height:1.2}
+  #budgetOverview .bo-table tbody tr,#budgetOverview .bo-table tfoot tr{height:25px}
+  #budgetOverview .bo-table thead th{font-size:clamp(10px,.62vw,12px);line-height:1.15}
+  #budgetOverview .bo-attention-grid{gap:7px}
+  #budgetOverview .bo-insight{padding:7px 8px;gap:4px}
+  #budgetOverview .bo-insight h3{font-size:12px}
+  #budgetOverview .bo-insight-metrics{gap:3px}
+  #budgetOverview .bo-insight-value{font-size:clamp(15px,1vw,19px);line-height:1.15}
+  #budgetOverview .bo-insight-metrics>div+div .bo-insight-value{font-size:13px}
+  #budgetOverview .bo-insight small{font-size:11px;line-height:1.2}
+  #budgetOverview .bo-insight-link{font-size:11px}
+
+}
+@media (min-width:1281px) and (max-height:850px) {
+  #budgetOverview{margin-top:8px;gap:9px}
+  #budgetOverview .bo-grid,#budgetOverview .bo-entity-right{gap:9px}
+  #budgetOverview .bo-card{padding:10px 12px}
+  #budgetOverview .bo-subtitle{margin-bottom:7px}
+  #budgetOverview .bo-kpi{padding:5px 8px}
+  #budgetOverview .bo-kpi-value{font-size:22px}
+  #budgetOverview .bo-stack{height:30px}
+  #budgetOverview .bo-legend-values{margin-top:10px}
+  #budgetOverview .bo-entity-row{min-height:42px;max-height:60px;padding:3px 6px;gap:3px}
+  #budgetOverview .bo-entity-stack{height:15px}
+  #budgetOverview .bo-table tbody tr,#budgetOverview .bo-table tfoot tr{height:22px}
+  #budgetOverview .bo-insight{padding:5px 7px}
+}
+
+
+/* Overview V5 — compact filter, centered table and interactive chart detail. */
+.approval-dashboard.bo-page .exec-filter>summary{min-width:138px;justify-content:space-between;gap:10px;border:1px solid #d6dee7;background:#fff;color:#344054;padding:10px 15px;border-radius:11px;font-size:14px;font-weight:700;line-height:1.25}
+.approval-dashboard.bo-page .exec-filter>summary .bi-funnel{font-size:15px}
+.approval-dashboard.bo-page .exec-filter>summary .bi-chevron-down{font-size:12px}
+.approval-dashboard.bo-page .exec-filter[open]>summary{border-color:#aab5c5;color:#344054}
+#budgetOverview .bo-table th,#budgetOverview .bo-table td,#budgetOverview .bo-table thead th,#budgetOverview .bo-table th:first-child{text-align:center}
+#budgetOverview button.bo-tip-trigger{cursor:pointer;border:0;margin:0;padding:0;font-family:inherit;line-height:inherit;appearance:none;-webkit-appearance:none}
+#budgetOverview button.bo-entity-share,#budgetOverview button.bo-legend-amount{background:transparent;min-width:0}
+#budgetOverview button.bo-legend-amount{color:inherit;text-align:center}
+#budgetOverview .bo-tip-trigger:focus-visible{outline:2px solid #202c40;outline-offset:-2px}
+#budgetOverview .bo-tip-trigger.bo-entity-share:hover,#budgetOverview .bo-tip-trigger.bo-legend-amount:hover{text-decoration:underline}
+#budgetOverview .bo-tip-trigger.bo-segment:hover{filter:brightness(.95)}
+#budgetOverview #boChartTooltip{position:fixed;z-index:10000;display:grid;gap:5px;max-width:calc(100vw - 24px);min-width:155px;border:1px solid #dce3eb;border-left:4px solid var(--tip-color,#2764bb);border-radius:8px;padding:10px 13px;background:#fff;box-shadow:0 8px 24px rgba(32,44,64,.18);color:#202c40;font-size:12px;line-height:1.35;pointer-events:none}
+#budgetOverview #boChartTooltip[hidden]{display:none}
+#budgetOverview #boChartTooltip .bo-tooltip-label{font-weight:750}
+#budgetOverview #boChartTooltip .bo-tooltip-value{font-size:14px;font-weight:750;color:var(--tip-color,#2764bb);font-variant-numeric:tabular-nums}
+
+
+/* Overview V6 — tab styling and subtitle typography aligned with Manajemen Approval. */
+.approval-dashboard.bo-page .reference-page-header .section-caption{margin:6px 0 0;color:#8b94a1;font-size:12px!important;line-height:1.5}
+.approval-dashboard.bo-page .bo-subtitle-name{font-weight:750;color:#344054}
+@media (max-width:1100px) {
+  .approval-dashboard .exec-nav{width:100%;gap:5px}
+  .approval-dashboard .exec-tab{flex:1 1 auto;padding:10px 10px}
+}
+
 </style>
 
 </head>
 
-<body class="approval-dashboard">
+<body class="approval-dashboard{% if active_tab=='overview' %} bo-page{% endif %}">
 
 {% set approval_username = username | default('Approval', true) %}
 
@@ -2672,52 +2972,257 @@
                    {% endwith %}
 
 
-                       <div class="summary-header reference-page-header">
-                           <div class="summary-heading">
-                               <h1 class="section-title"><i class="bi bi-wallet2 section-title-icon"></i> Monitoring Dashboard</h1>
-                               <p class="section-caption">Pantau posisi anggaran dan antrian pengajuan</p>
-                           </div>
-                           <form method="GET" action="{{ url_for('dashboard') }}"
-                                 class="summary-filters reference-filters" id="dashboardFilterForm">
-                               <div class="summary-filter-group year-group">
-                                   <label for="year">Tahun</label>
-                                   <select id="year" name="year">
-                                       {% for year in budget_years %}
-                                       <option value="{{ year }}" {% if year|string == selected_year|string %}selected{% endif %}>{{ year }}</option>
-                                       {% endfor %}
-                                   </select>
-                               </div>
-                               <div class="summary-filter-group entity-group">
-                                   <label for="entity_id">Unit Entity</label>
-                                   <select id="entity_id" name="entity_id">
-                                       <option value="all" {% if selected_entity|string == 'all' %}selected{% endif %}>Semua Entity</option>
-                                       {% for item in entity_options %}
-                                       <option value="{{ item.id }}" {% if selected_entity|string == item.id|string %}selected{% endif %}>{{ item.name }}</option>
-                                       {% endfor %}
-                                   </select>
-                               </div>
-                               <div class="summary-filter-group biro-group">
-                                   <label for="biro_id">Biro</label>
-                                   <select id="biro_id" name="biro_id">
-                                       <option value="all" {% if selected_biro|string == 'all' %}selected{% endif %}>Semua Biro</option>
-                                       {% for item in biro_options %}
-                                       <option value="{{ item.id }}" {% if selected_biro|string == item.id|string %}selected{% endif %}>{{ item.code }} - {{ item.name }}</option>
-                                       {% endfor %}
-                                   </select>
-                               </div>
-                               <button type="submit" class="btn-apply-filter">
-                                   <i class="bi bi-funnel"></i> Terapkan
-                               </button>
-                               <input type="hidden" name="scope" value="{{ selected_scope | default('all') }}">
-                           </form>
-                       </div>
-
-
-                   <div class="monitoring-mode-tabs" role="tablist" aria-label="Jenis monitoring dashboard">
-                       <button type="button" class="monitoring-mode-tab active" id="monitoringAnggaranTab" role="tab" aria-controls="monitoringAnggaranPanel" aria-selected="true"><i class="bi bi-wallet2 me-1"></i>Monitoring Anggaran</button>
-                       <button type="button" class="monitoring-mode-tab" id="monitoringApprovalTab" role="tab" aria-controls="monitoringApprovalPanel" aria-selected="false"><i class="bi bi-clipboard-check me-1"></i>Monitoring Approval</button>
-                   </div>
-                   <div id="monitoringAnggaranPanel" class="monitoring-tab-panel" role="tabpanel" aria-labelledby="monitoringAnggaranTab">
+{% macro tab_url(tab) -%}{{ url_for('dashboard', tab=tab, year=selected_year, entity_id=selected_entity, biro_id=selected_biro, scope=selected_scope, funds_center_id=selected_fc, commitment_item_id=selected_ci) }}{%- endmacro %}
+{% macro amount(value) -%}{% if value is none %}—{% else %}<span class="rupiah-value" data-value="{{ value }}">Rp{{ "{:,.0f}".format(value).replace(",", ".") }}</span>{% endif %}{%- endmacro %}
+{% macro status_badge(status) -%}<span class="exec-status {{ status }}">{{ {'critical':'Critical','warning':'Warning','normal':'Normal','no-data':'No Data'}[status] }}</span>{%- endmacro %}
+{% macro percent(value) -%}{% if value is none %}—{% else %}{{ "%.1f"|format(value)|replace(".",",") }}%{% endif %}{%- endmacro %}
+<div class="summary-header reference-page-header exec-page-header">
+  <div class="summary-heading">
+    <h1 class="section-title"><i class="bi bi-wallet2 section-title-icon"></i> Dashboard Planning &amp; Budgeting</h1>
+    <p class="section-caption">{% if active_tab=='overview' %}<strong class="bo-subtitle-name">Budget Overview</strong> · Kondisi Anggaran Perusahaan{% else %}Ringkasan kondisi anggaran dan prioritas manajemen{% endif %}</p>
+  </div>
+  <details class="exec-filter" id="dashboardFilterPopup">
+    <summary><i class="bi bi-funnel" aria-hidden="true"></i> <span>Filter</span> {% if active_tab!='overview' %}<span class="exec-filter-year">{{ selected_year }}</span> {% endif %}<i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+    <form method="GET" action="{{ url_for('dashboard') }}" id="dashboardFilterForm" class="exec-filter-popup">
+      <input type="hidden" name="tab" value="{{ active_tab }}">
+      <div class="exec-filter-grid">
+        <div><label for="year">Tahun</label><select name="year" id="year">{% for y in budget_years %}<option value="{{ y }}" {% if y == selected_year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></div>
+        <div><label for="entity_id">Unit Entity</label><select name="entity_id" id="entity_id"><option value="all">Semua Entity</option>{% for item in entity_options %}<option value="{{ item.id }}" {% if selected_entity|string == item.id|string %}selected{% endif %}>{{ item.name }}</option>{% endfor %}</select></div>
+        <div class="exec-filter-wide"><label for="biro_id">Biro</label><select name="biro_id" id="biro_id"><option value="all">Semua Biro</option>{% for item in biro_options %}<option value="{{ item.id }}" data-entity="{{ item.entity_id }}" {% if selected_biro|string == item.id|string %}selected{% endif %}>{{ item.code }} - {{ item.name }} ({{ item.entity }})</option>{% endfor %}</select></div>
+        <details class="exec-filter-advanced exec-filter-wide" {% if selected_scope!='all' or selected_fc!='all' or selected_ci!='all' %}open{% endif %}><summary>Filter lanjutan (opsional)</summary><div class="exec-filter-grid">
+        <div><label for="scope">Budget Scope</label><select name="scope" id="scope">{% for value,label in [('all','Semua Scope'),('FC_CI','FC_CI'),('CI_ONLY','CI_ONLY')] %}<option value="{{ value }}" {% if selected_scope==value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+        <div><label for="funds_center_id">Funds Center</label><select name="funds_center_id" id="funds_center_id"><option value="all">Semua FC</option>{% for item in funds_center_options %}<option value="{{ item.id }}" {% if selected_fc|string==item.id|string %}selected{% endif %}>{{ item.code }}</option>{% endfor %}</select></div>
+        <div class="exec-filter-wide"><label for="commitment_item_id">Commitment Item</label><select name="commitment_item_id" id="commitment_item_id"><option value="all">Semua CI</option>{% for item in commitment_item_options %}<option value="{{ item.id }}" {% if selected_ci|string==item.id|string %}selected{% endif %}>{{ item.code }}</option>{% endfor %}</select></div>
+        </div></details>
+      </div>
+      <div class="exec-filter-actions"><a class="exec-reset" href="{{ url_for('dashboard',tab=active_tab) }}">Reset</a><button type="submit" class="exec-apply"><i class="bi bi-funnel"></i> Terapkan</button></div>
+    </form>
+  </details>
+</div>
+<nav class="exec-nav" aria-label="Submenu Dashboard Budgetting">
+{% for tab,label,icon in [('overview','Budget Overview','bi-speedometer2'),('performance','Performance & Control','bi-shield-check'),('approval','Approval Monitoring','bi-clipboard-check'),('movement','Budget Movement','bi-arrow-left-right'),('planning','Cost Trend Analysis','bi-graph-up'),('realization','RKAP Evaluation','bi-bar-chart-line'),('reconciliation','Budgeting vs PNL','bi-intersect')] %}
+  <a class="exec-tab {% if active_tab==tab or (active_tab=='risk' and tab=='performance') %}active{% endif %}" href="{{ tab_url(tab) }}" {% if active_tab==tab or (active_tab=='risk' and tab=='performance') %}aria-current="page"{% endif %}><i class="bi {{ icon }}" aria-hidden="true"></i><span>{{ label }}</span></a>
+{% endfor %}
+</nav>
+{% if active_tab != 'overview' %}<div class="exec-context"><span><i class="bi bi-calendar3"></i> {{ selected_year }}</span><span>{% if selected_entity=='all' %}Semua Entity{% else %}{% for item in entity_options if item.id|string==selected_entity|string %}{{ item.name }}{% endfor %}{% endif %}</span><span>{% if selected_biro=='all' %}Semua Biro{% else %}{% for item in biro_options if item.id|string==selected_biro|string %}{{ item.name }}{% endfor %}{% endif %}</span>{% if selected_scope!='all' or selected_fc!='all' or selected_ci!='all' %}<span>Filter lanjutan aktif</span>{% endif %}{% if executive %}<span class="exec-asof">Posisi data: {{ executive.as_of }}</span>{% endif %}</div>
+{% endif %}
+{% if active_tab=='overview' %}
+{% set current = summary.current_budget %}
+{% macro bo_money(value) -%}
+  {%- if value is none -%}—{%- else -%}
+  <span title="Rp{{ '{:,.2f}'.format(value).replace(',','~').replace('.',',').replace('~','.') }}">
+  {%- if value|abs >= 1000000000000 -%}Rp{{ '%.2f'|format(value/1000000000000)|replace('.',',') }} T
+  {%- elif value|abs >= 1000000000 -%}Rp{{ '%.2f'|format(value/1000000000)|replace('.',',') }} M
+  {%- elif value|abs >= 1000000 -%}Rp{{ '%.2f'|format(value/1000000)|replace('.',',') }} Jt
+  {%- elif value|abs >= 1000 -%}Rp{{ '%.1f'|format(value/1000)|replace('.',',') }} Rb
+  {%- else -%}Rp{{ '{:,.0f}'.format(value).replace(',','.') }}
+  {%- endif -%}</span>
+  {%- endif -%}
+{%- endmacro %}
+{% macro bo_miliar(value) -%}
+  {%- if value is none -%}—{%- else -%}
+  <span title="Rp{{ '{:,.2f}'.format(value).replace(',','~').replace('.',',').replace('~','.') }}">{{ '{:,.2f}'.format(value/1000000000).replace(',','~').replace('.',',').replace('~','.') }}</span>
+  {%- endif -%}
+{%- endmacro %}
+{% macro bo_chart_tip(label, value, total, cls) -%}
+  data-bo-tip-label="{{ label }}" data-bo-tip-share="{{ percent(value/total*100) }}" data-bo-tip-amount="{{ bo_money(value)|striptags|trim }}" data-bo-tip-color="{{ cls }}" aria-label="{{ label }}: {{ percent(value/total*100) }} - {{ bo_money(value)|striptags|trim }}" aria-controls="boChartTooltip" aria-expanded="false"
+{%- endmacro %}
+{% macro bo_stack(row, entity=false) -%}
+  {%- set fields = [('Consumed Budget',row.consumed_budget,'consumed'),('Available Budget',row.available_amount,'available'),('Approval Hold Amount',row.approval_hold,'hold')] -%}
+  <div class="bo-stack{% if entity %} bo-entity-stack{% endif %}" role="group" aria-label="{% for label,value,cls in fields %}{{ label }} {{ percent(value/row.current_budget*100) }}{% if not loop.last %}, {% endif %}{% endfor %}">
+    {%- for label,value,cls in fields -%}
+      {%- set share = value/row.current_budget*100 -%}
+      {%- if share > 0 -%}<button type="button" class="bo-segment {{ cls }} bo-tip-trigger" style="width:{{ share }}%" {{ bo_chart_tip(label,value,row.current_budget,cls) }}>{% if not entity and share >= 8 %}{{ percent(share) }}{% endif %}</button>{%- endif -%}
+    {%- endfor -%}
+  </div>
+{%- endmacro %}
+{% macro overview_amount(value) -%}{{ bo_money(value) if budget_overview.has_data else '—' }}{%- endmacro %}
+<section id="budgetOverview" aria-label="Budget Overview">
+  <div class="bo-grid bo-position-grid">
+    <article class="bo-card bo-position-card">
+      <h2>Posisi Anggaran</h2>
+      <p class="bo-subtitle">Alokasi anggaran dan tingkat pemanfaatannya</p>
+      <div class="bo-kpis">
+        <div class="bo-kpi">
+          <span class="bo-label">Current Budget</span><strong class="bo-kpi-value">{{ overview_amount(current) }}</strong>
+        </div>
+        <div class="bo-kpi">
+          <span class="bo-label">Consumable Budget</span><strong class="bo-kpi-value">{{ overview_amount(summary.consumable_budget) }}</strong>
+        </div>
+        <div class="bo-kpi">
+          <span class="bo-label">Budget Absorption</span><strong class="bo-kpi-value bo-red" title="Consumed Budget / Current Budget">{{ percent(budget_overview.absorption) }}</strong>
+        </div>
+        <div class="bo-kpi">
+          <span class="bo-label">Budget Utilization</span><strong class="bo-kpi-value bo-blue" title="Consumed Budget / Consumable Budget">{{ percent(budget_overview.utilization) }}</strong>
+        </div>
+      </div>
+      {% if not budget_overview.has_data %}<p class="bo-empty">Tidak ada data anggaran untuk filter ini.</p>{% endif %}
+    </article>
+    <article class="bo-card bo-composition-card">
+      <h2>Komposisi Anggaran</h2>
+      <p class="bo-subtitle">Distribusi Consumed, Available, dan Approval Hold terhadap Current Budget</p>
+      <div class="bo-composition-body">
+        {% if budget_overview.composition_valid %}
+          {{ bo_stack(summary) }}
+        {% else %}
+          <div class="bo-empty">{% if not budget_overview.has_data %}Data anggaran tidak tersedia.{% elif current==0 and summary.consumed_budget==0 and summary.available_amount==0 and summary.approval_hold==0 %}Current Budget nol; komposisi tidak tersedia.{% else %}Komposisi perlu validasi: nilai negatif atau tidak seimbang.{% endif %}</div>
+        {% endif %}
+        <div class="bo-legend-values">
+          {% for label,value,cls,desc in [('Consumed Budget',summary.consumed_budget,'consumed','Anggaran Digunakan'),('Available Budget',summary.available_amount,'available','Anggaran Tersedia'),('Approval Hold Amount',summary.approval_hold,'hold','Anggaran Dikunci')] %}
+          <div>
+            <span class="bo-legend-line {{ cls }}" aria-hidden="true"></span>
+            <span class="bo-label">{{ label }}</span>
+            {% if budget_overview.composition_valid %}<button type="button" class="bo-legend-amount bo-tip-trigger" {{ bo_chart_tip(label,value,current,cls) }}><strong>{{ overview_amount(value) }}</strong></button>{% else %}<strong>{{ overview_amount(value) }}</strong>{% endif %}
+            {% if budget_overview.composition_valid and value/current*100<8 %}<small>{{ percent(value/current*100) }}</small>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </article>
+  </div>
+  <div class="bo-grid bo-entity-grid">
+    <article class="bo-card bo-entity-chart-card">
+      <h2>Posisi Anggaran Setiap Entity</h2>
+      <p class="bo-subtitle">Komposisi terhadap Current Budget masing-masing Entity</p>
+      <div class="bo-entity-legend" aria-label="Legenda komposisi anggaran">
+        <span><i class="bo-swatch consumed" aria-hidden="true"></i>Consumed Budget</span><span><i class="bo-swatch available" aria-hidden="true"></i>Available Budget</span><span><i class="bo-swatch hold" aria-hidden="true"></i>Approval Hold Amount</span>
+      </div>
+      <div class="bo-entity-rows">
+      {% for row in budget_overview.entities %}
+        <div class="bo-entity-row">
+          <div class="bo-entity-row-top">
+            <span class="bo-entity-name">{{ row.label }}</span>
+            {% for label,value,cls in [('Consumed Budget',row.consumed_budget,'consumed'),('Available Budget',row.available_amount,'available'),('Approval Hold Amount',row.approval_hold,'hold')] %}
+            {% if row.composition_valid %}<button type="button" class="bo-entity-share bo-entity-share-{{ cls }} bo-tip-trigger" {{ bo_chart_tip(label,value,row.current_budget,cls) }}>{{ percent(value/row.current_budget*100) }}</button>{% else %}<span class="bo-entity-share bo-entity-share-{{ cls }}" aria-label="{{ label }} tidak tersedia">—</span>{% endif %}
+            {% endfor %}
+          </div>
+          {% if row.composition_valid %}{{ bo_stack(row, true) }}
+          {% elif row.current_budget==0 and row.consumed_budget==0 and row.available_amount==0 and row.approval_hold==0 %}<div class="bo-empty">Anggaran nol</div>
+          {% else %}<div class="bo-empty bo-red">Komposisi perlu validasi</div>{% endif %}
+        </div>
+      {% else %}<div class="bo-empty">Tidak ada Entity untuk filter ini.</div>{% endfor %}
+      </div>
+    </article>
+    <div class="bo-entity-right">
+    <article class="bo-card bo-entity-table-card">
+      <h2>Anggaran Setiap Entity</h2>
+      <p class="bo-subtitle">Nominal anggaran Satuan Miliar dan utilisasi terhadap Consumable Budget</p>
+      <div class="bo-table-scroll" tabindex="0" role="region" aria-label="Tabel Anggaran Setiap Entity">
+        <table class="bo-table">
+          <thead><tr><th scope="col">Unit<br>Entity</th><th scope="col">Current<br>Budget</th><th scope="col">Consumable<br>Budget</th><th scope="col">Consumed<br>Budget</th><th scope="col">Available<br>Budget</th><th scope="col" title="Consumed Budget / Consumable Budget">Budget<br>Utilization</th></tr></thead>
+          <tbody>
+          {% for row in budget_overview.entities %}
+            <tr>
+              <th scope="row">{{ row.label }}</th>
+              <td>{{ bo_miliar(row.current_budget) }}</td><td>{{ bo_miliar(row.consumable_budget) }}</td><td>{{ bo_miliar(row.consumed_budget) }}</td><td>{{ bo_miliar(row.available_amount) }}</td>
+              <td class="bo-blue"><strong>{{ percent(row.utilization_rate) }}</strong></td>
+            </tr>
+          {% else %}<tr><td colspan="6" class="bo-empty">Tidak ada Entity untuk filter ini.</td></tr>{% endfor %}
+          </tbody>
+          {% if budget_overview.has_data %}
+          <tfoot><tr><th scope="row">TOTAL</th><td>{{ bo_miliar(summary.current_budget) }}</td><td>{{ bo_miliar(summary.consumable_budget) }}</td><td>{{ bo_miliar(summary.consumed_budget) }}</td><td>{{ bo_miliar(summary.available_amount) }}</td><td class="bo-blue">{{ percent(budget_overview.utilization) }}</td></tr></tfoot>
+          {% endif %}
+        </table>
+      </div>
+    </article>
+  <article class="bo-card bo-control-card">
+    <h2>Ringkasan Pengendalian Anggaran</h2>
+    <p class="bo-subtitle">Potensi kekurangan, pengajuan tertunda, dan penyesuaian anggaran</p>
+    <div class="bo-attention-grid">
+      <section class="bo-insight" style="--accent:#cf173a">
+        <h3>Budget Shortage</h3>
+        <div class="bo-insight-metrics">
+          <div><strong class="bo-insight-value">{{ bo_money(executive.risk.shortage) }}</strong><small>Potensi Kekurangan</small></div>
+          <div><strong class="bo-insight-value">{{ executive.risk.biro_count ~ ' Biro' if executive.risk.biro_count is not none else '—' }}</strong><small>Biro Terdampak</small></div>
+        </div>
+        {% if executive.risk.unassigned %}<small>Termasuk {{ bo_money(executive.risk.unassigned) }} pada pos tanpa Biro teridentifikasi.</small>{% endif %}
+        <a href="{{ tab_url('risk') }}" class="bo-insight-link">Performance &amp; Control <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+      </section>
+      <section class="bo-insight" style="--accent:#a86e0d">
+        <h3>Approval Backlog</h3>
+        <div class="bo-insight-metrics">
+          <div><strong class="bo-insight-value">{{ executive.approval.pending ~ ' REQ' if executive.approval.pending is not none else '—' }}</strong><small>Pengajuan Tertunda</small></div>
+          <div><strong class="bo-insight-value">{{ executive.approval.oldest_days ~ ' Hari' if executive.approval.oldest_days is not none else '—' }}</strong><small>Pending Terlama</small></div>
+        </div>
+        <a href="{{ tab_url('approval') }}" class="bo-insight-link">Approval Monitoring <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+      </section>
+      <section class="bo-insight" style="--accent:#2764bb">
+        <h3>Budget Movement</h3>
+        <div class="bo-insight-metrics">
+          <div><strong class="bo-insight-value">{{ bo_money(budget_overview.movement.open_budget_amount) }}</strong><small>Open Budget</small></div>
+          <div><strong class="bo-insight-value">{{ bo_money(budget_overview.movement.reallocation_amount) }}</strong><small>Realokasi Budget</small></div>
+        </div>
+        {% if budget_overview.movement.open_budget_amount is none or budget_overview.movement.reallocation_amount is none %}<small>Data alokasi belum dapat dimuat.</small>{% endif %}
+        <a href="{{ tab_url('movement') }}" class="bo-insight-link">Budget Movement <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+      </section>
+    </div>
+  </article>
+    </div>
+  </div>
+  <div id="boChartTooltip" role="status" aria-live="polite" hidden>
+    <span class="bo-tooltip-label"></span>
+    <span class="bo-tooltip-value"></span>
+  </div>
+</section>
+<script>
+(function () {
+  const root = document.getElementById('budgetOverview');
+  if (!root) return;
+  const tip = document.getElementById('boChartTooltip');
+  const label = tip.querySelector('.bo-tooltip-label');
+  const value = tip.querySelector('.bo-tooltip-value');
+  const colors = { consumed: '#cf173a', available: '#2764bb', hold: '#52647a' };
+  let active = null;
+  function closeTip() {
+    if (active) active.setAttribute('aria-expanded', 'false');
+    active = null;
+    tip.hidden = true;
+  }
+  function showTip(trigger) {
+    if (active === trigger) { closeTip(); return; }
+    closeTip();
+    active = trigger;
+    trigger.setAttribute('aria-expanded', 'true');
+    label.textContent = trigger.dataset.boTipLabel;
+    value.textContent = trigger.dataset.boTipShare + ' - ' + trigger.dataset.boTipAmount;
+    tip.style.setProperty('--tip-color', colors[trigger.dataset.boTipColor] || '#2764bb');
+    tip.hidden = false;
+    const rect = trigger.getBoundingClientRect();
+    const width = tip.offsetWidth, height = tip.offsetHeight, gap = 9;
+    const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+    let left = rect.left + rect.width / 2 - width / 2;
+    left = Math.max(8, Math.min(left, vw - width - 8));
+    let top = rect.top - height - gap;
+    if (top < 8) top = rect.bottom + gap;
+    top = Math.max(8, Math.min(top, vh - height - 8));
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+  }
+  document.addEventListener('click', function (event) {
+    const trigger = event.target.closest && event.target.closest('#budgetOverview .bo-tip-trigger');
+    if (trigger) { showTip(trigger); }
+    else { closeTip(); }
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') closeTip();
+  });
+  window.addEventListener('resize', closeTip);
+  window.addEventListener('scroll', closeTip, true);
+})();
+</script>
+{% elif active_tab=='risk' %}
+<section class="exec-card exec-preview"><h2>Budget Performance &amp; Control — Risiko</h2><p>Pratinjau rincian indikator Budget Overview; pengembangan halaman lengkap pada tahap berikutnya.</p><a class="exec-detail" href="{{ tab_url('performance') }}">Kembali ke Budget Performance &amp; Control</a>
+<div class="exec-preview-scroll"><table class="exec-table"><thead><tr><th>Unit Entity</th><th>Biro pemilik</th><th>Pos kekurangan</th><th>Available pos terkait</th><th>Pending pos terkait</th><th>Kekurangan</th><th>Potensi melampaui pagu</th></tr></thead><tbody>{% for row in executive.risk.rows %}<tr><td>{{ row.entity }}</td><td>{{ row.biro }}</td><td>{{ row.positions }}</td><td>{{ amount(row.available) }}</td><td>{{ amount(row.pending) }}</td><td class="exec-danger">{{ amount(row.shortage) }}</td><td>{{ amount(row.beyond) }}</td></tr>{% else %}<tr><td colspan="7">{{ 'Tidak ada pos kekurangan pada filter ini.' if executive.risk.total_positions else 'Data budget tidak tersedia.' }}</td></tr>{% endfor %}</tbody></table></div>
+<p class="exec-note">Hanya pos dengan kekurangan. Tidak termasuk request tanpa mapping valid. Potensi melampaui pagu jika seluruh pending terkait disetujui.</p></section>
+{% elif active_tab=='realization' %}
+<section class="exec-card exec-preview"><h2>RKAP Performance &amp; Evaluation</h2><p>Pratinjau data periode aktif. Analisis evaluasi lengkap pada tahap berikutnya.</p><p class="exec-note">{{ executive.trend.note }}</p>
+<div class="exec-preview-scroll"><table class="exec-table"><thead><tr><th>Bulan</th><th>Versi RKAP</th><th>Versi PNL</th><th>RKAP Bulanan</th><th>PNL Bulanan</th><th>Pasangan Bulan Selesai</th></tr></thead><tbody>{% for row in executive.trend.rows %}<tr><td>{{ row.month }}</td><td>{{ row.rkap_source or 'Belum Tersedia' }}</td><td>{{ row.pnl_source or 'Belum Tersedia' }}</td><td>{{ amount(row.rkap) if row.rkap is not none else 'Belum Tersedia' }}</td><td>{{ amount(row.pnl) if row.pnl is not none else 'Belum Tersedia' }}</td><td>{{ 'Ya' if row.paired else 'Tidak' }}</td></tr>{% else %}<tr><td colspan="6">Tidak tersedia untuk filter ini.</td></tr>{% endfor %}</tbody></table></div><p class="exec-note">{{ executive.trend.variance_note }}</p></section>
+{% elif active_tab in ('movement','planning','reconciliation') %}
+<section class="exec-card exec-preview"><h2>{{ {'movement':'Budget Movement & Optimization','planning':'Cost Trend Analysis','reconciliation':'Budgeting vs PNL'}[active_tab] }}</h2><p>Submenu ini disiapkan untuk tahap pengembangan berikutnya. Belum menampilkan data analisis.</p><a class="exec-detail" href="{{ tab_url('overview') }}">Kembali ke Budget Overview</a></section>
+{% endif %}
+{% if active_tab=="performance" %}
+                   <div class="bo-performance-risk-link"><a class="exec-detail" href="{{ tab_url('risk') }}">Lihat rincian risiko anggaran <i class="bi bi-arrow-right"></i></a></div>
+                   <div id="monitoringAnggaranPanel" class="monitoring-tab-panel">
                    <div class="reference-dashboard">
                        <div class="approval-kpi-grid reference-kpi-grid">
                            <div class="approval-kpi">
@@ -2785,7 +3290,7 @@
                                    <div class="reference-donut-legend">
                                        <div class="reference-legend-row"><i class="legend-swatch consumed-swatch"></i><div><b>Consumed Budget</b><span id="donutConsumed">Rp0</span></div></div>
                                        <div class="reference-legend-row"><i class="legend-swatch available-swatch"></i><div><b id="donutAvailableLabel">Available Amount</b><span id="donutAvailable">Rp0</span></div></div>
-                                       <div class="reference-legend-row"><i class="legend-swatch hold-swatch"></i><div><b>Approval Hold</b><span id="donutHold">Rp0</span></div></div>
+                                       <div class="reference-legend-row"><i class="legend-swatch hold-swatch"></i><div><b>Approval Hold Amount</b><span id="donutHold">Rp0</span></div></div>
                                    </div>
                                </div>
                                <div id="donutHoverDetail" class="donut-hover-detail" role="status" aria-live="off">
@@ -2858,8 +3363,10 @@
                        <span id="dimensionTableTitle" hidden></span>
                    </div>
                    </div><!-- /monitoringAnggaranPanel -->
+{% endif %}
 
-                   <div id="monitoringApprovalPanel" class="monitoring-tab-panel" role="tabpanel" aria-labelledby="monitoringApprovalTab" hidden>
+{% if active_tab=="approval" %}
+                   <div id="monitoringApprovalPanel" class="monitoring-tab-panel">
                        <div class="approval-control-center">
                            <!-- Ringkasan status: hanya menggunakan hitungan aktual dari approval_monitor. -->
                            <section class="approval-control-kpis" aria-label="Approval Overview">
@@ -2964,6 +3471,7 @@
                            </div>
                        </div>
                    </div><!-- /monitoringApprovalPanel -->
+{% endif %}
 
                </div>
 
@@ -3109,6 +3617,8 @@ document.querySelectorAll(".rupiah-value").forEach(element => {
 
 \========================================== */
 
+{% if active_tab=="performance" %}
+if (typeof Chart !== "undefined") {
 const currentBudget = safeNumber(summaryData.current_budget);
 
 const consumableBudget = safeNumber(summaryData.consumable_budget);
@@ -3840,6 +4350,13 @@ console.log("SILOG APPROVAL DASHBOARD", {
 
 
 
+} else {
+  document.querySelectorAll('#monitoringAnggaranPanel canvas').forEach(canvas=>canvas.replaceWith(Object.assign(document.createElement('p'),{textContent:'Grafik tidak dapat dimuat. Periksa koneksi Chart.js.'})));
+  const utilization = safeNumber(summaryData.consumable_budget)>0 ? safeNumber(summaryData.consumed_budget)/safeNumber(summaryData.consumable_budget)*100 : null;
+  const kpi=document.getElementById('overviewBudgetUtilization');
+  if(kpi)kpi.textContent=formatPercentage(utilization);
+}
+{% endif %}
 /* =====================================================
    Monitoring Approval: read-only queue, five rows/page,
    classification overview based on server supplied counts.
@@ -3903,24 +4420,16 @@ console.log("SILOG APPROVAL DASHBOARD", {
 
 })();
 
-/* Tabs mengikuti interaksi Approval Satuan / Batch di Manajemen Approval. */
+/* Filter dropdown: mengikuti pola Riwayat Approval */
 (function(){
-  const tabs = [document.getElementById('monitoringAnggaranTab'),document.getElementById('monitoringApprovalTab')];
-  const panels = [document.getElementById('monitoringAnggaranPanel'),document.getElementById('monitoringApprovalPanel')];
-  function activate(which,updateUrl=true){
-    const idx = which==='approval' ? 1 : 0;
-    tabs.forEach((tab,i)=>{tab.classList.toggle('active',idx===i);tab.setAttribute('aria-selected',String(idx===i));tab.tabIndex=idx===i?0:-1;panels[i].hidden=idx!==i;});
-    if(updateUrl){const url=new URL(window.location.href);if(idx===1)url.searchParams.set('tab','approval');else url.searchParams.delete('tab');history.replaceState(null,'',url);}
-    if(idx===0 && typeof Chart !== 'undefined'){
-      requestAnimationFrame(()=>{Object.values(Chart.instances||{}).forEach(chart=>chart.resize());});
-    }
-  }
-  tabs.forEach((tab,i)=>{tab.addEventListener('click',()=>activate(i?'approval':'anggaran'));tab.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();const j=1-i;activate(j?'approval':'anggaran');tabs[j].focus();}});});
-  activate(new URLSearchParams(window.location.search).get('tab')==='approval'?'approval':'anggaran',false);
-  const form=document.getElementById('dashboardFilterForm');
-  if(form){form.addEventListener('submit',()=>{const old=form.querySelector('input[name="tab"]');if(old)old.remove();if(panels[1].hidden===false){const h=document.createElement('input');h.type='hidden';h.name='tab';h.value='approval';form.appendChild(h);}});}
+  const popup=document.getElementById('dashboardFilterPopup');
+  const entity=document.getElementById('entity_id');
+  const biro=document.getElementById('biro_id');
+  const sync=()=>{for(const opt of biro.options){const visible=opt.value==='all'||entity.value==='all'||opt.dataset.entity===entity.value;opt.hidden=!visible;opt.disabled=!visible;}if(biro.selectedOptions[0]?.disabled)biro.value='all';};
+  entity.addEventListener('change',sync);sync();
+  document.addEventListener('click',e=>{if(popup.open&&!popup.contains(e.target))popup.open=false;});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&popup.open){popup.open=false;popup.querySelector('summary').focus();}});
 })();
-
 </script>
 
 </body>
