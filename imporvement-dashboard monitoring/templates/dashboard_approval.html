@@ -3099,11 +3099,136 @@
   #performanceControl.pc-fit .pc-priority-card .pc-foot{margin-top:3px}
 }
 
+/* Approval Monitoring — same visual system as Overview and Performance & Control. */
+.approval-dashboard.am-page .dashboard-inner{max-width:1606px}
+.approval-dashboard.am-page .reference-page-header .section-title{font-size:clamp(23px,1.65vw,31px);color:#202c40;line-height:1.25}
+.approval-dashboard.am-page .reference-page-header .section-caption{margin:6px 0 0;color:#8b94a1;font-size:12px!important;line-height:1.5}
+.approval-dashboard.am-page .bo-subtitle-name{font-weight:750;color:#344054}
+.approval-dashboard.am-page .exec-filter>summary{min-width:138px;justify-content:space-between;gap:10px;border:1px solid #d6dee7;background:#fff;color:#344054;padding:10px 15px;border-radius:11px;font-size:14px;font-weight:700}
+#approvalMonitoring{--am-ink:#202c40;--am-muted:#62738a;--am-line:#dce3eb;--am-blue:#2764bb;--am-amber:#a67618;--am-red:#cf173a;display:flex;flex-direction:column;gap:10px;margin-top:8px;color:var(--am-ink);min-width:0;font-size:11px}
+#approvalMonitoring *{box-sizing:border-box}
+#approvalMonitoring [hidden]{display:none!important}
+#approvalMonitoring .am-card{border:1px solid var(--am-line);border-radius:12px;padding:14px 16px;background:#fff;display:flex;flex-direction:column;min-width:0;min-height:0}
+#approvalMonitoring h2{font-size:clamp(14px,.97vw,17px);font-weight:750;line-height:1.2;margin:0 0 3px;color:var(--am-ink)}
+#approvalMonitoring .am-caption{font-size:11px;line-height:1.2;color:var(--am-muted);margin:0 0 6px}
+#approvalMonitoring .am-head{display:flex;justify-content:space-between;align-items:flex-start;gap:4px 8px;flex-wrap:wrap;flex-shrink:0;margin-bottom:5px}
+#approvalMonitoring .am-head .am-caption{margin:0}
+#approvalMonitoring .am-title{flex:1 1 170px;min-width:0}
+#approvalMonitoring .am-options{display:flex;align-items:flex-end;flex-direction:column;gap:3px;margin-left:auto}
+#approvalMonitoring .am-controls{display:flex;justify-content:flex-end;gap:4px;flex-wrap:wrap}
+#approvalMonitoring .am-mode{border:1px solid var(--am-line);border-radius:6px;background:#fff;color:#667085;font-size:10px;font-weight:700;padding:5px 8px;cursor:pointer;white-space:nowrap;line-height:1.2}
+#approvalMonitoring .am-mode[aria-pressed=true]{background:#fce9ed;border-color:#f4c3ce;color:var(--am-red)}
+#approvalMonitoring .am-mode-note{font-size:10px;line-height:1.2;color:var(--am-muted);margin:0}
+#approvalMonitoring .am-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;align-items:stretch}
+#approvalMonitoring .am-kpi{border:1px solid var(--am-line);background:#f7f8fa;border-radius:7px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-width:0;padding:8px 9px;min-height:75px}
+#approvalMonitoring .am-kpi>span{font-size:clamp(10px,.85vw,12px);font-weight:750;color:#667085;line-height:1.3;white-space:nowrap}
+#approvalMonitoring .am-kpi>span i{color:#cf173a;font-size:12px}
+#approvalMonitoring .am-kpi strong{font-size:clamp(15px,1.6vw,25px);font-weight:800;color:var(--am-ink);line-height:1.15;letter-spacing:-.025em;white-space:nowrap}
+#approvalMonitoring .am-kpi small{font-size:11px;font-weight:500;line-height:1.3;color:#738094;white-space:nowrap}
+#approvalMonitoring .am-blue,#approvalMonitoring .am-kpi strong.am-blue{color:var(--am-blue)}
+#approvalMonitoring .am-red,#approvalMonitoring .am-kpi strong.am-red{color:var(--am-red)}
+#approvalMonitoring .am-amber,#approvalMonitoring .am-kpi strong.am-amber{color:var(--am-amber)}
+#approvalMonitoring .am-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;grid-template-areas:"trend trend" "processing distribution" "priority aging";grid-template-rows:minmax(170px,auto) minmax(195px,auto) minmax(195px,auto);min-width:0;align-items:stretch}
+#approvalMonitoring .am-trend{grid-area:trend}
+#approvalMonitoring .am-distribution{grid-area:distribution}
+#approvalMonitoring .am-aging{grid-area:aging}
+#approvalMonitoring .am-processing{grid-area:processing}
+#approvalMonitoring .am-priority{grid-area:priority}
+#approvalMonitoring .am-kpi strong .am-value-amount{font-size:.72em;letter-spacing:0;font-weight:750;white-space:nowrap}
+#approvalMonitoring .am-trend-period{display:flex;gap:4px;justify-content:flex-end;align-items:center}
+#approvalMonitoring .am-month{border:1px solid var(--am-line);border-radius:6px;background:#fff;color:var(--am-ink);font:inherit;font-weight:650;padding:4px 5px;max-width:115px}
+#approvalMonitoring .am-month[hidden]{display:none}
+#approvalMonitoring .am-trend .am-legend{margin:3px 0}
+#approvalMonitoring .am-trend .am-options{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px}
+#approvalMonitoring .am-distribution .am-legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;text-align:center}
+#approvalMonitoring .am-distribution .am-legend span{justify-content:center}
+#approvalMonitoring .am-trend-svg{position:absolute;inset:0}
+#approvalMonitoring .am-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:5px 18px;color:var(--am-muted);font-size:10px;line-height:1.2;flex-shrink:0;margin:3px 0}
+#approvalMonitoring .am-legend span{display:inline-flex;align-items:center;gap:4px}
+#approvalMonitoring .am-legend i{width:8px;height:8px;border-radius:2px;display:inline-block;background:var(--c)}
+#approvalMonitoring .am-scroll{min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-gutter:stable;flex:1 1 0}
+#approvalMonitoring .am-dist-list{height:135px;max-height:160px}
+#approvalMonitoring .am-dist-row{display:grid;grid-template-columns:minmax(0,35%) minmax(0,1fr) minmax(100px,19%);align-items:center;gap:5px;padding:2px 5px;min-height:18px;box-sizing:border-box;font-size:10px}
+#approvalMonitoring .am-dist-row:nth-child(even),#approvalMonitoring .am-bucket:nth-child(even){background:#f4f6f8;border-radius:4px}
+#approvalMonitoring .am-dist-row:hover,#approvalMonitoring .am-bucket:hover,#approvalMonitoring .am-table tbody tr:hover{background:#edf3fa}
+#approvalMonitoring .am-dist-name{font-size:10px;font-weight:700;line-height:1.2;overflow-wrap:anywhere;min-width:0}
+#approvalMonitoring .am-dist-name small{display:block;font-size:9px;color:var(--am-muted);font-weight:500}
+#approvalMonitoring .am-track{height:11px;background:#eaf0f6;border-radius:4px;display:flex;overflow:hidden;min-width:0}
+#approvalMonitoring .am-segment{border:0;flex-shrink:0;background:var(--c);padding:0;cursor:pointer;height:100%;color:white;font-size:9px;font-weight:700;white-space:nowrap;overflow:hidden}
+#approvalMonitoring .am-total{font-size:10px;text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+#approvalMonitoring .am-trend-body{flex:1 1 0;min-height:0;position:relative;overflow:hidden}
+#approvalMonitoring .am-trend-svg{width:100%;height:100%;display:block;overflow:visible}
+#approvalMonitoring .am-trend-svg text{font-family:inherit;fill:var(--am-muted);font-size:10px}
+#approvalMonitoring .am-trend-svg text.am-day-label{font-size:8px}
+#approvalMonitoring .am-trend-svg circle[role=button]{cursor:pointer}
+#approvalMonitoring .am-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:5px;flex-shrink:0}
+#approvalMonitoring .am-stats .am-kpi{min-height:43px;padding:4px 8px}
+#approvalMonitoring .am-stats .am-kpi strong{font-size:18px}
+#approvalMonitoring .am-buckets{display:flex;flex-direction:column;flex:1 1 0;min-height:0}
+#approvalMonitoring .am-bucket{appearance:none;border:0;background:transparent;display:grid;grid-template-columns:minmax(65px,25%) minmax(0,1fr) 65px;gap:6px;align-items:center;padding:2px 5px;text-align:left;width:100%;font:inherit;color:var(--am-ink);min-height:19px;flex:1;cursor:pointer}
+#approvalMonitoring .am-bucket strong{font-size:10px}
+#approvalMonitoring .am-fill{display:block;height:100%;background:var(--c);border-radius:3px}
+#approvalMonitoring .am-footer{display:flex;align-items:center;justify-content:space-between;gap:5px;border-top:1px solid var(--am-line);font-size:10px;color:var(--am-muted);padding-top:4px;margin-top:4px;flex-shrink:0}
+#approvalMonitoring .am-footer strong{font-size:12px;color:var(--am-ink)}
+#approvalMonitoring .am-notice{color:var(--am-muted);font-size:10px;line-height:1.2;margin:2px 0 0;flex-shrink:0}
+#approvalMonitoring .am-table-wrap{max-height:210px;min-height:0;overflow:auto;flex:1 1 auto;scrollbar-width:thin}
+#approvalMonitoring .am-table{width:100%;min-width:525px;table-layout:fixed;font-size:10px;border-collapse:collapse;text-align:center}
+#approvalMonitoring .am-table th{position:sticky;top:0;z-index:1;background:#eaf0f4;color:var(--am-muted);font-weight:750}
+#approvalMonitoring .am-table td,#approvalMonitoring .am-table th{padding:4px 5px;border-bottom:1px solid #e4eaf0;vertical-align:middle;overflow-wrap:anywhere;line-height:1.2}
+#approvalMonitoring .am-table tbody tr:nth-child(even){background:#f4f6f8}
+#approvalMonitoring .am-table tbody tr:hover{background:#edf3fa}
+#approvalMonitoring .am-table td small{display:block;color:var(--am-muted);font-size:9px}
+#approvalMonitoring .am-table td:nth-child(3){width:24%}
+#approvalMonitoring .am-condition{display:inline-block;padding:3px 5px;border-radius:3px;font-weight:700;color:#a51d39;background:#fce9ed}
+#approvalMonitoring .am-condition.ok{color:#245caa;background:#e6effa}
+#approvalMonitoring .am-condition.open{color:#956a0b;background:#fff0ce}
+#approvalMonitoring .am-detail-btn{border:0;background:transparent;color:var(--am-blue);font-weight:700;font-size:10px;cursor:pointer}
+#approvalMonitoring .am-empty{padding:12px;text-align:center;color:var(--am-muted)}
+#approvalMonitoring .am-dialog{border:1px solid var(--am-line);border-radius:12px;padding:16px;width:min(480px,90vw);max-height:85vh;overflow:auto;color:var(--am-ink)}
+#approvalMonitoring .am-dialog::backdrop{background:rgba(32,44,64,.28)}
+#approvalMonitoring .am-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+#approvalMonitoring .am-dialog-head button{font-size:22px;border:0;background:transparent;color:var(--am-muted)}
+#approvalMonitoring .am-dialog dl>div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--am-line);padding:6px 0}
+#approvalMonitoring .am-dialog dt{font-size:12px;font-weight:500;color:var(--am-muted)}
+#approvalMonitoring .am-dialog dd{font-size:12px;font-weight:700;text-align:right;margin:0}
+#approvalMonitoring .am-dialog a{display:inline-block;color:var(--am-blue);font-weight:700;margin-top:10px}
+@media(min-width:1281px){.approval-dashboard.am-page .dashboard-content{padding-top:10px!important;padding-bottom:14px!important}.approval-dashboard.am-page .dashboard-inner>.reference-page-header{margin-bottom:8px!important}.approval-dashboard.am-page .reference-page-header .section-title{font-size:clamp(21px,1.35vw,26px)}}
+@media(min-width:1101px){
+ #approvalMonitoring.am-fit{height:var(--am-fit-height);gap:8px}
+ #approvalMonitoring.am-fit>.am-grid{flex:1 1 0;min-height:0;grid-template-rows:minmax(155px,.92fr) minmax(175px,1fr) minmax(190px,1.08fr);gap:8px}
+ #approvalMonitoring.am-fit .am-card{padding:9px 12px;border-radius:11px;overflow:hidden}
+ #approvalMonitoring.am-fit .am-mode{padding:4px 7px;font-size:10px}
+ #approvalMonitoring.am-fit .am-kpis{gap:6px}
+ #approvalMonitoring.am-fit .am-kpis .am-kpi{min-height:57px;padding:5px 8px;gap:2px}
+ #approvalMonitoring.am-fit .am-kpis .am-kpi strong{font-size:clamp(15px,1.38vw,22px)}
+ #approvalMonitoring.am-fit .am-dist-list{height:0;max-height:none}
+ #approvalMonitoring.am-fit .am-table-wrap{max-height:none}
+ #approvalMonitoring.am-fit .am-bucket{min-height:15px;padding:1px 5px}
+ #approvalMonitoring.am-fit .am-stats .am-kpi{min-height:36px;gap:1px}
+ #approvalMonitoring.am-fit .am-stats .am-kpi strong{font-size:16px}
+ #approvalMonitoring.am-fit .am-stats{margin-bottom:3px}
+ #approvalMonitoring.am-fit .am-table td,#approvalMonitoring.am-fit .am-table th{padding:3px 3px}
+}
+@media(max-width:1100px){ #approvalMonitoring .am-grid{grid-template-columns:1fr;grid-template-areas:"trend" "processing" "distribution" "priority" "aging";grid-template-rows:auto}#approvalMonitoring .am-trend-body{flex:none;height:180px}#approvalMonitoring .am-dist-list{flex:none;height:145px}#approvalMonitoring .am-buckets{flex:none;min-height:110px}}
+@media(max-width:1100px){ #approvalMonitoring .am-kpi>span,#approvalMonitoring .am-kpi small,#approvalMonitoring .am-kpi strong{white-space:normal}}
+@media(max-width:620px){ #approvalMonitoring .am-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#approvalMonitoring .am-kpi>span,#approvalMonitoring .am-kpi small,#approvalMonitoring .am-kpi strong{white-space:normal}#approvalMonitoring .am-dist-row{grid-template-columns:minmax(75px,31%) minmax(0,1fr) 80px}}
+
+/* Dedicated placeholder for tabs under development. */
+.coming-soon-page .exec-coming-soon{
+  display:grid;place-items:center;text-align:center;min-height:280px;
+  height:var(--coming-soon-height,calc(100vh - 240px));padding:24px;
+  box-sizing:border-box;
+}
+.coming-soon-page .exec-coming-soon h2{
+  margin:0;color:#62738a;font-size:clamp(20px,2vw,30px);font-weight:700;
+  line-height:1.3;
+}
 </style>
 
 </head>
 
-<body class="approval-dashboard{% if active_tab=='overview' %} bo-page{% elif active_tab=='performance' %} pc-page{% endif %}">
+{% set coming_soon_tabs = ('approval','movement','planning','realization','reconciliation') %}
+<body class="approval-dashboard{% if active_tab=='overview' %} bo-page{% elif active_tab=='performance' %} pc-page{% elif active_tab in coming_soon_tabs %} am-page coming-soon-page{% endif %}">
 
 {% set approval_username = username | default('Approval', true) %}
 
@@ -3307,10 +3432,11 @@
 <div class="summary-header reference-page-header exec-page-header">
   <div class="summary-heading">
     <h1 class="section-title"><i class="bi bi-wallet2 section-title-icon"></i> Dashboard Planning &amp; Budgeting</h1>
-    <p class="section-caption">{% if active_tab=='overview' %}<strong class="bo-subtitle-name">Budget Overview</strong> · Kondisi Anggaran Perusahaan{% elif active_tab=='performance' %}<strong class="bo-subtitle-name">Performance &amp; Control</strong> · Kinerja dan Pengendalian Anggaran{% else %}Ringkasan kondisi anggaran dan prioritas manajemen{% endif %}</p>
+    <p class="section-caption">{% if active_tab=='overview' %}<strong class="bo-subtitle-name">Budget Overview</strong> · Kondisi Anggaran Perusahaan{% elif active_tab=='performance' %}<strong class="bo-subtitle-name">Performance &amp; Control</strong> · Kinerja dan Pengendalian Anggaran{% elif active_tab=='approval' %}<strong class="bo-subtitle-name">Approval Monitoring</strong> · Pemantauan Persetujuan Anggaran{% else %}<strong class="bo-subtitle-name">{{ {'movement':'Budget Movement','planning':'Cost Trend Analysis','realization':'RKAP Evaluation','reconciliation':'Budgeting vs PNL'}.get(active_tab,'Dashboard Budgeting') }}</strong>{% endif %}</p>
   </div>
+  {% if active_tab not in coming_soon_tabs %}
   <details class="exec-filter" id="dashboardFilterPopup">
-    <summary><i class="bi bi-funnel" aria-hidden="true"></i> <span>Filter</span> {% if active_tab not in ('overview','performance') %}<span class="exec-filter-year">{{ selected_year }}</span> {% endif %}<i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+    <summary><i class="bi bi-funnel" aria-hidden="true"></i> <span>Filter</span> {% if active_tab not in ('overview','performance','approval') %}<span class="exec-filter-year">{{ selected_year }}</span> {% endif %}<i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
     <form method="GET" action="{{ url_for('dashboard') }}" id="dashboardFilterForm" class="exec-filter-popup">
       <input type="hidden" name="tab" value="{{ active_tab }}">
       <div class="exec-filter-grid">
@@ -3326,13 +3452,14 @@
       <div class="exec-filter-actions"><a class="exec-reset" href="{{ url_for('dashboard',tab=active_tab) }}">Reset</a><button type="submit" class="exec-apply"><i class="bi bi-funnel"></i> Terapkan</button></div>
     </form>
   </details>
+  {% endif %}
 </div>
 <nav class="exec-nav" aria-label="Submenu Dashboard Budgetting">
 {% for tab,label,icon in [('overview','Budget Overview','bi-speedometer2'),('performance','Performance & Control','bi-shield-check'),('approval','Approval Monitoring','bi-clipboard-check'),('movement','Budget Movement','bi-arrow-left-right'),('planning','Cost Trend Analysis','bi-graph-up'),('realization','RKAP Evaluation','bi-bar-chart-line'),('reconciliation','Budgeting vs PNL','bi-intersect')] %}
   <a class="exec-tab {% if active_tab==tab or (active_tab=='risk' and tab=='performance') %}active{% endif %}" href="{{ tab_url(tab) }}" {% if active_tab==tab or (active_tab=='risk' and tab=='performance') %}aria-current="page"{% endif %}><i class="bi {{ icon }}" aria-hidden="true"></i><span>{{ label }}</span></a>
 {% endfor %}
 </nav>
-{% if active_tab not in ('overview','performance') %}<div class="exec-context"><span><i class="bi bi-calendar3"></i> {{ selected_year }}</span><span>{% if selected_entity=='all' %}Semua Entity{% else %}{% for item in entity_options if item.id|string==selected_entity|string %}{{ item.name }}{% endfor %}{% endif %}</span><span>{% if selected_biro=='all' %}Semua Biro{% else %}{% for item in biro_options if item.id|string==selected_biro|string %}{{ item.name }}{% endfor %}{% endif %}</span>{% if selected_scope!='all' or selected_fc!='all' or selected_ci!='all' %}<span>Filter lanjutan aktif</span>{% endif %}{% if executive %}<span class="exec-asof">Posisi data: {{ executive.as_of }}</span>{% endif %}</div>
+{% if active_tab not in ('overview','performance') and active_tab not in coming_soon_tabs %}<div class="exec-context"><span><i class="bi bi-calendar3"></i> {{ selected_year }}</span><span>{% if selected_entity=='all' %}Semua Entity{% else %}{% for item in entity_options if item.id|string==selected_entity|string %}{{ item.name }}{% endfor %}{% endif %}</span><span>{% if selected_biro=='all' %}Semua Biro{% else %}{% for item in biro_options if item.id|string==selected_biro|string %}{{ item.name }}{% endfor %}{% endif %}</span>{% if selected_scope!='all' or selected_fc!='all' or selected_ci!='all' %}<span>Filter lanjutan aktif</span>{% endif %}{% if executive %}<span class="exec-asof">Posisi data: {{ executive.as_of }}</span>{% endif %}</div>
 {% endif %}
 {% if active_tab=='overview' %}
 {% set current = summary.current_budget %}
@@ -3808,119 +3935,273 @@
 })();
 </script>
 
+{% elif active_tab in coming_soon_tabs %}
+<section class="exec-coming-soon" id="dashboardComingSoon" aria-label="Halaman dalam pengembangan">
+  <h2>Coming Soon</h2>
+</section>
+<script>
+(function(){
+  const panel=document.getElementById('dashboardComingSoon');
+  if(!panel)return;
+  const fit=()=>{
+    const available=Math.floor(window.innerHeight-panel.getBoundingClientRect().top-window.scrollY-24);
+    panel.style.setProperty('--coming-soon-height',Math.max(280,available)+'px');
+  };
+  fit();
+  window.addEventListener('resize',fit,{passive:true});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+})();
+</script>
 {% elif active_tab=='realization' %}
 <section class="exec-card exec-preview"><h2>RKAP Performance &amp; Evaluation</h2><p>Pratinjau data periode aktif. Analisis evaluasi lengkap pada tahap berikutnya.</p><p class="exec-note">{{ executive.trend.note }}</p>
 <div class="exec-preview-scroll"><table class="exec-table"><thead><tr><th>Bulan</th><th>Versi RKAP</th><th>Versi PNL</th><th>RKAP Bulanan</th><th>PNL Bulanan</th><th>Pasangan Bulan Selesai</th></tr></thead><tbody>{% for row in executive.trend.rows %}<tr><td>{{ row.month }}</td><td>{{ row.rkap_source or 'Belum Tersedia' }}</td><td>{{ row.pnl_source or 'Belum Tersedia' }}</td><td>{{ amount(row.rkap) if row.rkap is not none else 'Belum Tersedia' }}</td><td>{{ amount(row.pnl) if row.pnl is not none else 'Belum Tersedia' }}</td><td>{{ 'Ya' if row.paired else 'Tidak' }}</td></tr>{% else %}<tr><td colspan="6">Tidak tersedia untuk filter ini.</td></tr>{% endfor %}</tbody></table></div><p class="exec-note">{{ executive.trend.variance_note }}</p></section>
 {% elif active_tab in ('movement','planning','reconciliation') %}
 <section class="exec-card exec-preview"><h2>{{ {'movement':'Budget Movement & Optimization','planning':'Cost Trend Analysis','reconciliation':'Budgeting vs PNL'}[active_tab] }}</h2><p>Submenu ini disiapkan untuk tahap pengembangan berikutnya. Belum menampilkan data analisis.</p><a class="exec-detail" href="{{ tab_url('overview') }}">Kembali ke Budget Overview</a></section>
 {% endif %}
-{% if active_tab=="approval" %}
-                   <div id="monitoringApprovalPanel" class="monitoring-tab-panel">
-                       <div class="approval-control-center">
-                           <!-- Ringkasan status: hanya menggunakan hitungan aktual dari approval_monitor. -->
-                           <section class="approval-control-kpis" aria-label="Approval Overview">
-                               <article class="approval-control-kpi is-pending">
-                                   <span class="approval-control-kpi-icon"><i class="bi bi-clock-history"></i></span>
-                                   <div><span class="approval-control-kpi-label">Pending Requests</span>
-                                       <strong class="approval-control-kpi-value">{{ approval_monitor.pending }}</strong>
-                               </article>
-                               <article class="approval-control-kpi is-shortage">
-                                   <span class="approval-control-kpi-icon"><i class="bi bi-exclamation-triangle"></i></span>
-                                   <div><span class="approval-control-kpi-label">Pending Dengan Shortage</span>
-                                       <strong class="approval-control-kpi-value">{{ approval_monitor.shortage_count }}</strong>
-                               </article>
-                               <article class="approval-control-kpi is-approved">
-                                   <span class="approval-control-kpi-icon"><i class="bi bi-check-circle"></i></span>
-                                   <div><span class="approval-control-kpi-label">Approved Requests</span>
-                                       <strong class="approval-control-kpi-value">{{ approval_monitor.approved }}</strong>
-                               </article>
-                               <article class="approval-control-kpi is-rejected">
-                                   <span class="approval-control-kpi-icon"><i class="bi bi-x-circle"></i></span>
-                                   <div><span class="approval-control-kpi-label">Rejected Requests</span>
-                                       <strong class="approval-control-kpi-value">{{ approval_monitor.rejected }}</strong>
-                               </article>
-                           </section>
-
-                           <!-- Nominal keputusan hanya ditampilkan jika telah disediakan backend. -->
-                           <section class="approval-decision-summary" aria-label="Ringkasan Keputusan">
-                               <div class="approval-decision-intro">
-                                   <span class="approval-decision-icon"><i class="bi bi-bar-chart-fill"></i></span>
-                                   <div><h3>Ringkasan Keputusan</h3><p>Rekapitulasi nilai pengajuan berdasarkan keputusan Approval</p></div>
-                               </div>
-                               <div class="approval-decision-metrics">
-                                   <div class="approval-decision-metric">
-                                       <span class="metric-symbol is-blue"><i class="bi bi-check-circle"></i></span>
-                                       <div><span>Approved Amount</span>
-                                           {% if approval_monitor.approved_amount is defined and approval_monitor.approved_amount is not none %}
-                                           <strong class="rupiah-value" data-value="{{ approval_monitor.approved_amount }}">Rp0</strong>
-                                           {% else %}<strong title="Nominal belum disediakan oleh backend">—</strong>{% endif %}</div>
-                                   </div>
-                                   <div class="approval-decision-metric">
-                                       <span class="metric-symbol is-blue"><i class="bi bi-layers"></i></span>
-                                       <div><span>Open Budget</span>
-                                           {% if approval_monitor.open_budget_amount is defined and approval_monitor.open_budget_amount is not none %}
-                                           <strong class="rupiah-value" data-value="{{ approval_monitor.open_budget_amount }}">Rp0</strong>
-                                           {% else %}<strong title="Nominal belum disediakan oleh backend">—</strong>{% endif %}</div>
-                                   </div>
-                                   <div class="approval-decision-metric">
-                                       <span class="metric-symbol is-red"><i class="bi bi-arrow-left-right"></i></span>
-                                       <div><span>Reallocation</span>
-                                           {% if approval_monitor.reallocation_amount is defined and approval_monitor.reallocation_amount is not none %}
-                                           <strong class="rupiah-value" data-value="{{ approval_monitor.reallocation_amount }}">Rp0</strong>
-                                           {% else %}<strong title="Nominal belum disediakan oleh backend">—</strong>{% endif %}</div>
-                                   </div>
-                               </div>
-                           </section>
-
-                           <div class="approval-control-grid">
-                               <section class="approval-control-panel approval-queue-panel">
-                                   <div class="approval-control-panel-header approval-queue-header">
-                                       <div class="approval-control-heading">
-                                           <span class="approval-control-heading-icon"><i class="bi bi-clipboard-check"></i></span>
-                                           <div><h3>Antrean Pengajuan Pending</h3>
-                                               <p>Pengajuan terawal terlebih dahulu · 5 pengajuan setiap halaman</p></div>
-                                       </div>
-                                       <div class="approval-queue-actions">
-                                           <label class="approval-queue-search"><i class="bi bi-search"></i>
-                                               <input type="search" id="approvalPendingSearch" placeholder="Cari request, entity, atau biro" aria-label="Cari pengajuan Pending">
-                                           </label>
-                                           <a class="approval-queue-open" href="{{ url_for('manajemen_approval') }}" title="Buka Manajemen Approval" aria-label="Buka Manajemen Approval"><i class="bi bi-box-arrow-up-right"></i></a>
-                                       </div>
-                                   </div>
-                                   <div class="approval-queue-table-scroll">
-                                       <table class="approval-queue-table">
-                                           <thead><tr>
-                                               <th>Request</th><th>Unit Entity / Biro</th><th>Tanggal</th>
-                                               <th class="money">Nominal</th><th>Umur Pending</th><th>Kondisi</th><th>Aksi</th>
-                                           </tr></thead>
-                                           <tbody id="approvalPendingBody">
-                                           {% for item in approval_monitor.pending_rows %}
-                                               <tr class="approval-queue-data-row">
-                                                   <td><strong>REQ-{{ item.request_id }}</strong></td>
-                                                   <td><span class="approval-queue-entity">{{ item.unit_entity or '—' }}</span><span class="approval-queue-biro">{{ item.biro_name or '—' }}</span></td>
-                                                   <td>{{ item.request_date.strftime('%d/%m/%Y') if item.request_date else '—' }}</td>
-                                                   <td class="money">Rp{{ '{:,.0f}'.format(item.request_amount | float).replace(',', '.') }}</td>
-                                                   <td><span class="approval-age" data-request-date="{{ item.request_date.strftime('%Y-%m-%d') if item.request_date else '' }}">—</span></td>
-                                                   <td><span class="monitoring-state {{ item.condition_class }}">{{ item.condition }}</span></td>
-                                                   <td><a class="approval-review-link" href="{{ url_for('manajemen_approval') }}"><i class="bi bi-eye"></i>Tinjau</a></td>
-                                               </tr>
-                                           {% else %}
-                                               <tr class="approval-queue-no-data"><td colspan="7" class="monitoring-empty">Tidak ada pengajuan Pending untuk filter ini.</td></tr>
-                                           {% endfor %}
-                                           </tbody>
-                                       </table>
-                                   </div>
-                                   <div class="approval-queue-footer">
-                                       <div class="approval-queue-footer-info"><span id="approvalQueueInfo">Memuat antrean...</span></div>
-                                       <nav id="approvalQueuePagination" class="approval-queue-pagination" aria-label="Halaman antrean Pending"></nav>
-                                   </div>
-                               </section>
-
-
-                           </div>
-                       </div>
-                   </div><!-- /monitoringApprovalPanel -->
+{% if active_tab=="approval" and active_tab not in coming_soon_tabs %}
+{% set am = approval_monitor %}
+{% set am_conditions = {'Budget Cukup':'Anggaran Cukup','Potensi Open Budget':'Potensi Pembukaan Anggaran','Perlu Realokasi / Review':'Perlu Realokasi / Tinjauan','Mapping Perlu Review':'Pemetaan Perlu Ditinjau','Perlu Review':'Perlu Ditinjau'} %}
+{% macro am_money(v) -%}
+{%- if v is none -%}—{% elif v|abs >= 1000000000000 %}Rp{{ '%.2f'|format(v/1000000000000)|replace('.',',') }} T{% elif v|abs >= 1000000000 %}Rp{{ '%.2f'|format(v/1000000000)|replace('.',',') }} M{% elif v|abs >= 1000000 %}Rp{{ '%.2f'|format(v/1000000)|replace('.',',') }} Jt{% elif v|abs >= 1000 %}Rp{{ '%.1f'|format(v/1000)|replace('.',',') }} Rb{% else %}Rp{{ '{:,.0f}'.format(v).replace(',','.') }}{% endif -%}
+{%- endmacro %}
+{% macro am_days(v) -%}{% if v is none %}—{% else %}{{ ('%.1f'|format(v)|replace('.',',')).removesuffix(',0') }} Hari{% endif %}{%- endmacro %}
+{% macro am_modes(group, options) -%}
+<div class="am-controls" role="group" aria-label="{{ group }}">{% for value,label in options %}<button type="button" class="am-mode" data-group="{{ group }}" data-value="{{ value }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ label }}</button>{% endfor %}</div>
+{%- endmacro %}
+<section id="approvalMonitoring" aria-label="Approval Monitoring">
+  <article class="am-card">
+    <h2>Status Pengajuan Anggaran</h2><p class="am-caption">Jumlah dan nominal pengajuan berdasarkan status persetujuan</p>
+    <div class="am-kpis">
+      {% for label,key,color,icon,desc in [('Total Pengajuan','total','','inbox','Seluruh Pengajuan'),('Disetujui','approved','am-blue','check-circle','Pengajuan Disetujui'),('Menunggu Persetujuan','pending','am-amber','clock-history','Pengajuan Belum Diputuskan'),('Ditolak','rejected','am-red','x-circle','Pengajuan Ditolak')] %}
+      <div class="am-kpi"><span><i class="bi bi-{{ icon }}" aria-hidden="true"></i> {{ label }}</span><strong class="{{ color }}">{{ '{:,}'.format(am[key]).replace(',','.') }} <span class="am-value-amount" title="Rp{{ '{:,.2f}'.format(am[key~'_amount']).replace(',','~').replace('.',',').replace('~','.') }}">({{ am_money(am[key~'_amount']) }})</span></strong><small>{{ desc }}</small></div>
+      {% endfor %}
+    </div>
+    {% if am.unknown_status %}<p class="am-notice">{{ am.unknown_status }} pengajuan dengan status lain tidak termasuk ketiga status di atas.</p>{% endif %}
+  </article>
+  <div class="am-grid">
+    <article class="am-card am-trend">
+      <div class="am-head"><div class="am-title"><h2>Tren Pengajuan Anggaran</h2><p class="am-caption">Perbandingan pengajuan masuk dan diselesaikan</p></div><div class="am-options">{{ am_modes('trend',[('count','Jumlah'),('amount','Nominal')]) }}<div class="am-trend-period">{{ am_modes('trend-period',[('month','Bulan'),('day','Tanggal')]) }}<select id="amMonth" class="am-month" aria-label="Pilih bulan" hidden>{% for name in ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'] %}<option value="{{ loop.index }}">{{ name }}</option>{% endfor %}</select></div></div></div>
+      <div class="am-trend-body"><svg class="am-trend-svg" id="amTrend" viewBox="0 0 1000 140" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Tren jumlah atau nominal pengajuan berdasarkan bulan atau tanggal"></svg></div>
+      <div class="am-legend"><span><i style="--c:#62738a"></i>Pengajuan Masuk</span><span><i style="--c:#2764bb"></i>Diselesaikan (Disetujui + Ditolak)</span></div>
+      {% if am.missing_request_date or am.missing_decision_date or am.trend_outside_year %}<p class="am-notice" title="Tanggal kosong, tanggal tidak valid, atau aktivitas di luar FY tidak diplot.">Tren berdasarkan tanggal aktivitas tahun anggaran {{ selected_year }}. {% if am.missing_decision_date %}{{ am.missing_decision_date }} keputusan tanpa tanggal valid.{% endif %}</p>{% endif %}
+    </article>
+    <article class="am-card am-processing">
+      <h2>Kinerja Penyelesaian Pengajuan</h2><p class="am-caption">Durasi penyelesaian pengajuan yang telah diputuskan</p>
+      <div class="am-stats">
+        <div class="am-kpi"><span>Rata-rata Durasi</span><strong>{{ am_days(am.processing.average) }}</strong></div>
+        <div class="am-kpi"><span>Median Durasi</span><strong>{{ am_days(am.processing.median) }}</strong></div>
+      </div>
+      <div class="am-buckets">
+      {% set max_processing = am.processing.buckets|map(attribute='count')|max %}
+      {% for b in am.processing.buckets %}
+        <button class="am-bucket" type="button" data-bucket="processing" data-label="{{ b.label }}" data-count="{{ b.count }}" data-total="{{ am.processing.count }}"><strong>{{ b.label }}</strong><span class="am-track"><span class="am-fill" style="--c:#2764bb;width:{{ b.count/max_processing*100 if max_processing else 0 }}%"></span></span><strong title="{{ b.count }} pengajuan">{{ b.count }}</strong></button>
+      {% endfor %}
+      </div>
+      <div class="am-footer"><span>Hari kalender WIB · Keputusan dengan tanggal valid{% if am.missing_decision_date %} · {{ am.missing_decision_date }} tidak valid{% endif %}</span><strong>{{ am.processing.count }} pengajuan</strong></div>
+    </article>
+    <article class="am-card am-distribution">
+      <div class="am-head"><div class="am-title"><h2>Distribusi Pengajuan Anggaran</h2><p class="am-caption">Distribusi pengajuan berdasarkan Entitas/Biro pengusul</p></div><div class="am-options"><div class="am-controls">{{ am_modes('distribution',[('entities','Entitas'),('biros','Biro')]) }}{{ am_modes('distribution-value',[('count','Jumlah'),('amount','Nominal')]) }}</div></div></div>
+      <div class="am-legend"><span><i style="--c:#2764bb"></i>Disetujui</span><span><i style="--c:#d5a23a"></i>Menunggu Persetujuan</span><span><i style="--c:#cf173a"></i>Ditolak</span></div>
+      <div class="am-scroll am-dist-list" id="amDistribution" tabindex="0" role="region" aria-label="Distribusi pengajuan"></div>
+      <div class="am-footer"><span>Urut total tertinggi</span><strong id="amDistributionTotal"></strong></div>
+    </article>
+    <article class="am-card am-priority">
+      <div class="am-head"><div class="am-title"><h2>Prioritas Penyelesaian Pengajuan</h2><p class="am-caption">Pengajuan tertunda berdasarkan usia terlama</p></div><div class="am-options">{{ am_modes('limit',[('5','Top 5'),('10','Top 10'),('15','Top 15'),('20','Top 20')]) }}<p class="am-mode-note">Urut usia pengajuan terlama</p></div></div>
+      <div class="am-table-wrap" id="amPriorityList" tabindex="0">
+        <table class="am-table">
+          <colgroup><col style="width:12%"><col style="width:13%"><col style="width:25%"><col style="width:14%"><col style="width:11%"><col style="width:18%"><col style="width:7%"></colgroup>
+          <thead><tr><th>ID Pengajuan</th><th>Tanggal Pengajuan</th><th>Biro / Entitas</th><th>Nominal Pengajuan</th><th>Usia</th><th>Kondisi Anggaran</th><th>Aksi</th></tr></thead>
+          <tbody>
+          {% for item in am.pending_rows %}
+            <tr class="am-priority-row" {% if loop.index>5 %}hidden{% endif %}>
+              <td><strong>REQ-{{ '%06d'|format(item.request_id|int) }}</strong></td>
+              <td>{{ item.request_date.strftime('%d/%m/%Y') if item.request_date else '—' }}</td>
+              <td><strong>{{ item.biro_name|upper }}</strong><small>{{ item.unit_entity|upper }}</small></td>
+              <td title="Rp{{ '{:,.2f}'.format(item.request_amount).replace(',','~').replace('.',',').replace('~','.') }}">{{ am_money(item.request_amount) }}</td>
+              <td><strong class="{{ 'am-red' if item.aging is not none and item.aging>14 else 'am-amber' if item.aging is not none and item.aging>7 else '' }}">{{ am_days(item.aging) }}</strong></td>
+              <td><span class="am-condition {{ item.condition_class }}">{{ am_conditions.get(item.condition,item.condition) }}</span></td>
+              <td><button type="button" class="am-detail-btn" data-request="REQ-{{ '%06d'|format(item.request_id|int) }}" data-date="{{ item.request_date.strftime('%d/%m/%Y') if item.request_date else '—' }}" data-biro="{{ item.biro_name }}" data-entity="{{ item.unit_entity }}" data-amount="Rp{{ '{:,.2f}'.format(item.request_amount).replace(',','~').replace('.',',').replace('~','.') }}" data-aging="{{ am_days(item.aging) }}" data-condition="{{ am_conditions.get(item.condition,item.condition) }}">Detail <i class="bi bi-chevron-right"></i></button></td>
+            </tr>
+          {% else %}<tr><td colspan="7" class="am-empty">Tidak ada pengajuan tertunda untuk filter ini.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="am-footer"><span id="amPriorityCount">Menampilkan {{ [5, am.pending]|min }} dari {{ am.pending }} pengajuan tertunda</span><a href="{{ url_for('manajemen_approval') }}" style="color:#2764bb;font-weight:700">Manajemen Approval <i class="bi bi-chevron-right"></i></a></div>
+    </article>
+    <article class="am-card am-aging">
+      <h2>Analisis Usia Pengajuan Tertunda</h2><p class="am-caption">Usia pengajuan yang masih menunggu keputusan</p>
+      <div class="am-stats">
+        <div class="am-kpi"><span>Pengajuan Terlama</span><strong class="am-red">{{ am_days(am.aging.oldest) }}</strong></div>
+        <div class="am-kpi"><span>Median Usia Pengajuan</span><strong class="am-amber">{{ am_days(am.aging.median) }}</strong></div>
+      </div>
+      <div class="am-buckets">
+      {% set max_aging = am.aging.buckets|map(attribute='count')|max %}
+      {% for b in am.aging.buckets %}
+        <button class="am-bucket" type="button" data-bucket="aging" data-label="{{ b.label }}" data-count="{{ b.count }}" data-total="{{ am.aging.count }}"><strong>{{ b.label }}</strong><span class="am-track"><span class="am-fill" style="--c:{{ ['#8eb0da','#507fb9','#d5a23a','#cf173a'][loop.index0] }};width:{{ b.count/max_aging*100 if max_aging else 0 }}%"></span></span><strong title="{{ b.count }} pengajuan">{{ b.count }}</strong></button>
+      {% endfor %}
+      </div>
+      <div class="am-footer"><span>Hari kalender WIB · Warna bukan SLA resmi{% if am.missing_pending_date %} · {{ am.missing_pending_date }} tanpa tanggal valid{% endif %}</span><strong>{{ am.aging.count }} pengajuan</strong></div>
+    </article>
+  </div>
+  <dialog id="amDetail" class="am-dialog"><div class="am-dialog-head"><h2 id="amDetailTitle"></h2><button type="button" id="amDetailClose" aria-label="Tutup rincian">×</button></div><dl id="amDetailValues"></dl><a id="amManagementLink" href="{{ url_for('manajemen_approval') }}" hidden>Buka Manajemen Approval <i class="bi bi-chevron-right"></i></a></dialog>
+</section>
+<script>
+(function(){
+  const root=document.getElementById('approvalMonitoring');
+  if(!root)return;
+  const data={{ am.chart_data|tojson }};
+  const state={trend:'count',period:'month',month:{{ am.as_of[5:7]|int if selected_year|int == am.as_of[:4]|int else 1 }},distribution:'entities',value:'count'};
+  const monthNames=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  const fullMonths=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const statuses=[['approved','Disetujui','#2764bb'],['pending','Menunggu Persetujuan','#d5a23a'],['rejected','Ditolak','#cf173a']];
+  const id=n=>root.querySelector('#'+n);
+  const number=n=>Number(n)||0;
+  const digits=(n,d=0)=>Number(n).toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+  const full=n=>'Rp'+digits(number(n),2);
+  function money(n){
+    n=number(n);const a=Math.abs(n);
+    if(a>=1e12)return 'Rp'+digits(n/1e12,2)+' T';
+    if(a>=1e9)return 'Rp'+digits(n/1e9,2)+' M';
+    if(a>=1e6)return 'Rp'+digits(n/1e6,2)+' Jt';
+    if(a>=1e3)return 'Rp'+digits(n/1e3,1)+' Rb';
+    return 'Rp'+digits(n);
+  }
+  const format=(n,mode)=>mode==='amount'?money(n):digits(n)+' pengajuan';
+  const exact=(n,mode)=>mode==='amount'?full(n):digits(n)+' pengajuan';
+  const pct=(n,total)=>total>0?digits(n/total*100,1)+'%':'—';
+  function detail(title,rows,management=false){
+    id('amDetailTitle').textContent=title;
+    const dl=id('amDetailValues');dl.replaceChildren();
+    rows.forEach(([label,value])=>{
+      const line=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
+      dt.textContent=label;dd.textContent=value;line.append(dt,dd);dl.append(line);
+    });
+    id('amManagementLink').hidden=!management;
+    if(!id('amDetail').open)id('amDetail').showModal();
+  }
+  id('amDetailClose').addEventListener('click',()=>id('amDetail').close());
+  id('amDetail').addEventListener('click',e=>{if(e.target===id('amDetail'))id('amDetail').close();});
+  function setActive(group,value){
+    root.querySelectorAll('.am-mode[data-group="'+group+'"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.value===value)));
+  }
+  function renderTrend(){
+    const svg=id('amTrend'),mode=state.trend, suffix=mode==='amount'?'_amount':'';
+    svg.replaceChildren();
+    const ns='http://www.w3.org/2000/svg';
+    function el(tag,attrs={},content=null){
+      const node=document.createElementNS(ns,tag);
+      Object.entries(attrs).forEach(([k,v])=>node.setAttribute(k,String(v)));
+      if(content!==null)node.textContent=content;
+      svg.append(node);return node;
+    }
+    const daily=state.period==='day';
+    const series=daily?data.daily_trend[state.month-1]:data.trend;
+    const labelAt=(m,i)=>daily?String(m.day):monthNames[i];
+    const detailAt=(m,i)=>daily?m.day+' '+fullMonths[state.month-1]+' {{ selected_year }}':fullMonths[i]+' {{ selected_year }}';
+    const rect=svg.getBoundingClientRect();
+    const width=Math.max(280,Math.round(rect.width||1000)),height=Math.max(70,Math.round(rect.height||140));
+    svg.setAttribute('viewBox','0 0 '+width+' '+height);
+    const l=mode==='amount'?76:38,r=width-18,t=8,b=height-20;
+    const values=series.filter(m=>!m.future).flatMap(m=>[number(m['incoming'+suffix]),number(m['resolved'+suffix])]);
+    const maximum=Math.max(0,...values);
+    const step0=maximum/4||1;
+    const magnitude=10**Math.floor(Math.log10(step0));
+    const step=Math.max(mode==='count'?1:0.01, [1,2,5,10].find(x=>x*magnitude>=step0)*magnitude);
+    const max=step*4;
+    const x=i=>l+(r-l)*i/Math.max(1,series.length-1);
+    const y=v=>b-(b-t)*v/max;
+    for(let i=0;i<=4;i++){
+      const v=step*i,yy=y(v);
+      el('line',{x1:l,x2:r,y1:yy,y2:yy,stroke:'#e4e8ed','stroke-width':1});
+      el('text',{x:l-5,y:yy+3,'text-anchor':'end'},mode==='amount'?money(v):digits(v));
+    }
+    const labelStride=daily?Math.max(1,Math.ceil(16*series.length/(r-l))):Math.max(1,Math.ceil(25*series.length/(r-l)));
+    series.forEach((m,i)=>{if(i%labelStride===0||i===series.length-1)el('text',{x:x(i),y:height-5,'text-anchor':'middle',class:daily?'am-day-label':''},labelAt(m,i));});
+    [['incoming','#62738a','Pengajuan Masuk'],['resolved','#2764bb','Diselesaikan']].forEach(([k,color,label])=>{
+      const points=series.map((m,i)=>m.future?null:[x(i),y(number(m[k+suffix]))]).filter(Boolean);
+      if(points.length)el('polyline',{points:points.map(p=>p.join(',')).join(' '),fill:'none',stroke:color,'stroke-width':2.2,'stroke-linejoin':'round','stroke-linecap':'round'});
+      series.forEach((m,i)=>{
+        if(m.future)return;
+        const v=number(m[k+suffix]);
+        const point=el('circle',{cx:x(i),cy:y(v),r:daily?2.5:3,fill:'white',stroke:color,'stroke-width':1.8,tabindex:0,role:'button','aria-label':detailAt(m,i)+', '+label+': '+exact(v,mode)});
+        const fn=()=>detail(detailAt(m,i),[['Pengajuan Masuk',exact(m['incoming'+suffix],mode)],['Diselesaikan',exact(m['resolved'+suffix],mode)],['Selisih',exact(number(m['incoming'+suffix])-number(m['resolved'+suffix]),mode)]]);
+        point.addEventListener('click',fn);
+        point.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn();}});
+      });
+    });
+  }
+  function renderDistribution(){
+    const list=id('amDistribution'),mode=state.value,suffix=mode==='amount'?'_amount':'';
+    const groups=data[state.distribution].map(g=>({g,total:statuses.reduce((s,[k])=>s+number(g[k+suffix]),0)}))
+      .sort((a,b)=>b.total-a.total||a.g.label.localeCompare(b.g.label,'id')||a.g.entity.localeCompare(b.g.entity,'id'));
+    const maximum=Math.max(0,...groups.map(x=>x.total));
+    list.replaceChildren();list.scrollTop=0;
+    if(!groups.length){
+      const empty=document.createElement('div');empty.className='am-empty';empty.textContent='Tidak ada pengajuan untuk filter ini.';list.append(empty);
+    }
+    groups.forEach(({g,total})=>{
+      const row=document.createElement('div');row.className='am-dist-row';
+      const name=document.createElement('span');name.className='am-dist-name';name.textContent=g.label;
+      if(g.entity){const small=document.createElement('small');small.textContent=g.entity;name.append(small);}
+      name.title=g.label+(g.entity?' · '+g.entity:'');
+      const track=document.createElement('div');track.className='am-track';track.style.background='#eaf0f6';
+      statuses.forEach(([k,label,color])=>{
+        const v=number(g[k+suffix]);
+        if(v<=0||maximum<=0)return;
+        const button=document.createElement('button');button.type='button';button.className='am-segment';
+        const share=v/maximum*100;button.style.width=share+'%';button.style.setProperty('--c',color);
+        button.textContent=share>=19?(mode==='count'?digits(v):money(v)):'';
+        button.setAttribute('aria-label',g.label+' '+label+' '+exact(v,mode)+' ('+pct(v,total)+')');
+        button.title=label+' · '+exact(v,mode)+' ('+pct(v,total)+')';
+        button.addEventListener('click',()=>detail(g.label+(g.entity?' · '+g.entity:''),[
+          ['Status',label],['Jumlah Pengajuan',digits(g[k])+' pengajuan'],['Nominal Pengajuan',full(g[k+'_amount'])],
+          ['Kontribusi terhadap total '+(mode==='count'?'jumlah':'nominal')+' kelompok',pct(v,total)],['Total kelompok',exact(total,mode)]]));
+        track.append(button);
+      });
+      const amount=document.createElement('span');amount.className='am-total';amount.textContent=format(total,mode);
+      amount.title=exact(total,mode);
+      row.append(name,track,amount);list.append(row);
+    });
+    id('amDistributionTotal').textContent=format(groups.reduce((n,g)=>n+g.total,0),mode);
+  }
+  const queue=[...root.querySelectorAll('.am-priority-row')];
+  const totalPending={{ am.pending|int }};
+  function limitRows(limit){
+    queue.forEach((r,i)=>r.hidden=i>=limit);
+    id('amPriorityList').scrollTop=0;
+    id('amPriorityCount').textContent='Menampilkan '+Math.min(queue.length,limit)+' dari '+totalPending+' pengajuan tertunda';
+  }
+  root.querySelectorAll('.am-mode').forEach(button=>button.addEventListener('click',()=>{
+    const g=button.dataset.group,v=button.dataset.value;setActive(g,v);
+    if(g==='trend'){state.trend=v;renderTrend();}
+    else if(g==='trend-period'){state.period=v;id('amMonth').hidden=v!=='day';renderTrend();}
+    else if(g==='distribution'){state.distribution=v;renderDistribution();}
+    else if(g==='distribution-value'){state.value=v;renderDistribution();}
+    else if(g==='limit')limitRows(Number(v));
+  }));
+  root.querySelectorAll('.am-bucket').forEach(button=>button.addEventListener('click',()=>{
+    const d=button.dataset;detail((d.bucket==='processing'?'Durasi Penyelesaian':'Usia Pengajuan Tertunda')+' — '+d.label,[['Jumlah Pengajuan',digits(d.count)+' pengajuan'],['Persentase',pct(number(d.count),number(d.total))],['Total dengan tanggal valid',digits(d.total)+' pengajuan']]);
+  }));
+  root.querySelectorAll('.am-detail-btn').forEach(button=>button.addEventListener('click',()=>{
+    const d=button.dataset;detail(d.request,[['Tanggal Pengajuan',d.date],['Biro Pengusul',d.biro],['Unit Entitas',d.entity],['Nominal Pengajuan',d.amount],['Status','Menunggu Persetujuan'],['Usia Pengajuan',d.aging],['Kondisi Anggaran',d.condition]],true);
+  }));
+  function fit(){
+    const available=Math.floor(window.innerHeight-(root.getBoundingClientRect().top+window.scrollY)-26);
+    const enabled=window.matchMedia('(min-width:1101px)').matches && available>=655;
+    root.classList.toggle('am-fit',enabled);
+    if(enabled)root.style.setProperty('--am-fit-height',available+'px');else root.style.removeProperty('--am-fit-height');
+  }
+  id('amMonth').value=String(state.month);
+  id('amMonth').addEventListener('change',()=>{state.month=Number(id('amMonth').value);renderTrend();});
+  renderDistribution();limitRows(5);fit();renderTrend();
+  const resize=()=>{fit();renderTrend();};
+  window.addEventListener('resize',resize,{passive:true});window.addEventListener('load',resize,{once:true});
+  if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(()=>renderTrend());ro.observe(id('amTrend'));}
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resize);
+})();
+</script>
 {% endif %}
+
 
                </div>
 
@@ -4067,74 +4348,12 @@ document.querySelectorAll(".rupiah-value").forEach(element => {
 \========================================== */
 
 
-/* =====================================================
-   Monitoring Approval: read-only queue, five rows/page,
-   classification overview based on server supplied counts.
-===================================================== */
-(function () {
-    const panel = document.getElementById("monitoringApprovalPanel");
-    if (!panel) return;
-    const pageSize = 5;
-    const allRows = Array.from(panel.querySelectorAll(".approval-queue-data-row"));
-    const search = document.getElementById("approvalPendingSearch");
-    const info = document.getElementById("approvalQueueInfo");
-    const pagination = document.getElementById("approvalQueuePagination");
-    let page = 1;
-
-    // Tanggal dalam antrean dihitung sebagai hari kalender lokal browser.
-    const now = new Date();
-    const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-    allRows.forEach(row => {
-        const indicator = row.querySelector(".approval-age");
-        const raw = indicator?.dataset.requestDate || "";
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return;
-        const [y, m, d] = raw.split("-").map(Number);
-        const days = Math.max(0, Math.round((today - Date.UTC(y, m - 1, d)) / 86400000));
-        indicator.textContent = days + " hari";
-    });
-
-    function renderQueue() {
-        const q = (search?.value || "").trim().toLocaleLowerCase("id-ID");
-        const filtered = allRows.filter(row => row.textContent.toLocaleLowerCase("id-ID").includes(q));
-        const count = filtered.length;
-        const pages = Math.max(1, Math.ceil(count / pageSize));
-        page = Math.max(1, Math.min(page, pages));
-        const start = (page - 1) * pageSize;
-        allRows.forEach(row => { row.hidden = true; row.style.display = "none"; });
-        filtered.slice(start, start + pageSize).forEach(row => { row.hidden = false; row.style.display = ""; });
-        if (info) info.textContent = count
-            ? `Menampilkan ${start + 1}–${Math.min(start + pageSize, count)} dari ${count} pengajuan`
-            : "Tidak ada pengajuan yang cocok.";
-        if (pagination) {
-            pagination.replaceChildren();
-            if (count > pageSize) {
-                function addButton(label, target, active = false, disabled = false) {
-                    const btn = document.createElement("button");
-                    btn.type = "button";
-                    btn.textContent = label;
-                    btn.classList.toggle("active", active);
-                    btn.disabled = disabled;
-                    btn.setAttribute("aria-label", label === "‹" ? "Halaman sebelumnya" : label === "›" ? "Halaman berikutnya" : `Halaman ${label}`);
-                    if (active) btn.setAttribute("aria-current", "page");
-                    btn.addEventListener("click", () => { page = target; renderQueue(); });
-                    pagination.appendChild(btn);
-                }
-                addButton("‹", page - 1, false, page === 1);
-                for (let i = 1; i <= pages; i++) addButton(String(i), i, i === page);
-                addButton("›", page + 1, false, page === pages);
-            }
-        }
-    }
-    if (search) search.addEventListener("input", () => { page = 1; renderQueue(); });
-    renderQueue();
-
-})();
-
 /* Filter dropdown: mengikuti pola Riwayat Approval */
 (function(){
   const popup=document.getElementById('dashboardFilterPopup');
   const entity=document.getElementById('entity_id');
   const biro=document.getElementById('biro_id');
+  if(!popup||!entity||!biro)return;
   const sync=()=>{for(const opt of biro.options){const visible=opt.value==='all'||entity.value==='all'||opt.dataset.entity===entity.value;opt.hidden=!visible;opt.disabled=!visible;}if(biro.selectedOptions[0]?.disabled)biro.value='all';};
   entity.addEventListener('change',sync);sync();
   document.addEventListener('click',e=>{if(popup.open&&!popup.contains(e.target))popup.open=false;});

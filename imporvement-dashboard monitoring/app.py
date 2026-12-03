@@ -1649,13 +1649,142 @@ def budget_detail_approval():
 
 # Read-only metrics untuk Tab Monitoring Approval.
 # Tidak mengubah saldo, status request, maupun shared approval engine.
-def get_dashboard_approval_monitor(budget_year, entity_id="all", biro_id="all", scope="all", fc="all", ci="all"):
+def build_dashboard_approval_monitor(rows, budget_year, as_of=None, entity_options=()):
+    """Read-only snapshot of request statuses and calendar-day turnaround (WIB)."""
+    from datetime import date, datetime, timezone
+    from zoneinfo import ZoneInfo
+    from statistics import median
     from decimal import Decimal
-    from psycopg2.extras import RealDictCursor
-    from approval_engine_silog import budget_plan, ApprovalEngineError
 
-    # Untuk request tanpa budget_id, gunakan tahun pengajuan agar tidak hilang
-    # dari antrean; statusnya tetap "Mapping / Sumber Belum Valid".
+    jakarta = ZoneInfo("Asia/Jakarta")
+    today = as_of or datetime.now(jakarta).date()
+    year = int(budget_year)
+
+    def local_date(value):
+        if isinstance(value, datetime):
+            if value.tzinfo is None:
+                value = value.replace(tzinfo=timezone.utc)
+            return value.astimezone(jakarta).date()
+        return value if isinstance(value, date) else None
+
+    def group(label, entity=""):
+        return dict(label=label, entity=entity, approved=0, pending=0, rejected=0,
+                    approved_amount=Decimal("0"), pending_amount=Decimal("0"),
+                    rejected_amount=Decimal("0"))
+
+    def bucket(days, limits):
+        return next((i for i, limit in enumerate(limits) if days <= limit), len(limits))
+
+    result = dict(total=0, total_amount=Decimal("0"), pending=0, approved=0, rejected=0,
+                  pending_amount=Decimal("0"), approved_amount=Decimal("0"),
+                  rejected_amount=Decimal("0"), shortage_count=0, sufficient=0,
+                  open_needed=0, reallocation_review=0, unmapped=0, pending_rows=[],
+                  unknown_status=0, missing_request_date=0, missing_decision_date=0,
+                  missing_pending_date=0, trend_outside_year=0)
+    entities, biros = {}, {}
+    for item in entity_options:
+        entities[str(item["id"])] = group(str(item["name"]).upper())
+    months = [dict(month=i, incoming=0, resolved=0,
+                   incoming_amount=Decimal("0"), resolved_amount=Decimal("0"))
+              for i in range(1, 13)]
+    processing, aging = [], []
+    processing_counts = [0]*5
+    aging_counts = [0]*4
+    for row in rows:
+        status = str(row.get("request_status") or "").strip().lower()
+        if status not in ("approved", "pending", "rejected"):
+            result["unknown_status"] += 1
+            continue
+        value = Decimal(str(row.get("request_amount") or 0))
+        result["total"] += 1
+        result["total_amount"] += value
+        result[status] += 1
+        result[status+"_amount"] += value
+        eid = str(row.get("entity_id") or "unknown")
+        bid = str(row.get("biro_id") or "unknown")
+        ename = str(row.get("unit_entity") or "ENTITY TIDAK TERIDENTIFIKASI").upper()
+        bname = str(row.get("biro_name") or "BIRO TIDAK TERIDENTIFIKASI").upper()
+        for g in (entities.setdefault(eid, group(ename)),
+                  biros.setdefault((eid,bid), group(bname,ename))):
+            g[status] += 1
+            g[status+"_amount"] += value
+        submitted = local_date(row.get("request_date"))
+        if not submitted or submitted > today:
+            submitted = None
+            result["missing_request_date"] += 1
+        if submitted and submitted.year == year:
+            m = months[submitted.month-1]
+            m["incoming"] += 1
+            m["incoming_amount"] += value
+        elif submitted:
+            result["trend_outside_year"] += 1
+        if status != "pending":
+            decided = local_date(row.get("decision_date"))
+            if not submitted or not decided or decided < submitted or decided > today:
+                result["missing_decision_date"] += 1
+                continue
+            days = (decided-submitted).days
+            processing.append(days)
+            processing_counts[bucket(days,(1,3,7,14))] += 1
+            if decided.year == year:
+                m = months[decided.month-1]
+                m["resolved"] += 1
+                m["resolved_amount"] += value
+            else:
+                result["trend_outside_year"] += 1
+            continue
+        days = (today-submitted).days if submitted else None
+        if days is not None:
+            aging.append(days)
+            aging_counts[bucket(days,(3,7,14))] += 1
+        else:
+            result["missing_pending_date"] += 1
+        condition, condition_class = "Perlu Review", "review"
+        if row.get("mapping_status") != "Oke" or row.get("budget_id") is None:
+            result["unmapped"] += 1
+            condition = "Mapping Perlu Review"
+        else:
+            try:
+                plan = budget_plan(value, row["available_amount"], row["current_budget"], row["consumable_budget"])
+                if plan["shortage"] > 0:
+                    result["shortage_count"] += 1
+                if plan["mode"] == "approve":
+                    result["sufficient"] += 1
+                    condition, condition_class = "Budget Cukup", "ok"
+                elif plan["mode"] == "open":
+                    result["open_needed"] += 1
+                    condition, condition_class = "Potensi Open Budget", "open"
+                else:
+                    result["reallocation_review"] += 1
+                    condition = "Perlu Realokasi / Review"
+            except (ApprovalEngineError, ValueError, TypeError, ArithmeticError):
+                result["reallocation_review"] += 1
+        result["pending_rows"].append(dict(request_id=row["request_id"], request_date=submitted,
+            request_amount=value, unit_entity=ename, biro_name=bname, aging=days,
+            condition=condition, condition_class=condition_class))
+    result["pending_rows"].sort(key=lambda r: (r["aging"] is None, -(r["aging"] or 0), int(r["request_id"])))
+    result["pending_rows"] = result["pending_rows"][:20]
+    result["processing"] = dict(average=sum(processing)/len(processing) if processing else None,
+        median=median(processing) if processing else None, count=len(processing),
+        buckets=[dict(label=l, count=c) for l,c in zip(("0–1 Hari","2–3 Hari","4–7 Hari","8–14 Hari",">14 Hari"),processing_counts)])
+    result["aging"] = dict(oldest=max(aging) if aging else None, median=median(aging) if aging else None,
+        count=len(aging), buckets=[dict(label=l,count=c) for l,c in zip(("0–3 Hari","4–7 Hari","8–14 Hari",">14 Hari"),aging_counts)])
+    # JSON-safe monetary values: preserve exact decimal strings until chart presentation.
+    def serial(g):
+        return {k:str(v) if isinstance(v,Decimal) else v for k,v in g.items()}
+    result["chart_data"] = dict(
+        trend=[dict(serial(m), future=(year>today.year or (year==today.year and m["month"]>today.month)))
+               for m in months],
+        entities=[serial(g) for g in entities.values()],
+        biros=[serial(g) for g in biros.values()])
+    result["as_of"] = today.isoformat()
+    return result
+
+
+def get_dashboard_approval_monitor(budget_year, entity_id="all", biro_id="all", scope="all", fc="all", ci="all", entity_options=()):
+    from psycopg2.extras import RealDictCursor
+
+    # Same fiscal-year and requester-side filter semantics as the existing monitoring.
     where = ["(bm.budget_year = %s OR (bm.budget_id IS NULL AND EXTRACT(YEAR FROM br.request_date AT TIME ZONE 'Asia/Jakarta') = %s))"]
     params = [budget_year, budget_year]
     if entity_id != "all":
@@ -1674,83 +1803,33 @@ def get_dashboard_approval_monitor(budget_year, entity_id="all", biro_id="all", 
         with conn.cursor(cursor_factory=RealDictCursor) as cursor:
             cursor.execute(f"""
                 SELECT br.request_id, br.request_status, br.request_date, br.request_amount,
-                       br.mapping_status, br.budget_id, ue.unit_entity, b.biro_name,
-                       bm.current_budget, bm.consumable_budget, bm.available_amount
+                       br.mapping_status, br.budget_id, br.entity_id, u.biro_id,
+                       ue.unit_entity, b.biro_name, bm.current_budget,
+                       bm.consumable_budget, bm.available_amount, latest_decision.decision_date
                 FROM public.budget_request br
                 LEFT JOIN public.budget_master bm ON bm.budget_id = br.budget_id
                 JOIN public.users u ON u.user_id = br.user_id
                 LEFT JOIN public.unit_entity ue ON ue.entity_id = br.entity_id
                 LEFT JOIN public.biro b ON b.biro_id = u.biro_id AND b.entity_id = br.entity_id
+                LEFT JOIN LATERAL (
+                    SELECT ad.decision_date
+                    FROM public.approval_decision ad
+                    WHERE ad.request_id = br.request_id
+                      AND ((LOWER(br.request_status) = 'approved'
+                            AND ad.decision IN ('Approve', 'Open Budget', 'Approve with Reallocation'))
+                        OR (LOWER(br.request_status) = 'rejected' AND ad.decision = 'Reject'))
+                    ORDER BY ad.decision_date DESC NULLS LAST, ad.approval_id DESC
+                    LIMIT 1
+                ) latest_decision ON TRUE
                 WHERE {clause}
-                ORDER BY br.request_date ASC, br.request_id ASC
+                ORDER BY br.request_date ASC NULLS LAST, br.request_id ASC
             """, params)
             rows = cursor.fetchall()
-        result = dict(pending=0, approved=0, rejected=0, shortage_count=0,
-                      sufficient=0, open_needed=0, reallocation_review=0,
-                      unmapped=0, pending_rows=[],
-                      approved_amount=Decimal('0'),
-                      open_budget_amount=Decimal('0'),
-                      reallocation_amount=Decimal('0'))
-        for row in rows:
-            status = row['request_status']
-            if status == 'Approved':
-                result['approved'] += 1
-                # Nominal request berstatus Approved. Ini bukan Consumed Budget
-                # maupun field approved_amount pada histori decision lama.
-                result['approved_amount'] += Decimal(str(row['request_amount'] or 0))
-                continue
-            if status == 'Rejected':
-                result['rejected'] += 1
-                continue
-            if status != 'Pending':
-                continue
-            result['pending'] += 1
-            condition, condition_class = 'Perlu Review', 'review'
-            if row['mapping_status'] != 'Oke' or row['budget_id'] is None:
-                result['unmapped'] += 1
-                condition = 'Mapping Perlu Review'
-            else:
-                try:
-                    plan = budget_plan(row['request_amount'],row['available_amount'],
-                                       row['current_budget'],row['consumable_budget'])
-                    if plan['shortage'] > Decimal('0'):
-                        result['shortage_count'] += 1
-                    if plan['mode'] == 'approve':
-                        result['sufficient'] += 1
-                        condition,condition_class = 'Budget Cukup','ok'
-                    elif plan['mode'] == 'open':
-                        result['open_needed'] += 1
-                        condition,condition_class = 'Potensi Open Budget','open'
-                    else:
-                        result['reallocation_review'] += 1
-                        condition = 'Perlu Realokasi / Review'
-                except (ApprovalEngineError, ValueError, TypeError):
-                    result['reallocation_review'] += 1
-            if len(result['pending_rows']) < 12:
-                result['pending_rows'].append(dict(row, condition=condition, condition_class=condition_class))
-        # Rekapitulasi Open Budget dan Reallocation berasal dari alokasi
-        # transaksi yang tercatat, bukan dari saldo budget atau budget_history.
-        # Satu baris alokasi dihitung satu kali. Filter sama dengan KPI Approval.
-        with conn.cursor(cursor_factory=RealDictCursor) as cursor:
-            cursor.execute(f"""
-                SELECT ba.allocation_type, COALESCE(SUM(ba.amount), 0) AS amount
-                FROM public.budget_allocation ba
-                JOIN public.budget_request br ON br.request_id = ba.request_id
-                LEFT JOIN public.budget_master bm ON bm.budget_id = br.budget_id
-                JOIN public.users u ON u.user_id = br.user_id
-                WHERE {clause} AND br.request_status = 'Approved'
-                GROUP BY ba.allocation_type
-            """, params)
-            for allocation in cursor.fetchall():
-                amount = Decimal(str(allocation['amount'] or 0))
-                allocation_type = allocation['allocation_type']
-                if allocation_type == 'Open Budget':
-                    result['open_budget_amount'] += amount
-                elif allocation_type in ('Reallocation FC_CI', 'Reallocation CI_Only'):
-                    result['reallocation_amount'] += amount
-        return result
+        selected_options = [e for e in entity_options if entity_id == "all" or str(e["id"]) == str(entity_id)]
+        return build_dashboard_approval_monitor(rows, budget_year, entity_options=selected_options)
     finally:
         conn.close()
+
 
 # Budget Overview — read-only view model; tidak mengubah agregasi lama.
 def build_budget_overview(summary, visualization_data):
@@ -2453,7 +2532,7 @@ def dashboard():
             )
 
             approval_monitor = (
-                get_dashboard_approval_monitor(selected_year, selected_entity, selected_biro, selected_scope, selected_fc, selected_ci)
+                get_dashboard_approval_monitor(selected_year, selected_entity, selected_biro, selected_scope, selected_fc, selected_ci, entity_options=options["entities"])
                 if active_tab == "approval" else None
             )
             executive = (
