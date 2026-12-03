@@ -1832,6 +1832,225 @@ def get_budget_overview_movement(year, entity_id="all", biro_id="all",
 
 
 # Dashboard Executive Overview: SELECT-only, tidak mengubah approval engine.
+
+def build_budget_performance_control(positions):
+    """Agregasi read-only per budget_id, tanpa netting antar rincian anggaran."""
+    from collections import defaultdict
+    zero = Decimal("0")
+    def number(value):
+        return Decimal(str(value)) if value is not None else zero
+    def totals():
+        return dict(current=zero, consumable=zero, consumed=zero, available=zero,
+                    hold=zero, pending=zero, shortage=zero, covered=zero,
+                    potential_open=zero, remaining=zero, count=0)
+    def ratio(n, d):
+        return n * 100 / d if d > 0 else None
+
+    overall = totals()
+    entities = {}
+    bureau_labels = {}
+    cells = defaultdict(totals)
+    priority = []
+    consumed_by_ci = {}
+    concentration_by_bureau = {}
+    affected = set()
+    unassigned = zero
+    preexisting_deficit = zero
+    for position in positions:
+        (bid, eid, bi, entity, bureau, scope, fc_code, ci_code, ci_name,
+         current, consumable, consumed, available, pending) = position[:14]
+        pending_requests = int(position[14] or 0) if len(position) > 14 else None
+        current, consumable, consumed, available, pending = map(
+            number, (current, consumable, consumed, available, pending))
+        hold = current - consumable
+        # Sama dengan Budget Overview, termasuk saldo available yang negatif.
+        shortage = max(zero, pending - available)
+        demand = max(zero, pending)
+        covered = min(demand, max(zero, available))
+        deficit = max(zero, -available)
+        # Hold terlebih dahulu harus menutup saldo negatif, jika ada.
+        potential_open = min(demand - covered, max(zero, hold - deficit))
+        remaining = demand - covered - potential_open
+        preexisting_deficit += deficit
+        ekey = str(eid)
+        ename = str(entity or ("Entity " + ekey))
+        bname = str(bureau or ("Tanpa Biro" if bi is None else "Biro " + str(bi))).strip()
+        bkey = " ".join(bname.split()).casefold()
+        bureau_labels.setdefault(bkey, bname)
+        ent = entities.setdefault(ekey, dict(totals(), key=ekey, label=ename))
+        cell = cells[(bkey, ekey)]
+        ci_key = str(ci_code or "—")
+        ci_total = consumed_by_ci.setdefault(ci_key, dict(code=ci_key, name=ci_name or "Commitment Item tidak teridentifikasi", consumed=zero, breakdown={}))
+        ci_total["consumed"] += consumed
+        owner_key = (ekey, str(bi) if bi is not None else bkey)
+        detail = ci_total["breakdown"].setdefault(owner_key, dict(entity=ename, bureau=bname, consumed=zero))
+        detail["consumed"] += consumed
+        for g in (overall, ent, cell):
+            for key, val in (("current", current), ("consumable", consumable),
+                             ("consumed", consumed), ("available", available), ("hold", hold),
+                             ("pending", demand), ("shortage", shortage), ("covered", covered),
+                             ("potential_open", potential_open), ("remaining", remaining)):
+                g[key] += val
+            g["count"] += 1
+        if shortage > 0:
+            concentration = concentration_by_bureau.setdefault(owner_key, dict(entity=ename, bureau=bname, shortage=zero, details=[]))
+            concentration["shortage"] += shortage
+            concentration["details"].append(dict(budget_id=str(bid), commitment_item=ci_code or "—", commitment_name=ci_name or "", funds_center=("—" if scope == "CI_ONLY" else fc_code or "—"), shortage=shortage))
+            if bi is not None and bureau is not None:
+                affected.add((eid, bi))
+            else:
+                unassigned += shortage
+            action = ("Open Budget" if hold >= shortage else
+                      "Open Budget + Review" if hold > 0 else "Realokasi / Review")
+            priority.append(dict(budget_id=str(bid), entity=ename, bureau=bname,
+                                 budget_scope=scope or "—",
+                                 funds_center=("—" if scope == "CI_ONLY" else fc_code or "—"),
+                                 commitment_item=ci_code or "—", commitment_name=ci_name or "",
+                                 available=available, pending=pending, pending_requests=pending_requests, shortage=shortage,
+                                 hold=hold, action=action, deficit=deficit,
+                                 current=current, consumable=consumable, consumed=consumed,
+                                 potential_open=max(zero, min(shortage, hold)),
+                                 remaining_shortage=shortage-max(zero, min(shortage, hold)),
+                                 entity_key=ekey,
+                                 bureau_key=bkey))
+    entity_rows = sorted(entities.values(), key=lambda e: (-e["current"], e["label"].casefold()))
+    matrix = []
+    for bkey, name in sorted(bureau_labels.items(), key=lambda kv: kv[1].casefold()):
+        data = []
+        for e in entity_rows:
+            cell = cells.get((bkey, e["key"]))
+            if cell is not None:
+                cell.update(utilization=ratio(cell["consumed"], cell["consumable"]),
+                            absorption=ratio(cell["consumed"], cell["current"]))
+            data.append(cell)
+        matrix.append(dict(label=name, key=bkey, cells=data))
+    max_shortage = max((c["shortage"] for c in cells.values()), default=zero)
+    for e in entity_rows:
+        for key in ("covered", "potential_open", "remaining"):
+            e[key + "_pct"] = ratio(e[key], e["pending"])
+    priority.sort(key=lambda r: (-r["shortage"], r["entity"], r["bureau"], r["budget_id"]))
+    ranking = sorted((v for v in consumed_by_ci.values() if v["consumed"] > 0),
+                     key=lambda v: (-v["consumed"], v["code"]))[:20]
+    for item in ranking:
+        item["share"] = ratio(item["consumed"], overall["consumed"])
+        item["bar_pct"] = min(Decimal("100"), item["share"]) if item["share"] is not None else zero
+        item["breakdown"] = sorted(item["breakdown"].values(), key=lambda d: (-d["consumed"], d["entity"], d["bureau"]))
+    concentration = sorted(concentration_by_bureau.values(), key=lambda d: (-d["shortage"], d["entity"], d["bureau"]))
+    for item in concentration:
+        item["share"] = ratio(item["shortage"], overall["shortage"])
+        item["details"].sort(key=lambda d: (-d["shortage"], d["budget_id"]))
+    coverage_entities = sorted(entity_rows, key=lambda e: (-e["remaining"], -e["pending"], e["label"].casefold()))
+    largest = priority[0] if priority else None
+    if largest is not None:
+        largest["share"] = ratio(largest["shortage"], overall["shortage"])
+    return dict(has_data=bool(positions), pending=overall["pending"], shortage=overall["shortage"],
+                covered=overall["covered"], potential_open=overall["potential_open"],
+                remaining=overall["remaining"],
+                covered_pct=ratio(overall["covered"], overall["pending"]),
+                potential_open_pct=ratio(overall["potential_open"], overall["pending"]),
+                remaining_pct=ratio(overall["remaining"], overall["pending"]),
+                ranking=ranking, total_consumed=overall["consumed"], concentration=concentration, coverage_entities=coverage_entities,
+                shortage_pct=ratio(overall["shortage"], overall["pending"]), largest=largest,
+                other_shortage=overall["shortage"] - (largest["shortage"] if largest else zero),
+                movement=dict(open_count=None, reallocation_count=None, open_amount=None,
+                              reallocation_amount=None, open_bureaus=[], reallocation_bureaus=[]),
+                coverage=ratio(overall["covered"], overall["pending"]), impacted=len(affected),
+                risk_count=len(priority), entities=entity_rows, matrix=matrix,
+                priority=priority, max_shortage=max_shortage, unassigned=unassigned,
+                preexisting_deficit=preexisting_deficit)
+
+
+def build_pc_movement(rows):
+    """Jumlah Biro unik Entity+Biro penerima; volume alokasi bersumber dari Approved."""
+    groups = {"open": {}, "reallocation": {}}
+    for kind, entity_id, biro_id, entity, bureau, amount in rows:
+        if kind == "Open Budget":
+            group = groups["open"]
+        elif kind in ("Reallocation FC_CI", "Reallocation CI_Only"):
+            group = groups["reallocation"]
+        else:
+            continue
+        if entity_id is None or biro_id is None or not bureau or amount is None or amount <= 0:
+            continue
+        key = (entity_id, biro_id)
+        item = group.setdefault(key, dict(label=f"{entity or 'Entity ' + str(entity_id)} · {bureau}", amount=Decimal("0")))
+        item["amount"] += Decimal(str(amount))
+    result = {}
+    for kind, group in groups.items():
+        result[kind + "_count"] = len(group)
+        result[kind + "_amount"] = sum((r["amount"] for r in group.values()), Decimal("0"))
+        result[kind + "_bureaus"] = sorted(group.values(), key=lambda r: (-r["amount"], r["label"]))
+    return result
+
+
+def get_budget_performance_control(year, entity_id="all", biro_id="all", scope="all", fc="all", ci="all"):
+    """Snapshot posisi + Pending Demand valid; filter mengikuti pemilik anggaran."""
+    conn = get_db_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+                WITH positions AS (
+                    SELECT bm.budget_id, bm.entity_id, bm.biro_id, bm.budget_scope,
+                           bm.funds_center_id, bm.commitment_item_id,
+                           bm.current_budget, bm.consumable_budget, bm.consumed_budget,
+                           bm.available_amount
+                    FROM public.budget_master bm
+                    WHERE bm.budget_year = %s
+                      AND (%s = 'all' OR bm.entity_id::text = %s)
+                      AND (%s = 'all' OR bm.biro_id::text = %s)
+                      AND (%s = 'all' OR bm.budget_scope = %s)
+                      AND (%s = 'all' OR bm.funds_center_id::text = %s)
+                      AND (%s = 'all' OR bm.commitment_item_id::text = %s)
+                ), demand AS (
+                    SELECT br.budget_id, SUM(br.request_amount) AS pending, COUNT(DISTINCT br.request_id) AS pending_requests
+                    FROM public.budget_request br
+                    JOIN positions p ON p.budget_id = br.budget_id
+                    WHERE br.request_status = 'Pending' AND br.mapping_status = 'Oke'
+                    GROUP BY br.budget_id
+                )
+                SELECT p.budget_id, p.entity_id, p.biro_id, ue.unit_entity, b.biro_name,
+                       p.budget_scope, fc.funds_center_code, ci.commitment_item_code,
+                       ci.commitment_item_name, p.current_budget, p.consumable_budget,
+                       p.consumed_budget, p.available_amount, COALESCE(d.pending, 0), COALESCE(d.pending_requests, 0)
+                FROM positions p
+                LEFT JOIN demand d ON d.budget_id = p.budget_id
+                LEFT JOIN public.unit_entity ue ON ue.entity_id = p.entity_id
+                LEFT JOIN public.biro b ON b.biro_id = p.biro_id AND b.entity_id = p.entity_id
+                LEFT JOIN public.funds_center fc ON fc.funds_center_id = p.funds_center_id
+                LEFT JOIN public.commitment_item ci ON ci.commitment_item_id = p.commitment_item_id
+                ORDER BY p.budget_id
+            """, (year, entity_id, entity_id, biro_id, biro_id, scope, scope, fc, fc, ci, ci))
+            result = build_budget_performance_control(cur.fetchall())
+            try:
+                # Penerima = pemilik target_budget_id, bukan donor atau Biro pengusul.
+                # Filter tahun/scope/entity/FC/CI/Biro mengikuti budget target.
+                cur.execute("""
+                    SELECT ba.allocation_type, t.entity_id, t.biro_id, ue.unit_entity,
+                           b.biro_name, SUM(ba.amount)
+                    FROM public.budget_allocation ba
+                    JOIN public.budget_request br ON br.request_id = ba.request_id
+                    JOIN public.budget_master t ON t.budget_id = ba.target_budget_id
+                    JOIN public.biro b ON b.biro_id = t.biro_id AND b.entity_id = t.entity_id
+                    LEFT JOIN public.unit_entity ue ON ue.entity_id = t.entity_id
+                    WHERE br.request_status = 'Approved'
+                      AND ba.amount > 0
+                      AND ba.allocation_type IN ('Open Budget', 'Reallocation FC_CI', 'Reallocation CI_Only')
+                      AND t.budget_year = %s
+                      AND (%s = 'all' OR t.entity_id::text = %s)
+                      AND (%s = 'all' OR t.biro_id::text = %s)
+                      AND (%s = 'all' OR t.budget_scope = %s)
+                      AND (%s = 'all' OR t.funds_center_id::text = %s)
+                      AND (%s = 'all' OR t.commitment_item_id::text = %s)
+                    GROUP BY ba.allocation_type, t.entity_id, t.biro_id, ue.unit_entity, b.biro_name
+                """, (year, entity_id, entity_id, biro_id, biro_id, scope, scope, fc, fc, ci, ci))
+                result["movement"] = build_pc_movement(cur.fetchall())
+            except psycopg2.Error:
+                app.logger.exception("Gagal membaca Biro penerima alokasi untuk Performance & Control")
+            return result
+    finally:
+        conn.close()
+
+
 def get_executive_overview(year, entity_id, biro_id, scope="all", fc="all", ci="all", include_trend=True):
     from zoneinfo import ZoneInfo
     from collections import defaultdict
@@ -2218,7 +2437,7 @@ def dashboard():
                 selected_biro = "all"
 
             active_tab = request.args.get("tab", "overview")
-            if active_tab == "anggaran":
+            if active_tab in ("anggaran", "risk"):
                 active_tab = "performance"
             if active_tab not in ("overview", "performance", "realization", "risk", "approval", "movement", "planning", "reconciliation"):
                 active_tab = "overview"
@@ -2242,6 +2461,11 @@ def dashboard():
                                        selected_scope, selected_fc, selected_ci,
                                        include_trend=(active_tab == "realization"))
                 if active_tab in ("overview", "risk", "realization") else None
+            )
+            performance_control = (
+                get_budget_performance_control(selected_year, selected_entity, selected_biro,
+                                               selected_scope, selected_fc, selected_ci)
+                if active_tab == "performance" else None
             )
             budget_overview = None
             if active_tab == "overview":
@@ -2277,6 +2501,7 @@ def dashboard():
                 # Data dashboard
                 active_tab=active_tab,
                 budget_overview=budget_overview,
+                performance_control=performance_control,
                 executive=executive,
                 approval_monitor=approval_monitor,
                 summary=dashboard_data["summary"],

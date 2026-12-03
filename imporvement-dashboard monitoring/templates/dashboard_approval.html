@@ -2771,11 +2771,345 @@
   .approval-dashboard .exec-tab{flex:1 1 auto;padding:10px 10px}
 }
 
+/* Performance & Control — scoped, follows Budget Overview styling. */
+.approval-dashboard.pc-page .dashboard-inner{max-width:1606px}
+.approval-dashboard.pc-page .reference-page-header .section-caption{margin:6px 0 0;color:#8b94a1;font-size:12px!important;line-height:1.5}
+.approval-dashboard.pc-page .bo-subtitle-name{font-weight:750;color:#344054}
+.approval-dashboard.pc-page .exec-filter>summary{min-width:138px;justify-content:space-between;gap:10px;border:1px solid #d6dee7;background:#fff;color:#344054;padding:10px 15px;border-radius:11px;font-size:14px;font-weight:700}
+#performanceControl{--pc-ink:#202c40;--pc-muted:#62738a;--pc-line:#dce3eb;--pc-blue:#2764bb;--pc-red:#cf173a;--pc-amber:#d5a23a;color:var(--pc-ink);display:grid;gap:12px;margin-top:12px;min-width:0;font-size:12px}
+#performanceControl *{box-sizing:border-box}
+#performanceControl .pc-card{background:#fff;border:1px solid var(--pc-line);border-radius:13px;min-width:0;padding:15px}
+#performanceControl h2{font-size:clamp(15px,1.05vw,20px);font-weight:750;margin:0 0 4px;color:var(--pc-ink);line-height:1.25}
+#performanceControl .pc-caption{color:var(--pc-muted);font-size:12px;line-height:1.35;margin:0 0 10px}
+#performanceControl .pc-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#performanceControl .pc-kpi{border-left:3px solid var(--accent);padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+#performanceControl .pc-kpi-label{font-weight:750;color:var(--pc-muted);font-size:12px}
+#performanceControl .pc-kpi strong{font-size:clamp(20px,1.65vw,30px);font-weight:800;line-height:1.15;color:var(--accent);font-variant-numeric:tabular-nums}
+#performanceControl .pc-kpi small{color:var(--pc-muted);font-size:11px;line-height:1.3}
+#performanceControl .pc-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;align-items:stretch}
+#performanceControl .pc-controls{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 8px}
+#performanceControl .pc-mode{border:1px solid var(--pc-line);border-radius:6px;background:#f7f9fb;color:#62738a;font-size:11px;font-weight:700;padding:6px 10px;cursor:pointer}
+#performanceControl .pc-mode[aria-pressed=true]{background:#e6effa;border-color:#b9d0ec;color:var(--pc-blue)}
+#performanceControl .pc-scroll{overflow:auto;max-width:100%;max-height:300px}
+#performanceControl .pc-matrix{border-collapse:separate;border-spacing:3px;width:100%;font-variant-numeric:tabular-nums;min-width:440px}
+#performanceControl .pc-matrix thead th{position:sticky;top:0;background:white;z-index:1;font-size:10px;color:var(--pc-muted);text-align:center;line-height:1.15;padding:4px}
+#performanceControl .pc-matrix tbody th{font-weight:700;font-size:11px;min-width:100px;text-align:left;line-height:1.2;max-width:175px}
+#performanceControl .pc-matrix td{min-width:48px;text-align:center;padding:0}
+#performanceControl .pc-cell,#performanceControl .pc-na{display:block;width:100%;min-height:29px;border:0;border-radius:4px;padding:5px 3px;text-align:center;font-size:11px;line-height:1.25;font-weight:750;white-space:nowrap;background:#e9eff6;color:#213b5b}
+#performanceControl .pc-cell{cursor:pointer}
+#performanceControl .pc-cell:hover{outline:2px solid #8195ad;outline-offset:-2px}
+#performanceControl .pc-na{background:#eef0f3;color:#8490a0;font-weight:500}
+#performanceControl .pc-scale{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:8px;font-size:10px;color:var(--pc-muted)}
+#performanceControl .pc-scale i{width:18px;height:8px;border-radius:2px;background:var(--scale-color)}
+#performanceControl .pc-legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;text-align:center;color:var(--pc-muted);font-size:10px;margin:0 0 9px}
+#performanceControl .pc-swatch{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;background:var(--c)}
+#performanceControl .pc-chart{display:flex;flex-direction:column;gap:4px;max-height:300px;overflow:auto}
+#performanceControl .pc-chart-row{padding:6px 7px;border-bottom:1px solid var(--pc-line);min-width:0}
+#performanceControl .pc-chart-row:nth-child(even){background:#f4f6f8;border-radius:4px}
+#performanceControl .pc-chart-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:750;margin-bottom:5px}
+#performanceControl .pc-bar{height:20px;display:flex;overflow:hidden;border-radius:4px;background:#eef0f3}
+#performanceControl .pc-segment{border:0;padding:0;background:var(--c);color:white;font-size:10px;min-width:0;font-weight:750;overflow:hidden;white-space:nowrap;cursor:pointer}
+#performanceControl .pc-no-demand{font-size:10px;color:var(--pc-muted);width:100%;text-align:center;line-height:20px}
+#performanceControl .pc-shares{display:flex;justify-content:flex-end;gap:9px;font-size:10px;font-weight:700;margin-top:3px}
+#performanceControl .pc-search{min-width:170px;border:1px solid var(--pc-line);border-radius:7px;font-size:12px;padding:7px 10px;max-width:100%}
+#performanceControl .pc-priority-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#performanceControl .pc-priority-head .pc-caption{margin:0 0 6px}
+#performanceControl .pc-priority-scroll{max-height:250px;overflow:auto;margin-top:4px}
+#performanceControl .pc-table{width:100%;min-width:960px;border-collapse:separate;border-spacing:0;font-size:11px;font-variant-numeric:tabular-nums}
+#performanceControl .pc-table th,#performanceControl .pc-table td{text-align:center;padding:6px;border-bottom:1px solid var(--pc-line);vertical-align:middle;line-height:1.25}
+#performanceControl .pc-table th{background:#eaf0f4;color:var(--pc-muted);position:sticky;top:0;z-index:1;font-weight:750}
+#performanceControl .pc-table tbody tr:nth-child(even){background:#f4f6f8}
+#performanceControl .pc-table small{display:block;color:var(--pc-muted);font-size:10px}
+#performanceControl .pc-table .pc-red{font-weight:750;color:var(--pc-red)}
+#performanceControl .pc-action{display:inline-block;padding:4px 6px;border-radius:5px;font-weight:700;font-size:10px;white-space:normal;color:#9b6510;background:#fff3d8}
+#performanceControl .pc-action.open{color:#245caa;background:#e6effa}
+#performanceControl .pc-action.review{color:#a71532;background:#ffe9ee}
+#performanceControl .pc-foot{font-size:11px;color:var(--pc-muted);margin:6px 0 0}
+#performanceControl .pc-empty{padding:14px;text-align:center;color:var(--pc-muted);background:#f5f7f9;border-radius:5px}
+#performanceControl .pc-dialog{border:1px solid var(--pc-line);border-radius:12px;padding:18px;max-width:calc(100vw - 24px);width:430px;color:var(--pc-ink);box-shadow:0 10px 40px #18284130}
+#performanceControl .pc-dialog::backdrop{background:#17243b55}
+#performanceControl .pc-dialog-head{display:flex;justify-content:space-between;align-items:start;gap:8px}
+#performanceControl .pc-close{border:0;background:#edf1f5;border-radius:5px;padding:5px 10px;font-size:14px;cursor:pointer}
+#performanceControl .pc-dialog dl{margin:10px 0 0}
+#performanceControl .pc-dialog dl div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--pc-line);padding:6px 0}
+#performanceControl .pc-dialog dt{color:var(--pc-muted);font-weight:500}
+#performanceControl .pc-dialog dd{margin:0;font-weight:750;text-align:right}
+#performanceControl [hidden]{display:none!important}
+#performanceControl button:focus-visible{outline:2px solid var(--pc-blue);outline-offset:2px}
+@media(min-width:1281px){.approval-dashboard.pc-page .dashboard-content{padding-top:10px!important;padding-bottom:14px!important}.approval-dashboard.pc-page .dashboard-inner>.reference-page-header{margin-bottom:8px!important}}
+@media(max-width:1100px){ #performanceControl .pc-grid{grid-template-columns:1fr}#performanceControl .pc-scroll,#performanceControl .pc-chart{max-height:360px}}
+@media(max-width:650px){ #performanceControl .pc-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#performanceControl .pc-card{padding:12px}}
+
+/* Performance & Control V2 — approved desktop mockup, scoped only to page 02. */
+#performanceControl{gap:10px;margin-top:10px}
+#performanceControl .pc-card{padding:12px 15px;border-radius:11px}
+#performanceControl .pc-kpi{padding:10px 13px;min-height:90px;gap:4px}
+#performanceControl .pc-kpi strong{font-size:clamp(22px,1.6vw,30px)}
+#performanceControl .pc-kpi small{font-size:11px}
+#performanceControl .pc-kpi-action{border:0;background:none;padding:0;cursor:pointer;text-align:left;align-self:flex-start;font:inherit;color:var(--accent)}
+#performanceControl .pc-kpi-action:hover{text-decoration:underline}
+#performanceControl .pc-grid{grid-template-columns:minmax(0,62fr) minmax(0,38fr);gap:10px}
+#performanceControl .pc-risk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#performanceControl .pc-card h2{font-size:clamp(16px,1.03vw,20px)}
+#performanceControl .pc-caption{font-size:12px;margin-bottom:9px}
+#performanceControl .pc-controls{align-items:center;margin-bottom:5px}
+#performanceControl .pc-controls .pc-search{margin-left:auto;min-width:140px;max-width:180px;padding:5px 8px;font-size:11px}
+#performanceControl .pc-scroll{max-height:none;overflow:auto}
+#performanceControl .pc-matrix{min-width:570px;border-spacing:3px 2px}
+#performanceControl .pc-matrix tbody th{width:30%;max-width:230px;min-width:150px;padding:2px 5px;font-size:11px;overflow-wrap:anywhere}
+#performanceControl .pc-matrix tbody tr:nth-child(even){background:#f6f8fa}
+#performanceControl .pc-matrix thead th{font-size:11px}
+#performanceControl .pc-cell,#performanceControl .pc-na{min-height:27px;padding:5px 4px;font-size:11px}
+#performanceControl .pc-na{background:transparent;color:#a7b2bf}
+#performanceControl .pc-matrix-footer{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:6px}
+#performanceControl .pc-matrix-footer .pc-scale{margin-top:0}
+#performanceControl .pc-pager{display:flex;gap:5px;align-items:center;color:var(--pc-muted);font-size:11px;white-space:nowrap}
+#performanceControl .pc-pager button{border:1px solid var(--pc-line);background:#fff;color:var(--pc-blue);padding:2px 8px;border-radius:4px;font-weight:700;cursor:pointer}
+#performanceControl .pc-pager button:disabled{opacity:.35;cursor:default}
+#performanceControl .pc-ranked{display:grid;gap:10px}
+#performanceControl .pc-rank-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:5px}
+#performanceControl .pc-rank-label{font-weight:700;overflow-wrap:anywhere;min-width:0}
+#performanceControl .pc-rank-value{font-weight:750;color:var(--pc-blue);white-space:nowrap}
+#performanceControl .pc-rank-track{height:12px;border-radius:4px;background:#eaf0f6;overflow:hidden}
+#performanceControl .pc-rank-fill{height:100%;background:var(--pc-blue);border-radius:4px}
+#performanceControl .pc-risk-heading{display:flex;align-items:start;justify-content:space-between;gap:8px}
+#performanceControl .pc-risk-total{font-size:clamp(19px,1.35vw,25px);font-weight:800;white-space:nowrap;line-height:1.2}
+#performanceControl .pc-coverage-bar{height:29px;margin:4px 0 8px}
+#performanceControl .pc-cover-legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
+#performanceControl .pc-cover-legend button{border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:0;color:var(--pc-muted);font-size:11px}
+#performanceControl .pc-cover-legend button strong{font-size:15px}
+#performanceControl .pc-risk-track{height:13px;border-radius:4px;background:#f6e6ea;overflow:hidden;margin:5px 0 8px}
+#performanceControl .pc-risk-track>span{display:block;height:100%;background:var(--pc-red);border-radius:4px}
+#performanceControl .pc-risk-line{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px}
+#performanceControl .pc-risk-line span:first-child{min-width:0;overflow-wrap:anywhere}
+#performanceControl .pc-risk-line strong{white-space:nowrap;color:var(--pc-red)}
+#performanceControl .pc-risk-note{font-size:11px;color:var(--pc-muted);margin:0}
+#performanceControl .pc-priority-scroll{max-height:none;overflow:auto}
+#performanceControl .pc-table{min-width:720px;font-size:12px}
+#performanceControl .pc-table th,#performanceControl .pc-table td{padding:5px 8px}
+#performanceControl .pc-table th:nth-child(-n+2),#performanceControl .pc-table td:nth-child(-n+2){text-align:left}
+#performanceControl .pc-table td:nth-child(1){width:20%}
+#performanceControl .pc-table td:nth-child(2){width:26%}
+#performanceControl .pc-table .pc-priority-row:hover{background:#edf3fa;cursor:pointer}
+#performanceControl .pc-priority-detail{border:0;background:transparent;cursor:pointer;color:var(--pc-ink);font:inherit;text-align:left;padding:0}
+#performanceControl .pc-priority-detail:hover{text-decoration:underline}
+#performanceControl .pc-table small{font-size:11px}
+#performanceControl .pc-priority-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px}
+#performanceControl .pc-dialog{max-height:85vh;overflow-y:auto}
+@media(max-width:1050px){ #performanceControl .pc-grid,#performanceControl .pc-risk-grid{grid-template-columns:1fr}}
+@media(max-height:850px) and (min-width:1100px){ #performanceControl .pc-card{padding:9px 12px}#performanceControl .pc-kpi{min-height:78px}#performanceControl .pc-kpi strong{font-size:22px}#performanceControl .pc-ranked{gap:7px}#performanceControl .pc-cell,#performanceControl .pc-na{min-height:23px;padding:3px 4px}#performanceControl .pc-caption{margin-bottom:6px}}
+
+.approval-dashboard.pc-page .reference-page-header .section-title{font-size:clamp(23px,1.65vw,31px);color:#202c40;line-height:1.25}
+@media(min-width:1281px){.approval-dashboard.pc-page .reference-page-header .section-title{font-size:clamp(21px,1.35vw,26px)}}
+
+/* Performance & Control V3 — aligned pairs and scrollable matrix. */
+#performanceControl{gap:12px}
+#performanceControl .pc-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
+  grid-template-areas:"matrix coverage" "matrix concentration" "ranking priority";
+  grid-template-rows:minmax(160px,auto) minmax(135px,auto) auto;
+}
+#performanceControl .pc-matrix-card{grid-area:matrix;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+#performanceControl .pc-coverage-card{grid-area:coverage}
+#performanceControl .pc-concentration-card{grid-area:concentration}
+#performanceControl .pc-ranking-card{grid-area:ranking}
+#performanceControl .pc-priority-card{grid-area:priority;display:flex;flex-direction:column;min-width:0}
+#performanceControl .pc-scroll{flex:1 1 0;height:0;min-height:140px;max-height:none;overflow:auto;scrollbar-width:thin}
+#performanceControl .pc-matrix{min-width:480px}
+#performanceControl .pc-matrix tbody th{min-width:110px;width:29%;max-width:180px}
+#performanceControl .pc-matrix-footer{flex-shrink:0}
+#performanceControl .pc-controls{flex-shrink:0}
+#performanceControl .pc-card{border-radius:12px;padding:14px 16px}
+#performanceControl .pc-kpis{gap:12px}
+#performanceControl .pc-kpi{border:1px solid #e2e6ec;background:#fff;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:14px 15px;min-height:96px}
+#performanceControl .pc-kpi-icon{display:grid;place-items:center;background:#fdf0f1;color:#df202e;width:44px;height:44px;border-radius:11px;flex:0 0 44px;font-size:22px;line-height:1}
+#performanceControl .pc-kpi-info{display:flex;flex-direction:column;gap:3px;min-width:0}
+#performanceControl .pc-kpi-label{font-size:12px;font-weight:700;color:#7b8491}
+#performanceControl .pc-kpi strong{font-size:clamp(20px,1.5vw,28px);font-weight:800;color:var(--pc-ink);line-height:1.15;letter-spacing:-.035em}
+#performanceControl .pc-kpi small{font-size:10px;line-height:1.3;color:#738094}
+#performanceControl .pc-kpi-action{color:var(--pc-ink)}
+#performanceControl .pc-priority-scroll{flex:1;max-height:245px;overflow:auto;scrollbar-width:thin}
+#performanceControl .pc-table{min-width:560px;font-size:11px;table-layout:auto}
+#performanceControl .pc-table th,#performanceControl .pc-table td{padding:5px;line-height:1.2}
+#performanceControl .pc-table small{font-size:10px;overflow-wrap:anywhere}
+#performanceControl .pc-table th:nth-child(1),#performanceControl .pc-table td:nth-child(1){width:20%}
+#performanceControl .pc-table th:nth-child(2),#performanceControl .pc-table td:nth-child(2){width:24%}
+#performanceControl .pc-priority-footer{margin-top:auto;padding-top:8px}
+#performanceControl .pc-ranked{gap:9px}
+@media(max-width:1100px){
+  #performanceControl .pc-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"matrix" "coverage" "concentration" "ranking" "priority";grid-template-rows:auto}
+  #performanceControl .pc-scroll{height:auto;min-height:0;max-height:380px;flex:auto}
+  #performanceControl .pc-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:650px){
+  #performanceControl .pc-card{padding:12px}
+  #performanceControl .pc-kpi{padding:11px;gap:8px;min-height:88px}
+  #performanceControl .pc-kpi-icon{width:34px;height:34px;flex-basis:34px;font-size:18px}
+  #performanceControl .pc-kpi strong{font-size:20px}
+}
+@media(max-width:380px){ #performanceControl .pc-kpis{grid-template-columns:1fr}}
+
+/* Performance & Control — agreed final layout. All rules scoped to this page. */
+#performanceControl .pc-kpis{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:stretch;gap:12px}
+#performanceControl .pc-kpi-group{min-width:0;container-type:inline-size;display:flex;flex-direction:column}
+#performanceControl .pc-kpi-group .pc-caption{margin-bottom:8px}
+#performanceControl .pc-kpi-items{display:grid;flex:1;gap:7px;align-items:stretch}
+#performanceControl .pc-sufficiency .pc-kpi-items{grid-template-columns:repeat(3,minmax(0,1fr))}
+#performanceControl .pc-adjustment .pc-kpi-items{grid-template-columns:repeat(2,minmax(0,1fr))}
+#performanceControl .pc-kpi{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-height:75px;padding:8px 9px;background:#f7f8fa;border:1px solid var(--pc-line);border-radius:7px;min-width:0}
+#performanceControl .pc-kpi-label{font-size:clamp(9px,1.95cqw,12px);white-space:nowrap;line-height:1.3;color:#667085}
+#performanceControl .pc-kpi-label i{color:#cf173a;font-size:12px}
+#performanceControl .pc-kpi strong{font-size:clamp(15px,3.15cqw,25px);white-space:nowrap;line-height:1.15;letter-spacing:-.025em}
+#performanceControl .pc-adjustment .pc-kpi strong{font-size:clamp(16px,4.8cqw,25px)}
+#performanceControl .pc-kpi-pct{font-size:.72em;letter-spacing:0}
+#performanceControl .pc-kpi small{font-size:clamp(8px,1.5cqw,11px);white-space:nowrap;line-height:1.3}
+#performanceControl .pc-adjustment .pc-kpi small{font-size:clamp(8px,2.15cqw,11px)}
+#performanceControl .pc-blue{color:#2764bb}
+#performanceControl .pc-red{color:#cf173a}
+#performanceControl .pc-kpi strong.pc-blue{color:#2764bb}
+#performanceControl .pc-kpi strong.pc-red{color:#cf173a}
+#performanceControl .pc-kpi-action{align-self:flex-start}
+#performanceControl .pc-grid{grid-template-rows:auto auto auto;align-items:stretch}
+#performanceControl .pc-coverage-card,#performanceControl .pc-concentration-card,#performanceControl .pc-ranking-card,#performanceControl .pc-priority-card{display:flex;flex-direction:column;min-width:0;min-height:0}
+#performanceControl .pc-panel-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:3px 8px;flex-shrink:0;margin-bottom:8px}
+#performanceControl .pc-panel-title{flex:1 1 175px;min-width:0}
+#performanceControl .pc-panel-title .pc-caption{margin-bottom:0}
+#performanceControl .pc-panel-options{flex:0 1 auto;min-width:0;max-width:100%;margin-left:auto;text-align:right}
+#performanceControl .pc-controls,#performanceControl .pc-top-controls{display:flex;justify-content:flex-end;gap:4px;flex-wrap:wrap;margin:0 0 4px}
+#performanceControl .pc-mode{border:1px solid var(--pc-line);border-radius:6px;background:#fff;color:#667085;font-size:10px;font-weight:700;padding:5px 8px;cursor:pointer;white-space:nowrap}
+#performanceControl .pc-mode[aria-pressed=true]{background:#fce9ed;border-color:#f4c3ce;color:#cf173a}
+#performanceControl .pc-mode-note{color:var(--pc-muted);font-size:10px;line-height:1.3;margin:0}
+#performanceControl .pc-matrix{table-layout:fixed;width:100%;min-width:calc(145px + var(--pc-entity-count)*52px);border-spacing:3px 3px}
+#performanceControl .pc-matrix-bureau{width:29%}
+#performanceControl .pc-matrix tbody th{width:auto;min-width:0;max-width:none;line-height:1.2;overflow-wrap:anywhere;padding:2px 4px;font-size:10px}
+#performanceControl .pc-matrix td{min-width:0;padding:0;vertical-align:middle}
+#performanceControl .pc-matrix thead th{font-size:10px;overflow-wrap:anywhere;padding:4px 1px}
+#performanceControl .pc-cell,#performanceControl .pc-na{width:100%;height:28px;min-height:28px;max-height:28px;padding:0 2px;display:flex;align-items:center;justify-content:center;white-space:nowrap;font-size:10px;line-height:1;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+#performanceControl .pc-na{background:#e9edf2;color:#8490a0}
+#performanceControl .pc-matrix-footer{gap:5px;align-items:center}
+#performanceControl .pc-unavailable{color:var(--pc-muted);font-size:10px;display:flex;align-items:center;gap:4px}
+#performanceControl .pc-unavailable i{background:#e9edf2;width:18px;height:10px;border-radius:2px}
+#performanceControl .pc-scale{gap:3px;flex-wrap:wrap}
+#performanceControl .pc-entity-legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;gap:3px;margin-bottom:6px;font-size:10px;color:var(--pc-muted)}
+#performanceControl .pc-entity-legend span{display:flex;align-items:center;justify-content:center;gap:3px}
+#performanceControl .pc-entity-legend .pc-swatch{margin:0;flex:0 0 8px}
+#performanceControl .pc-coverage-rows{max-height:245px;overflow:auto;scrollbar-width:thin}
+#performanceControl .pc-entity-coverage{display:grid;grid-template-columns:minmax(95px,27%) minmax(0,1fr) minmax(110px,17%);gap:6px;align-items:center;padding:4px 5px;min-width:0;border-bottom:1px solid #edf0f4;font-size:10px}
+#performanceControl .pc-entity-coverage:nth-child(even),#performanceControl .pc-rank-item:nth-child(even),#performanceControl .pc-concentration-item:nth-child(even){background:#f4f6f8;border-radius:4px}
+#performanceControl .pc-owner{font-size:10px;font-weight:700;overflow-wrap:anywhere;line-height:1.2}
+#performanceControl .pc-owner small{color:var(--pc-muted);font-weight:500}
+#performanceControl .pc-concentration-item .pc-owner{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;white-space:normal}
+#performanceControl .pc-concentration-item .pc-owner small{display:block;font-size:9px;line-height:1.2}
+#performanceControl .pc-entity-coverage-chart{min-width:0}
+#performanceControl .pc-entity-coverage .pc-bar{height:15px;border-radius:3px}
+#performanceControl .pc-entity-coverage .pc-no-demand{line-height:15px;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#performanceControl .pc-entity-coverage .pc-segment{font-size:9px;line-height:1;flex-shrink:0}
+#performanceControl .pc-coverage-shares{display:flex;justify-content:flex-end;gap:8px;margin-top:2px}
+#performanceControl .pc-coverage-shares button{border:0;background:transparent;padding:0;cursor:pointer;font-size:9px;font-weight:700;white-space:nowrap}
+#performanceControl .pc-rp-align{display:flex;justify-content:flex-start;align-items:center;gap:1px;font-size:10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#performanceControl .pc-rp-align strong{text-align:left}
+#performanceControl .pc-coverage-rows,#performanceControl .pc-concentration-rows{scrollbar-gutter:stable}
+#performanceControl .pc-rp-align>span{flex:0 0 auto}
+#performanceControl .pc-concentration-rows{height:150px;max-height:150px;overflow:auto;scrollbar-width:thin;flex:0 0 150px}
+#performanceControl .pc-concentration-item{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr) minmax(110px,17%);gap:6px;align-items:center;padding:5px;border:0;background:transparent;width:100%;text-align:left;font:inherit;color:var(--pc-ink);cursor:pointer}
+#performanceControl .pc-concentration-item .pc-risk-track{margin:0;height:11px}
+#performanceControl .pc-concentration-item strong{font-size:10px}
+#performanceControl .pc-concentration-item{height:20%;min-height:25px;box-sizing:border-box;padding:2px 5px}
+#performanceControl .pc-concentration-item .pc-owner{gap:0;overflow:hidden}
+#performanceControl .pc-concentration-item .pc-owner>span,#performanceControl .pc-concentration-item .pc-owner>small{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#performanceControl .pc-concentration-placeholder{cursor:default;pointer-events:none}
+#performanceControl .pc-concentration-card .pc-panel-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;margin-bottom:3px}
+#performanceControl .pc-concentration-card .pc-panel-head h2,#performanceControl .pc-concentration-card .pc-top-controls{margin:0}
+#performanceControl .pc-concentration-card .pc-total-footer strong{color:var(--pc-ink)}
+@media(max-width:620px){
+  #performanceControl .pc-concentration-card .pc-panel-head{grid-template-columns:minmax(0,1fr)}
+}
+#performanceControl .pc-nowrap{white-space:nowrap}
+#performanceControl .pc-total-footer{display:flex;justify-content:space-between;align-items:center;gap:5px;border-top:1px solid var(--pc-line);padding-top:7px;margin-top:7px;font-size:11px;color:var(--pc-muted)}
+#performanceControl .pc-total-footer strong{white-space:nowrap;font-size:14px}
+#performanceControl .pc-ranking-card,#performanceControl .pc-priority-card{height:335px;overflow:hidden}
+#performanceControl .pc-ranked,#performanceControl .pc-priority-scroll{display:block;overflow:auto;scrollbar-width:thin;flex:1 1 0;min-height:0;height:auto;max-height:none}
+#performanceControl .pc-ranked{scrollbar-gutter:stable}
+#performanceControl .pc-rank-item{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr) minmax(110px,17%);gap:6px;align-items:center;box-sizing:border-box;width:100%;height:20%;min-height:25px;border:0;background:transparent;color:var(--pc-ink);font:inherit;text-align:left;padding:2px 5px;margin:0;cursor:pointer}
+#performanceControl .pc-rank-item .pc-rank-label{font-size:10px;font-weight:700;line-height:1.2;min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+#performanceControl .pc-rank-item .pc-rp-align strong{font-size:10px;font-weight:700}
+#performanceControl .pc-rank-track{display:block;height:11px;min-width:0;margin:0}
+#performanceControl .pc-rank-fill{display:block;height:100%}
+#performanceControl .pc-ranking-card .pc-total-footer strong{color:var(--pc-ink)}
+#performanceControl .pc-table{min-width:525px;table-layout:fixed;font-size:10px}
+#performanceControl .pc-table th,#performanceControl .pc-table td,#performanceControl .pc-table th:nth-child(-n+2),#performanceControl .pc-table td:nth-child(-n+2){text-align:center;padding:5px 3px;overflow-wrap:anywhere}
+#performanceControl .pc-table th:nth-child(1),#performanceControl .pc-table td:nth-child(1){width:19%}
+#performanceControl .pc-table th:nth-child(2),#performanceControl .pc-table td:nth-child(2){width:22%}
+#performanceControl .pc-table th:nth-child(6),#performanceControl .pc-table td:nth-child(6){width:19%}
+#performanceControl .pc-table .pc-priority-detail{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;text-align:center;white-space:normal;overflow-wrap:anywhere}
+#performanceControl .pc-table small{font-size:9px}
+#performanceControl .pc-action{font-size:9px;padding:4px}
+#performanceControl .pc-priority-card .pc-foot{font-size:10px;flex-shrink:0}
+#performanceControl .pc-detail-list:hover{background:#edf3fa}
+@media(min-width:1101px){ #performanceControl .pc-matrix-card{min-height:365px}}
+@media(max-width:1100px){
+  #performanceControl .pc-kpis{grid-template-columns:1fr}
+  #performanceControl .pc-kpi strong{font-size:clamp(16px,3.15cqw,25px)}
+  #performanceControl .pc-ranking-card,#performanceControl .pc-priority-card{height:335px}
+}
+@media(max-width:620px){
+  #performanceControl .pc-sufficiency .pc-kpi-items{grid-template-columns:1fr}
+  #performanceControl .pc-kpi small,#performanceControl .pc-kpi-label{font-size:11px;white-space:normal}
+  #performanceControl .pc-kpi strong{font-size:20px;white-space:normal}
+  #performanceControl .pc-entity-legend{font-size:9px}
+  #performanceControl .pc-entity-coverage{grid-template-columns:minmax(68px,25%) minmax(0,1fr) 110px}
+  #performanceControl .pc-concentration-item,#performanceControl .pc-rank-item{grid-template-columns:minmax(0,38%) minmax(0,1fr) 110px}
+}
+
+
+/* Performance & Control — same compact density as Budget Overview, viewport-fit desktop. */
+#performanceControl .pc-coverage-summary{border:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer;width:100%}
+#performanceControl .pc-coverage-summary:hover strong{text-decoration:underline}
+#performanceControl .pc-coverage-summary:focus-visible{outline:2px solid var(--pc-blue);outline-offset:2px;border-radius:3px}
+@media(min-width:1101px){
+  #performanceControl.pc-fit{display:flex;flex-direction:column;gap:8px;margin-top:8px;height:var(--pc-fit-height);min-height:0}
+  #performanceControl.pc-fit>.pc-kpis{flex:0 0 auto;gap:8px}
+  #performanceControl.pc-fit>.pc-empty{flex:0 0 auto;padding:5px}
+  #performanceControl.pc-fit>.pc-grid{flex:1 1 0;min-height:0;gap:8px;grid-template-rows:minmax(0,.94fr) minmax(205px,1.05fr) minmax(0,1.11fr)}
+  #performanceControl.pc-fit .pc-card{padding:9px 12px;border-radius:11px;min-width:0;min-height:0}
+  #performanceControl.pc-fit .pc-card h2{font-size:clamp(14px,.97vw,17px);line-height:1.2;margin:0 0 3px}
+  #performanceControl.pc-fit .pc-caption{font-size:11px;line-height:1.2;margin:0 0 6px}
+  #performanceControl.pc-fit .pc-kpi-items{gap:6px}
+  #performanceControl.pc-fit .pc-kpi{min-height:57px;padding:5px 8px;gap:2px}
+  #performanceControl.pc-fit .pc-kpi strong{font-size:clamp(15px,3.05cqw,23px)}
+  #performanceControl.pc-fit .pc-adjustment .pc-kpi strong{font-size:clamp(16px,4.5cqw,23px)}
+  #performanceControl.pc-fit .pc-panel-head{margin-bottom:5px;gap:2px 7px}
+  #performanceControl.pc-fit .pc-panel-title .pc-caption{margin-bottom:0}
+  #performanceControl.pc-fit .pc-mode{padding:4px 7px;font-size:10px}
+  #performanceControl.pc-fit .pc-mode-note{font-size:10px}
+  #performanceControl.pc-fit .pc-scroll{flex:1 1 0;min-height:0;height:0;max-height:none;overflow:auto}
+  #performanceControl.pc-fit .pc-matrix{border-spacing:3px 2px}
+  #performanceControl.pc-fit .pc-cell,#performanceControl.pc-fit .pc-na{height:22px;min-height:22px;max-height:22px}
+  #performanceControl.pc-fit .pc-matrix-footer{margin-top:3px}
+  #performanceControl.pc-fit .pc-coverage-card,#performanceControl.pc-fit .pc-concentration-card{overflow:hidden}
+  #performanceControl.pc-fit .pc-coverage-rows,#performanceControl.pc-fit .pc-concentration-rows{flex:1 1 0;min-height:0;max-height:none;overflow:auto;scrollbar-width:thin}
+  #performanceControl.pc-fit .pc-entity-legend{margin-bottom:3px;flex-shrink:0}
+  #performanceControl.pc-fit .pc-entity-coverage{padding:1px 5px;min-height:17px}
+  #performanceControl.pc-fit .pc-entity-coverage .pc-bar{height:14px}
+  #performanceControl.pc-fit .pc-entity-coverage .pc-no-demand{line-height:14px}
+  #performanceControl.pc-fit .pc-concentration-item{padding:1px 5px}
+  #performanceControl.pc-fit .pc-concentration-rows{min-height:125px}
+  #performanceControl.pc-fit .pc-concentration-card .pc-caption{margin-bottom:4px}
+  #performanceControl.pc-fit .pc-concentration-item .pc-owner{gap:0}
+  #performanceControl.pc-fit .pc-ranking-card,#performanceControl.pc-fit .pc-priority-card{height:auto;min-height:0}
+  #performanceControl.pc-fit .pc-ranked,#performanceControl.pc-fit .pc-priority-scroll{flex:1 1 0;min-height:0;max-height:none;overflow:auto}
+  #performanceControl.pc-fit .pc-rank-item{padding:1px 5px;margin:0}
+  #performanceControl.pc-fit .pc-total-footer{padding-top:4px;margin-top:4px;flex:0 0 auto}
+  #performanceControl.pc-fit .pc-table th,#performanceControl.pc-fit .pc-table td{padding:3px 3px}
+  #performanceControl.pc-fit .pc-table .pc-priority-detail{gap:1px}
+  #performanceControl.pc-fit .pc-priority-card .pc-foot{margin-top:3px}
+}
+
 </style>
 
 </head>
 
-<body class="approval-dashboard{% if active_tab=='overview' %} bo-page{% endif %}">
+<body class="approval-dashboard{% if active_tab=='overview' %} bo-page{% elif active_tab=='performance' %} pc-page{% endif %}">
 
 {% set approval_username = username | default('Approval', true) %}
 
@@ -2979,10 +3313,10 @@
 <div class="summary-header reference-page-header exec-page-header">
   <div class="summary-heading">
     <h1 class="section-title"><i class="bi bi-wallet2 section-title-icon"></i> Dashboard Planning &amp; Budgeting</h1>
-    <p class="section-caption">{% if active_tab=='overview' %}<strong class="bo-subtitle-name">Budget Overview</strong> · Kondisi Anggaran Perusahaan{% else %}Ringkasan kondisi anggaran dan prioritas manajemen{% endif %}</p>
+    <p class="section-caption">{% if active_tab=='overview' %}<strong class="bo-subtitle-name">Budget Overview</strong> · Kondisi Anggaran Perusahaan{% elif active_tab=='performance' %}<strong class="bo-subtitle-name">Performance &amp; Control</strong> · Kinerja dan Pengendalian Anggaran{% else %}Ringkasan kondisi anggaran dan prioritas manajemen{% endif %}</p>
   </div>
   <details class="exec-filter" id="dashboardFilterPopup">
-    <summary><i class="bi bi-funnel" aria-hidden="true"></i> <span>Filter</span> {% if active_tab!='overview' %}<span class="exec-filter-year">{{ selected_year }}</span> {% endif %}<i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+    <summary><i class="bi bi-funnel" aria-hidden="true"></i> <span>Filter</span> {% if active_tab not in ('overview','performance') %}<span class="exec-filter-year">{{ selected_year }}</span> {% endif %}<i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
     <form method="GET" action="{{ url_for('dashboard') }}" id="dashboardFilterForm" class="exec-filter-popup">
       <input type="hidden" name="tab" value="{{ active_tab }}">
       <div class="exec-filter-grid">
@@ -3004,7 +3338,7 @@
   <a class="exec-tab {% if active_tab==tab or (active_tab=='risk' and tab=='performance') %}active{% endif %}" href="{{ tab_url(tab) }}" {% if active_tab==tab or (active_tab=='risk' and tab=='performance') %}aria-current="page"{% endif %}><i class="bi {{ icon }}" aria-hidden="true"></i><span>{{ label }}</span></a>
 {% endfor %}
 </nav>
-{% if active_tab != 'overview' %}<div class="exec-context"><span><i class="bi bi-calendar3"></i> {{ selected_year }}</span><span>{% if selected_entity=='all' %}Semua Entity{% else %}{% for item in entity_options if item.id|string==selected_entity|string %}{{ item.name }}{% endfor %}{% endif %}</span><span>{% if selected_biro=='all' %}Semua Biro{% else %}{% for item in biro_options if item.id|string==selected_biro|string %}{{ item.name }}{% endfor %}{% endif %}</span>{% if selected_scope!='all' or selected_fc!='all' or selected_ci!='all' %}<span>Filter lanjutan aktif</span>{% endif %}{% if executive %}<span class="exec-asof">Posisi data: {{ executive.as_of }}</span>{% endif %}</div>
+{% if active_tab not in ('overview','performance') %}<div class="exec-context"><span><i class="bi bi-calendar3"></i> {{ selected_year }}</span><span>{% if selected_entity=='all' %}Semua Entity{% else %}{% for item in entity_options if item.id|string==selected_entity|string %}{{ item.name }}{% endfor %}{% endif %}</span><span>{% if selected_biro=='all' %}Semua Biro{% else %}{% for item in biro_options if item.id|string==selected_biro|string %}{{ item.name }}{% endfor %}{% endif %}</span>{% if selected_scope!='all' or selected_fc!='all' or selected_ci!='all' %}<span>Filter lanjutan aktif</span>{% endif %}{% if executive %}<span class="exec-asof">Posisi data: {{ executive.as_of }}</span>{% endif %}</div>
 {% endif %}
 {% if active_tab=='overview' %}
 {% set current = summary.current_budget %}
@@ -3088,7 +3422,16 @@
         <span><i class="bo-swatch consumed" aria-hidden="true"></i>Consumed Budget</span><span><i class="bo-swatch available" aria-hidden="true"></i>Available Budget</span><span><i class="bo-swatch hold" aria-hidden="true"></i>Approval Hold Amount</span>
       </div>
       <div class="bo-entity-rows">
-      {% for row in budget_overview.entities %}
+      {% set chart_order = namespace(valid=[], unavailable=[]) %}
+      {% for entity in budget_overview.entities %}
+        {% if entity.composition_valid and entity.current_budget > 0 %}
+          {% set chart_order.valid = chart_order.valid + [{'rate': entity.consumed_budget / entity.current_budget * 100, 'entity': entity}] %}
+        {% else %}
+          {% set chart_order.unavailable = chart_order.unavailable + [entity] %}
+        {% endif %}
+      {% endfor %}
+      {% set chart_entities = (chart_order.valid|sort(reverse=true, attribute='rate')|map(attribute='entity')|list) + chart_order.unavailable %}
+      {% for row in chart_entities %}
         <div class="bo-entity-row">
           <div class="bo-entity-row-top">
             <span class="bo-entity-name">{{ row.label }}</span>
@@ -3111,7 +3454,9 @@
         <table class="bo-table">
           <thead><tr><th scope="col">Unit<br>Entity</th><th scope="col">Current<br>Budget</th><th scope="col">Consumable<br>Budget</th><th scope="col">Consumed<br>Budget</th><th scope="col">Available<br>Budget</th><th scope="col" title="Consumed Budget / Consumable Budget">Budget<br>Utilization</th></tr></thead>
           <tbody>
-          {% for row in budget_overview.entities %}
+          {% set ranked_entities = budget_overview.entities|rejectattr('utilization_rate','none')|sort(reverse=true, attribute='utilization_rate')|list %}
+          {% set unranked_entities = budget_overview.entities|selectattr('utilization_rate','none')|list %}
+          {% for row in ranked_entities + unranked_entities %}
             <tr>
               <th scope="row">{{ row.label }}</th>
               <td>{{ bo_miliar(row.current_budget) }}</td><td>{{ bo_miliar(row.consumable_budget) }}</td><td>{{ bo_miliar(row.consumed_budget) }}</td><td>{{ bo_miliar(row.available_amount) }}</td>
@@ -3210,161 +3555,272 @@
   window.addEventListener('scroll', closeTip, true);
 })();
 </script>
-{% elif active_tab=='risk' %}
-<section class="exec-card exec-preview"><h2>Budget Performance &amp; Control — Risiko</h2><p>Pratinjau rincian indikator Budget Overview; pengembangan halaman lengkap pada tahap berikutnya.</p><a class="exec-detail" href="{{ tab_url('performance') }}">Kembali ke Budget Performance &amp; Control</a>
-<div class="exec-preview-scroll"><table class="exec-table"><thead><tr><th>Unit Entity</th><th>Biro pemilik</th><th>Pos kekurangan</th><th>Available pos terkait</th><th>Pending pos terkait</th><th>Kekurangan</th><th>Potensi melampaui pagu</th></tr></thead><tbody>{% for row in executive.risk.rows %}<tr><td>{{ row.entity }}</td><td>{{ row.biro }}</td><td>{{ row.positions }}</td><td>{{ amount(row.available) }}</td><td>{{ amount(row.pending) }}</td><td class="exec-danger">{{ amount(row.shortage) }}</td><td>{{ amount(row.beyond) }}</td></tr>{% else %}<tr><td colspan="7">{{ 'Tidak ada pos kekurangan pada filter ini.' if executive.risk.total_positions else 'Data budget tidak tersedia.' }}</td></tr>{% endfor %}</tbody></table></div>
-<p class="exec-note">Hanya pos dengan kekurangan. Tidak termasuk request tanpa mapping valid. Potensi melampaui pagu jika seluruh pending terkait disetujui.</p></section>
+{% elif active_tab=='performance' %}
+{% set pc = performance_control %}
+{% macro pc_money(value) -%}
+{%- if value is none -%}—{% elif value|abs >= 1000000000000 %}Rp{{ '%.2f'|format(value/1000000000000)|replace('.',',') }} T{% elif value|abs >= 1000000000 %}Rp{{ '%.2f'|format(value/1000000000)|replace('.',',') }} M{% elif value|abs >= 1000000 %}Rp{{ '%.2f'|format(value/1000000)|replace('.',',') }} Jt{% elif value|abs >= 1000 %}Rp{{ '%.1f'|format(value/1000)|replace('.',',') }} Rb{% else %}Rp{{ '{:,.0f}'.format(value).replace(',','.') }}{% endif -%}
+{%- endmacro %}
+{% macro pc_full(value) -%}Rp{{ '{:,.2f}'.format(value).replace(',','~').replace('.',',').replace('~','.') }}{%- endmacro %}
+{% macro pc_pct(v) -%}{%- if v is none -%}—{%- elif 0 < v < 0.05 -%}&lt;0,1%{%- else -%}{{ percent(v) }}{%- endif -%}{%- endmacro %}
+{% macro pc_top_buttons(kind) -%}
+<div class="pc-top-controls" role="group" aria-label="Jumlah data {{ kind }}">{% for n in [5,10,15,20] %}<button type="button" class="pc-mode pc-limit" data-list="{{ kind }}" data-limit="{{ n }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">Top {{ n }}</button>{% endfor %}</div>
+{%- endmacro %}
+<section id="performanceControl" aria-label="Budget Performance & Control">
+  <div class="pc-kpis">
+    <article class="pc-card pc-kpi-group pc-sufficiency">
+      <h2>Kecukupan Anggaran</h2><p class="pc-caption">Kemampuan pemenuhan kebutuhan pengajuan Pending</p>
+      <div class="pc-kpi-items">
+      {% for label,v,share,desc,icon,color in [('Pending Demand',pc.pending,none,'Nilai Pengajuan Berstatus Pending','inbox',''),('Available Coverage',pc.covered,pc.covered_pct,'Nilai Pengajuan Dapat Dipenuhi','wallet2','pc-blue'),('Potential Shortage',pc.shortage,pc.shortage_pct,'Nilai Potensi Kekurangan Anggaran','exclamation-triangle','pc-red')] %}
+        <section class="pc-kpi">
+          <span class="pc-kpi-label"><i class="bi bi-{{ icon }}" aria-hidden="true"></i> {{ label }}</span>
+          <strong class="{{ color }}">{{ pc_money(v) if pc.has_data else '—' }}{% if not loop.first %} <span class="pc-kpi-pct">({{ pc_pct(share) }})</span>{% endif %}</strong>
+          <small>{{ desc }}</small>
+        </section>
+      {% endfor %}
+      </div>
+    </article>
+    <article class="pc-card pc-kpi-group pc-adjustment">
+      <h2>Penyesuaian Anggaran</h2><p class="pc-caption">Jumlah Biro penerima pembukaan dan realokasi anggaran</p>
+      <div class="pc-kpi-items">
+      {% for key,label,description,icon in [('open','Open Budget','Biro Penerima Open Budget','unlock'),('reallocation','Budget Reallocation','Biro Penerima Realokasi','arrow-left-right')] %}
+        <section class="pc-kpi">
+          <span class="pc-kpi-label"><i class="bi bi-{{ icon }}" aria-hidden="true"></i> {{ label }}</span>
+          {% if pc.movement[key~'_count'] is not none %}
+          <button type="button" class="pc-kpi-action" data-title="{{ label }} — Biro Penerima" data-kind="{{ key }}" aria-haspopup="dialog"><strong>{{ pc.movement[key~'_count'] }} Biro</strong></button>
+          <div hidden id="pc-movement-{{ key }}">
+            <span data-label="Total alokasi" data-value="{{ pc_full(pc.movement[key~'_amount']) }}"></span>
+            {% for b in pc.movement[key~'_bureaus'] %}<span data-label="{{ b.label|upper }}" data-value="{{ pc_full(b.amount) }}"></span>{% endfor %}
+          </div>
+          {% else %}<strong>— Biro</strong>{% endif %}
+          <small>{{ description }}</small>
+        </section>
+      {% endfor %}
+      </div>
+    </article>
+  </div>
+  {% if not pc.has_data %}<div class="pc-empty">Data anggaran tidak tersedia untuk filter ini.</div>{% endif %}
+  <div class="pc-grid">
+    <article class="pc-card pc-matrix-card">
+      <div class="pc-panel-head">
+        <div class="pc-panel-title"><h2>Budget Performance Matrix</h2><p class="pc-caption">Penggunaan dan risiko kekurangan anggaran per Biro/Entity</p></div>
+        <div class="pc-panel-options">
+          <div class="pc-controls" role="group" aria-label="Mode matriks">
+          {% for mode,label in [('utilization','Utilization'),('absorption','Absorption'),('shortage','Shortage')] %}
+            <button class="pc-mode" type="button" data-mode="{{ mode }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ label }}</button>
+          {% endfor %}
+          </div>
+          <p class="pc-mode-note" id="pcModeNote">Utilization terhadap Consumable Budget</p>
+        </div>
+      </div>
+      <div class="pc-scroll" tabindex="0" role="region" aria-label="Budget Performance Matrix">
+        {% if pc.matrix %}
+        <table class="pc-matrix" style="--pc-entity-count:{{ pc.entities|length }}"><colgroup><col class="pc-matrix-bureau">{% for e in pc.entities %}<col class="pc-matrix-entity">{% endfor %}</colgroup><thead><tr><th scope="col" aria-label="Biro"></th>{% for e in pc.entities %}<th scope="col" title="{{ e.label|upper }}">{{ 'KPS' if e.label|upper == 'KANTOR PUSAT SILOG' else e.label|upper }}</th>{% endfor %}</tr></thead>
+        <tbody id="pcMatrixBody">{% for r in pc.matrix %}<tr data-bureau="{{ r.label|upper }}"><th scope="row">{{ r.label|upper }}</th>
+          {% for cell in r.cells %}<td>
+          {% if cell is not none %}
+          <button type="button" class="pc-cell" data-title="{{ r.label|upper }} — {{ pc.entities[loop.index0].label|upper }}"
+            data-utilization="{{ cell.utilization if cell.utilization is not none else '' }}" data-absorption="{{ cell.absorption if cell.absorption is not none else '' }}"
+            data-shortage="{{ cell.shortage }}" data-shortage-label="{{ pc_money(cell.shortage) }}"
+            data-current="{{ pc_full(cell.current) }}" data-consumable="{{ pc_full(cell.consumable) }}" data-consumed="{{ pc_full(cell.consumed) }}"
+            data-available="{{ pc_full(cell.available) }}" data-hold="{{ pc_full(cell.hold) }}" data-pending="{{ pc_full(cell.pending) }}"
+            data-shortage-full="{{ pc_full(cell.shortage) }}" data-coverage="{{ percent(cell.covered / cell.pending * 100) if cell.pending > 0 else '—' }}"
+            data-count="{{ cell.count }}" aria-haspopup="dialog">{{ percent(cell.utilization) if cell.utilization is not none else '—' }}</button>
+          {% else %}<span class="pc-na" title="Tidak terdapat rincian anggaran pada kombinasi ini">—</span>{% endif %}
+          </td>{% endfor %}</tr>{% endfor %}</tbody></table>
+        {% else %}<div class="pc-empty">Tidak ada kombinasi Biro dan Entity.</div>{% endif %}
+      </div>
+      <div class="pc-matrix-footer">
+        <div class="pc-scale"><span id="pcScaleStart">0%</span>{% for color in ['#f0f5fc','#d9e8fa','#8db5e8','#fff0bf','#ffdbb4','#cf173a'] %}<i data-color-index="{{ loop.index0 }}" style="--scale-color:{{ color }}"></i>{% endfor %}<span id="pcScaleEnd">≥100%</span></div>
+        <span class="pc-unavailable"><i></i> — Tidak tersedia</span>
+      </div>
+    </article>
+    <article class="pc-card pc-coverage-card">
+      <h2>Analisis Kecukupan Anggaran</h2><p class="pc-caption">Komposisi potensi pemenuhan Pending Demand setiap Entity</p>
+      {% set coverage_fields = [('Available Coverage','covered','#2764bb'),('Potential Open Budget','potential_open','#d5a23a'),('Remaining Shortage','remaining','#cf173a')] %}
+      <div class="pc-entity-legend">
+        {% for label,k,color in coverage_fields %}<span><i class="pc-swatch" style="--c:{{ color }}"></i>{{ label }}</span>{% endfor %}
+      </div>
+      <div class="pc-coverage-rows">
+      {% for e in pc.coverage_entities %}
+        <div class="pc-entity-coverage">
+          <b class="pc-owner">{{ e.label|upper }}</b>
+          <div class="pc-entity-coverage-chart">
+          {% if e.pending > 0 %}
+            <div class="pc-bar">
+              {% for label,k,color in coverage_fields %}{% if e[k]>0 %}<button type="button" class="pc-segment" style="--c:{{ color }};width:{{ e[k~'_pct'] }}%" data-title="{{ e.label|upper }} — {{ label }}" data-share="{{ pc_pct(e[k~'_pct']) }}" data-amount="{{ pc_full(e[k]) }}" data-demand="{{ pc_full(e.pending) }}" aria-label="{{ label }} {{ pc_pct(e[k~'_pct']) }}, {{ pc_full(e[k]) }}" aria-haspopup="dialog">{% if e[k~'_pct']>=12 %}{{ pc_pct(e[k~'_pct']) }}{% endif %}</button>{% endif %}{% endfor %}
+            </div>
+          {% else %}<div class="pc-bar"><span class="pc-no-demand">Tidak Terdapat Pending Demand</span></div>{% endif %}
+          </div>
+          {% if e.pending > 0 %}
+          <button type="button" class="pc-rp-align pc-coverage-summary pc-detail-list" data-title="{{ e.label|upper }} — Komposisi Pending Demand" title="Lihat rincian komposisi Pending Demand" aria-label="Lihat rincian Pending Demand {{ e.label|upper }}" aria-haspopup="dialog"><span>Rp</span><strong>{{ pc_money(e.pending)[2:] }}</strong><span class="pc-detail-data" hidden><span data-label="Pending Demand" data-value="{{ pc_full(e.pending) }}"></span>{% for label,k,color in coverage_fields %}<span data-label="{{ label }}" data-value="{{ pc_full(e[k]) }} ({{ pc_pct(e[k~'_pct']) }})"></span>{% endfor %}</span></button>
+          {% else %}<span class="pc-rp-align"><span>Rp</span><strong>{{ pc_money(e.pending)[2:] }}</strong></span>{% endif %}
+        </div>
+      {% else %}<div class="pc-empty">Tidak ada Entity untuk filter ini.</div>{% endfor %}
+      </div>
+    </article>
+    <article class="pc-card pc-concentration-card">
+      <div class="pc-panel-head"><h2>Konsentrasi Potential Shortage</h2><div class="pc-panel-options">{{ pc_top_buttons('concentration') }}</div></div>
+      <p class="pc-caption">Kontribusi setiap Biro terhadap Total Potential Shortage</p>
+      <div class="pc-concentration-rows" id="pcConcentrationList" tabindex="0" role="region" aria-label="{{ 'Konsentrasi Potential Shortage' if pc.concentration else 'Tidak ada Potential Shortage' }}">
+      {% for r in pc.concentration[:20] %}
+        <button type="button" class="pc-concentration-item pc-detail-list" data-title="{{ r.entity|upper }} — {{ r.bureau|upper }}" aria-haspopup="dialog" {% if loop.index>5 %}hidden{% endif %}>
+          <span class="pc-owner" title="{{ r.bureau|upper }} · {{ r.entity|upper }}"><span>{{ r.bureau|upper }}</span><small>{{ r.entity|upper }}</small></span>
+          <span class="pc-risk-track"><span style="width:{{ r.share }}%"></span></span>
+          <span class="pc-rp-align pc-nowrap"><span>Rp</span><strong>{{ pc_money(r.shortage)[2:] }} ({{ pc_pct(r.share) }})</strong></span>
+          <span hidden class="pc-detail-data"><span data-label="Total Potential Shortage" data-value="{{ pc_full(r.shortage) }}"></span><span data-label="Kontribusi" data-value="{{ pc_pct(r.share) }}"></span>{% for d in r.details %}<span data-label="{{ d.commitment_item|upper }} — {{ d.commitment_name|upper }} · FC {{ d.funds_center }} · Budget ID {{ d.budget_id }}" data-value="{{ pc_full(d.shortage) }}"></span>{% endfor %}</span>
+        </button>
+      {% endfor %}
+      {% for _ in range(5 - (pc.concentration|length)) %}<div class="pc-concentration-item pc-concentration-placeholder" aria-hidden="true"></div>{% endfor %}
+      </div>
+      <div class="pc-total-footer"><span>Total Potential Shortage</span><strong>{{ pc_money(pc.shortage) if pc.has_data else '—' }}</strong></div>
+    </article>
+    <article class="pc-card pc-ranking-card">
+      <div class="pc-panel-head"><div class="pc-panel-title"><h2>Top Consumed Budget</h2><p class="pc-caption">Kontribusi Commitment Item terhadap Total Consumed Budget</p></div><div class="pc-panel-options">{{ pc_top_buttons('ranking') }}<p class="pc-mode-note">Urut nominal Consumed Budget tertinggi</p></div></div>
+      <div class="pc-ranked" id="pcRankingList" tabindex="0">
+        {% for item in pc.ranking %}
+        <button type="button" class="pc-rank-item pc-detail-list" data-title="{{ item.code|upper }} — {{ item.name|upper }}" data-consumed="{{ item.consumed }}" aria-haspopup="dialog" {% if loop.index>5 %}hidden{% endif %}>
+          <span class="pc-rank-label pc-owner" title="{{ item.code|upper }} — {{ item.name|upper }}">{{ loop.index }}. {{ item.name|upper }}</span>
+          <span class="pc-rank-track"><span class="pc-rank-fill" style="width:{{ item.bar_pct }}%"></span></span>
+          <span class="pc-rp-align pc-nowrap"><span>Rp</span><strong>{{ pc_money(item.consumed)[2:] }} ({{ pc_pct(item.share) }})</strong></span>
+          <span hidden class="pc-detail-data"><span data-label="Total Consumed Budget CI" data-value="{{ pc_full(item.consumed) }}"></span><span data-label="Kontribusi" data-value="{{ pc_pct(item.share) }}"></span>{% for d in item.breakdown %}<span data-label="{{ d.entity|upper }} · {{ d.bureau|upper }}" data-value="{{ pc_full(d.consumed) }}"></span>{% endfor %}</span>
+        </button>
+        {% else %}<div class="pc-empty">Tidak ada Consumed Budget positif untuk filter ini.</div>{% endfor %}
+      </div>
+      <div class="pc-total-footer"><span id="pcTopNote">Kontribusi Top 5 terhadap Total Consumed Budget</span><strong id="pcTopShare">—</strong></div>
+    </article>
+    <article class="pc-card pc-priority-card">
+    <div class="pc-panel-head"><div class="pc-panel-title"><h2>Prioritas Pengendalian Anggaran</h2><p class="pc-caption">Rincian dengan Potential Shortage terbesar · Nominal Rp juta</p></div><div class="pc-panel-options">{{ pc_top_buttons('priority') }}<p class="pc-mode-note">Urut nominal Potential Shortage tertinggi</p></div></div>
+    {% if pc.priority %}
+    <div class="pc-priority-scroll" id="pcPriorityList" tabindex="0"><table class="pc-table"><thead><tr>{% for first,second in [('Biro /','Entity'),('Commitment','Item'),('Available','Budget'),('Pending','Demand'),('Potential','Shortage'),('Potential','Action')] %}<th scope="col">{{ first }}<br>{{ second }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for r in pc.priority[:20] %}<tr class="pc-priority-row" {% if loop.index>5 %}hidden{% endif %} data-requests="{{ r.pending_requests if r.pending_requests is not none else '—' }}"
+      data-title="{{ r.entity|upper }} — {{ r.bureau|upper }}" data-scope="{{ r.budget_scope }}" data-fc="{{ r.funds_center }}" data-ci="{{ r.commitment_item|upper }} — {{ r.commitment_name|upper }}" data-current="{{ pc_full(r.current) }}" data-consumable="{{ pc_full(r.consumable) }}" data-consumed="{{ pc_full(r.consumed) }}" data-available="{{ pc_full(r.available) }}" data-pending="{{ pc_full(r.pending) }}" data-shortage="{{ pc_full(r.shortage) }}" data-hold="{{ pc_full(r.hold) }}" data-open="{{ pc_full(r.potential_open) }}" data-remaining="{{ pc_full(r.remaining_shortage) }}" data-action="{{ r.action }}">
+      <td><button type="button" class="pc-priority-detail" aria-haspopup="dialog"><strong>{{ r.bureau|upper }}</strong><small>{{ r.entity|upper }}</small></button></td>
+      <td><strong>{{ r.commitment_item|upper }}</strong><small>{{ r.commitment_name|upper }}</small></td>
+      {% for v in [r.available,r.pending,r.shortage] %}<td {% if loop.index==3 %}class="pc-red"{% endif %} title="{{ pc_full(v) }}">{{ '{:,.2f}'.format(v/1000000).replace(',','~').replace('.',',').replace('~','.') }}</td>{% endfor %}
+      <td><span class="pc-action {{ 'open' if r.action=='Open Budget' else 'review' if r.action=='Realokasi / Review' else '' }}">{{ r.action }}</span></td></tr>{% endfor %}</tbody></table></div>
+    {% else %}<div class="pc-empty">Tidak ada potensi kekurangan pada filter ini.</div>{% endif %}
+    {% if pc.unassigned>0 %}<p class="pc-foot">Termasuk {{ pc_money(pc.unassigned) }} tanpa Biro teridentifikasi.</p>{% endif %}
+    {% if pc.preexisting_deficit>0 %}<p class="pc-foot">Available Budget negatif sebesar {{ pc_money(pc.preexisting_deficit) }} ikut dihitung dalam Potential Shortage; grafik kecukupan hanya membagi Pending Demand.</p>{% endif %}
+  </article>
+  </div>
+  <dialog class="pc-dialog" id="pcDetail"><div class="pc-dialog-head"><h2 id="pcDetailTitle"></h2><button type="button" class="pc-close" id="pcDetailClose" aria-label="Tutup rincian">×</button></div><dl id="pcDetailValues"></dl></dialog>
+</section>
+<script>
+(function(){
+  const root=document.getElementById('performanceControl');
+  if(!root)return;
+  const cells=[...root.querySelectorAll('.pc-cell')], modes=[...root.querySelectorAll('.pc-mode[data-mode]')];
+  const maxShortage=Number('{{ pc.max_shortage }}')||0;
+  const maxShortageLabel={{ pc_money(pc.max_shortage)|tojson }};
+  const fmt=v=>v===''?'—':Number(v).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
+  const matrixBody=root.querySelector('#pcMatrixBody');
+  const matrixRows=matrixBody?[...matrixBody.querySelectorAll('tr')]:[];
+  let mode='utilization';
+  function score(row){
+    const vals=[...row.querySelectorAll('.pc-cell')].map(c=>c.dataset[mode]).filter(v=>v!==''&&Number.isFinite(Number(v))).map(Number);
+    return {valid:vals.length, score:!vals.length?-Infinity:mode==='shortage'?vals.reduce((a,b)=>a+b,0):Math.max(...vals)};
+  }
+  function renderMatrix(){
+    const ordered=matrixRows.slice().sort((a,b)=>{
+      const aa=score(a),bb=score(b);
+      return Number(bb.valid>0)-Number(aa.valid>0)||(bb.score-aa.score)||bb.valid-aa.valid||a.dataset.bureau.localeCompare(b.dataset.bureau,'id');
+    });
+    ordered.forEach(r=>matrixBody.appendChild(r));
+    root.querySelector('.pc-scroll').scrollTop=0;
+  }
+  const percentageColors=['#f0f5fc','#d9e8fa','#8db5e8','#fff0bf','#ffdbb4','#cf173a'];
+  const percentageText=['#2764bb','#2764bb','#173b70','#956a0b','#a65a13','#fff'];
+  const shortageColors=['#f7f8fa','#fce9ed','#f5c3ce','#e98a9e','#e24c69','#cf173a'];
+  const shortageText=['#667085','#a51d39','#a51d39','#84132c','#571021','#fff'];
+  function band(n){return n>=100?5:n>=90?4:n>=75?3:n>=50?2:n>0?1:0;}
+  function selectMode(next){
+    mode=next;
+    const shortage=mode==='shortage', palette=shortage?shortageColors:percentageColors, ink=shortage?shortageText:percentageText;
+    modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+    cells.forEach(c=>{
+      const value=c.dataset[mode], n=Number(value), absent=value===''||!Number.isFinite(n);
+      const i=band(shortage?(maxShortage?n/maxShortage*100:0):n);
+      c.textContent=absent?'—':shortage?c.dataset.shortageLabel:fmt(value);
+      c.style.background=absent?'#e9edf2':palette[i];
+      c.style.color=absent?'#8490a0':ink[i];
+      c.setAttribute('aria-label',c.dataset.title+': '+c.textContent+'. Buka rincian');
+    });
+    root.querySelectorAll('.pc-scale i').forEach(i=>i.style.setProperty('--scale-color',palette[Number(i.dataset.colorIndex)]));
+    root.querySelector('#pcScaleStart').textContent=shortage?'Rp0':'0%';
+    root.querySelector('#pcScaleEnd').textContent=shortage?maxShortageLabel:'≥100%';
+    root.querySelector('#pcModeNote').textContent=shortage?'Urut total shortage Biro terbesar':(mode==='utilization'?'Utilization terhadap Consumable Budget':'Absorption terhadap Current Budget');
+    renderMatrix();
+  }
+  modes.forEach(b=>b.addEventListener('click',()=>selectMode(b.dataset.mode)));
+  selectMode('utilization');
+  const dialog=root.querySelector('#pcDetail'), detail=root.querySelector('#pcDetailValues');
+  function show(title,rows){
+    root.querySelector('#pcDetailTitle').textContent=title;detail.replaceChildren();
+    rows.forEach(([label,value])=>{
+      const line=document.createElement('div'), dt=document.createElement('dt'), dd=document.createElement('dd');
+      dt.textContent=label;dd.textContent=value;line.append(dt,dd);detail.append(line);
+    });
+    if(!dialog.open)dialog.showModal();
+  }
+  cells.forEach(c=>c.addEventListener('click',()=>{
+    const d=c.dataset;
+    show(d.title,[['Current Budget',d.current],['Consumable Budget',d.consumable],['Consumed Budget',d.consumed],['Available Budget',d.available],['Approval Hold Amount',d.hold],['Budget Utilization',fmt(d.utilization)],['Budget Absorption',fmt(d.absorption)],['Pending Demand',d.pending],['Potential Shortage',d.shortageFull],['Demand Coverage',d.coverage]]);
+  }));
+  root.querySelectorAll('.pc-segment,.pc-coverage-detail').forEach(b=>b.addEventListener('click',()=>show(b.dataset.title,[['Persentase',b.dataset.share],['Nominal',b.dataset.amount],['Total Pending Demand',b.dataset.demand]])));
+  root.querySelectorAll('.pc-kpi-action').forEach(b=>b.addEventListener('click',()=>{
+    const items=root.querySelector('#pc-movement-'+b.dataset.kind).querySelectorAll('[data-label]');
+    show(b.dataset.title,[...items].map(i=>[i.dataset.label,i.dataset.value]));
+  }));
+  root.querySelector('#pcDetailClose').addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+  root.querySelectorAll('.pc-detail-list').forEach(b=>b.addEventListener('click',()=>{
+    show(b.dataset.title,[...b.querySelectorAll('.pc-detail-data [data-label]')].map(i=>[i.dataset.label,i.dataset.value]));
+  }));
+  const ranked=[...root.querySelectorAll('.pc-rank-item')], rows=[...root.querySelectorAll('.pc-priority-row')], concentration=[...root.querySelectorAll('.pc-concentration-item.pc-detail-list')];
+  const consumedTotal=Number('{{ pc.total_consumed }}');
+  function selectLimit(kind,limit){
+    const items=kind==='ranking'?ranked:kind==='concentration'?concentration:rows;
+    items.forEach((r,i)=>{r.hidden=i>=limit;});
+    root.querySelectorAll('.pc-limit[data-list="'+kind+'"]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.limit)===limit)));
+    const list=root.querySelector(kind==='ranking'?'#pcRankingList':kind==='concentration'?'#pcConcentrationList':'#pcPriorityList');
+    if(list)list.scrollTop=0;
+    if(kind==='ranking'){
+      const sum=items.slice(0,limit).reduce((a,r)=>a+Number(r.dataset.consumed),0);
+      root.querySelector('#pcTopNote').textContent='Kontribusi Top '+limit+' terhadap Total Consumed Budget';
+      root.querySelector('#pcTopShare').textContent=consumedTotal>0?fmt(String(sum/consumedTotal*100)):'—';
+    }
+  }
+  root.querySelectorAll('.pc-limit').forEach(b=>b.addEventListener('click',()=>selectLimit(b.dataset.list,Number(b.dataset.limit))));
+  rows.forEach(r=>r.addEventListener('click',()=>{
+    const d=r.dataset;
+    show(d.title,[['Budget Scope',d.scope],['Funds Center',d.fc],['Commitment Item',d.ci],['Pending Requests',d.requests],['Current Budget',d.current],['Consumable Budget',d.consumable],['Consumed Budget',d.consumed],['Available Budget',d.available],['Pending Demand',d.pending],['Potential Shortage',d.shortage],['Approval Hold Amount',d.hold],['Potential Open Budget',d.open],['Remaining Shortage',d.remaining],['Potential Action',d.action]]);
+  }));
+  selectLimit('ranking',5);
+  selectLimit('priority',5);
+  selectLimit('concentration',5);
+  function fitPerformance(){
+    const desktop=window.matchMedia('(min-width:1101px)').matches;
+    const top=root.getBoundingClientRect().top+window.scrollY;
+    const available=Math.floor(window.innerHeight-top-26);
+    // On very short screens preserve readable cards instead of clipping content.
+    const fit=desktop && available>=480;
+    root.classList.toggle('pc-fit',fit);
+    if(fit)root.style.setProperty('--pc-fit-height',available+'px');
+    else root.style.removeProperty('--pc-fit-height');
+  }
+  fitPerformance();
+  window.addEventListener('resize',fitPerformance,{passive:true});
+  window.addEventListener('load',fitPerformance,{once:true});
+  if(document.fonts && document.fonts.ready)document.fonts.ready.then(fitPerformance);
+})();
+</script>
+
 {% elif active_tab=='realization' %}
 <section class="exec-card exec-preview"><h2>RKAP Performance &amp; Evaluation</h2><p>Pratinjau data periode aktif. Analisis evaluasi lengkap pada tahap berikutnya.</p><p class="exec-note">{{ executive.trend.note }}</p>
 <div class="exec-preview-scroll"><table class="exec-table"><thead><tr><th>Bulan</th><th>Versi RKAP</th><th>Versi PNL</th><th>RKAP Bulanan</th><th>PNL Bulanan</th><th>Pasangan Bulan Selesai</th></tr></thead><tbody>{% for row in executive.trend.rows %}<tr><td>{{ row.month }}</td><td>{{ row.rkap_source or 'Belum Tersedia' }}</td><td>{{ row.pnl_source or 'Belum Tersedia' }}</td><td>{{ amount(row.rkap) if row.rkap is not none else 'Belum Tersedia' }}</td><td>{{ amount(row.pnl) if row.pnl is not none else 'Belum Tersedia' }}</td><td>{{ 'Ya' if row.paired else 'Tidak' }}</td></tr>{% else %}<tr><td colspan="6">Tidak tersedia untuk filter ini.</td></tr>{% endfor %}</tbody></table></div><p class="exec-note">{{ executive.trend.variance_note }}</p></section>
 {% elif active_tab in ('movement','planning','reconciliation') %}
 <section class="exec-card exec-preview"><h2>{{ {'movement':'Budget Movement & Optimization','planning':'Cost Trend Analysis','reconciliation':'Budgeting vs PNL'}[active_tab] }}</h2><p>Submenu ini disiapkan untuk tahap pengembangan berikutnya. Belum menampilkan data analisis.</p><a class="exec-detail" href="{{ tab_url('overview') }}">Kembali ke Budget Overview</a></section>
 {% endif %}
-{% if active_tab=="performance" %}
-                   <div class="bo-performance-risk-link"><a class="exec-detail" href="{{ tab_url('risk') }}">Lihat rincian risiko anggaran <i class="bi bi-arrow-right"></i></a></div>
-                   <div id="monitoringAnggaranPanel" class="monitoring-tab-panel">
-                   <div class="reference-dashboard">
-                       <div class="approval-kpi-grid reference-kpi-grid">
-                           <div class="approval-kpi">
-                               <div class="approval-kpi-icon"><i class="bi bi-layers"></i></div>
-                               <div class="approval-kpi-info">
-                                   <span class="approval-kpi-label">Current Budget</span>
-                                   <strong class="approval-kpi-value rupiah-value" data-value="{{ summary.current_budget }}">Rp0</strong>
-                               </div>
-                           </div>
-                           <div class="approval-kpi">
-                               <div class="approval-kpi-icon"><i class="bi bi-wallet2"></i></div>
-                               <div class="approval-kpi-info">
-                                   <span class="approval-kpi-label">Consumable Budget</span>
-                                   <strong class="approval-kpi-value rupiah-value" data-value="{{ summary.consumable_budget }}">Rp0</strong>
-                               </div>
-                           </div>
-                           <div class="approval-kpi approval-kpi-consumed">
-                               <div class="approval-kpi-icon"><i class="bi bi-bar-chart-line"></i></div>
-                               <div class="approval-kpi-info">
-                                   <span class="approval-kpi-label">Consumed Budget</span>
-                                   <strong class="approval-kpi-value rupiah-value" data-value="{{ summary.consumed_budget }}">Rp0</strong>
-                               </div>
-                           </div>
-                           <div class="approval-kpi">
-                               <div class="approval-kpi-icon"><i class="bi bi-pie-chart"></i></div>
-                               <div class="approval-kpi-info">
-                                   <span class="approval-kpi-label">Available Amount</span>
-                                   <strong class="approval-kpi-value rupiah-value" data-value="{{ summary.available_amount }}">Rp0</strong>
-                               </div>
-                           </div>
-                           <div class="approval-kpi">
-                               <div class="approval-kpi-icon"><i class="bi bi-lock"></i></div>
-                               <div class="approval-kpi-info">
-                                   <span class="approval-kpi-label">Approval Hold Amount</span>
-                                   <strong class="approval-kpi-value rupiah-value" data-value="{{ summary.approval_hold }}">Rp0</strong>
-                               </div>
-                           </div>
-                           <div class="approval-kpi reference-utilization-kpi">
-                               <div class="approval-kpi-icon utilization-kpi-icon"><i class="bi bi-speedometer2"></i></div>
-                               <div class="approval-kpi-info">
-                                   <span class="approval-kpi-label">Budget Utilization</span>
-                                   <strong class="approval-kpi-value" id="overviewBudgetUtilization">—</strong>
-                               </div>
-                           </div>
-                       </div>
-
-                       <section class="reference-chart-grid">
-                           <article class="reference-card reference-donut-card">
-                               <div class="reference-card-heading">
-                                   <div class="reference-heading-icon"><i class="bi bi-pie-chart"></i></div>
-                                   <div><h3>Komposisi Anggaran</h3><p>Perbandingan penggunaan & ketersediaan anggaran</p></div>
-                                   <select id="donutAnalysis" class="chart-filter" aria-label="Pilih basis komposisi">
-                                       <option value="current">Current Budget</option>
-                                       <option value="consumable">Consumable Budget</option>
-                                   </select>
-                               </div>
-                               <div class="reference-donut-content">
-                                   <div class="donut-chart-wrap">
-                                       <canvas id="budgetDonutChart"></canvas>
-                                       <div class="donut-center">
-                                           <strong id="donutPercentage">—</strong>
-                                           <span id="donutCenterLabel">Terpakai</span>
-                                       </div>
-                                   </div>
-                                   <div class="reference-donut-legend">
-                                       <div class="reference-legend-row"><i class="legend-swatch consumed-swatch"></i><div><b>Consumed Budget</b><span id="donutConsumed">Rp0</span></div></div>
-                                       <div class="reference-legend-row"><i class="legend-swatch available-swatch"></i><div><b id="donutAvailableLabel">Available Amount</b><span id="donutAvailable">Rp0</span></div></div>
-                                       <div class="reference-legend-row"><i class="legend-swatch hold-swatch"></i><div><b>Approval Hold Amount</b><span id="donutHold">Rp0</span></div></div>
-                                   </div>
-                               </div>
-                               <div id="donutHoverDetail" class="donut-hover-detail" role="status" aria-live="off">
-                                   <span id="donutHoverDot" class="donut-hover-dot"></span>
-                                   <span id="donutHoverLabel" class="donut-hover-label"></span>
-                                   <strong id="donutHoverValue" class="donut-hover-value"></strong>
-                               </div>
-                           </article>
-
-                           <article class="reference-card reference-combo-card">
-                               <div class="reference-card-heading">
-                                   <div class="reference-heading-icon"><i class="bi bi-bar-chart-line"></i></div>
-                                   <div><h3>Tingkat Penggunaan Anggaran Setiap Entity</h3><p>Persentase penggunaan terhadap Consumable Budget</p></div>
-                               </div>
-                               <div class="reference-chart-body combo-chart-body">
-                                   <canvas id="entityUtilizationChart"></canvas>
-                                   <div id="entityUtilizationEmpty" class="chart-empty-state" style="display:none;">Data kinerja anggaran per entity belum tersedia.</div>
-                               </div>
-                           </article>
-                       </section>
-
-                       <section class="reference-bottom-grid">
-                           <article class="reference-card reference-top5-card">
-                               <div class="reference-card-heading reference-bottom-heading">
-                                   <div class="reference-heading-icon"><i class="bi bi-bar-chart-fill"></i></div>
-                                   <div><h3>Top Commitment Item Berdasarkan Penggunaan Anggaran</h3><p>Commitment Item dengan Consumed Budget tertinggi</p></div>
-                                   <div class="reference-top5-controls">
-                                       <label for="topCommitmentLimit">Tampilkan</label>
-                                       <select id="topCommitmentLimit" class="reference-top5-select" aria-label="Jumlah Commitment Item">
-                                           <option value="5" selected>5 Data</option>
-                                           <option value="10">10 data</option>
-                                           <option value="15">15 data</option>
-                                           <option value="20">20 data</option>
-                                       </select>
-                                   </div>
-                               </div>
-                               <div class="reference-chart-body top5-reference-chart">
-                                   <canvas id="top5CommitmentChart"></canvas>
-                                   <div id="top5CommitmentEmpty" class="chart-empty-state" style="display:none;">Data Commitment Item belum tersedia.</div>
-                               </div>
-                           </article>
-
-                           <article class="reference-card reference-monitoring-card">
-                               <div class="reference-card-heading reference-bottom-heading">
-                                   <div class="reference-heading-icon"><i class="bi bi-clipboard-data"></i></div>
-                                   <div><h3>Pemantauan Anggaran</h3><p>Rincian anggaran berdasarkan Unit Entity, Biro, dan Commitment Item</p></div>
-                                   <div class="reference-table-search"><i class="bi bi-search"></i><input type="search" id="dimensionTableSearch" placeholder="Cari commitment item..." aria-label="Cari data Pemantauan Anggaran"></div>
-                                   <button type="button" class="reference-download-button" id="downloadMonitoringCsv" aria-label="Unduh Pemantauan Anggaran" title="Unduh data Pemantauan Anggaran"><i class="bi bi-download"></i></button>
-                               </div>
-                               <div class="reference-monitoring-wrap">
-                                   <table class="reference-monitoring-table">
-                                       <thead><tr>
-                                           <th>Unit<br>Entity</th><th>Biro</th><th>Commitment<br>Item</th>
-                                           <th>Current<br>Budget</th><th>Consumed<br>Budget</th><th>Available<br>Amount</th><th>Utilization</th>
-                                       </tr></thead>
-                                       <tbody id="dimensionMonitoringBody"><tr><td colspan="7">Memuat data...</td></tr></tbody>
-                                   </table>
-                               </div>
-                               <div class="reference-table-footer">
-                                   <span id="dimensionTableInfo">Memuat data...</span>
-                                   <div id="dimensionTablePagination" class="pagination-controls"></div>
-                               </div>
-                           </article>
-                       </section>
-
-                       <select id="analysisDimension" hidden aria-hidden="true"><option value="entity" selected>Unit Entity</option></select>
-                       <span id="dimensionConsumedTotal" hidden></span>
-                       <span id="dimensionHoldTotal" hidden></span>
-                       <span id="dimensionAverageRate" hidden></span>
-                       <span id="dimensionTableTitle" hidden></span>
-                   </div>
-                   </div><!-- /monitoringAnggaranPanel -->
-{% endif %}
-
 {% if active_tab=="approval" %}
                    <div id="monitoringApprovalPanel" class="monitoring-tab-panel">
                        <div class="approval-control-center">
@@ -3617,746 +4073,7 @@ document.querySelectorAll(".rupiah-value").forEach(element => {
 
 \========================================== */
 
-{% if active_tab=="performance" %}
-if (typeof Chart !== "undefined") {
-const currentBudget = safeNumber(summaryData.current_budget);
 
-const consumableBudget = safeNumber(summaryData.consumable_budget);
-
-const consumedBudget = safeNumber(summaryData.consumed_budget);
-
-const availableAmount = safeNumber(summaryData.available_amount);
-
-const approvalHold = safeNumber(summaryData.approval_hold);
-
-Chart.defaults.font.family =
-
-       '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-
-Chart.defaults.color = "#8993a2";
-const CHART_COLORS = {
-    consumed: "#0f4fa8",
-    consumedSoft: "#2f6fe1",
-    available: "#1eb5b2",
-    availableSoft: "#72d7d0",
-    hold: "#d9dde4",
-    accent: "#f08a24",
-    grid: "#e9edf2",
-    text: "#526073"
-};
-
-/* ==========================================
-
-      BUDGET UTILIZATION RATE - DONUT
-
-\========================================== */
-
-const donutCanvas = document.getElementById("budgetDonutChart");
-
-const donutAnalysis = document.getElementById("donutAnalysis");
-
-const donutPercentage = document.getElementById("donutPercentage");
-
-const donutConsumed = document.getElementById("donutConsumed");
-
-const donutAvailable = document.getElementById("donutAvailable");
-
-const donutAvailableLabel = document.getElementById("donutAvailableLabel");
-
-let donutChart = null;
-
-function renderDonut(mode) {
-    document.getElementById("donutHoverDetail")?.classList.remove("is-visible");
-    const denominator = mode === "current"
-        ? currentBudget
-        : consumableBudget;
-
-    const consumed = Math.max(consumedBudget, 0);
-    const remaining = Math.max(denominator - consumed, 0);
-    const hold = mode === "current" ? Math.max(0, approvalHold) : 0;
-    const availableOnly = mode === "current"
-        ? Math.max(0, availableAmount)
-        : remaining;
-    const utilization = denominator > 0
-        ? (consumed / denominator) * 100
-        : 0;
-
-    /* UPDATE TEXT */
-    donutPercentage.textContent = denominator > 0
-        ? formatPercentage(utilization)
-        : "—";
-
-    donutConsumed.textContent = formatCompactRupiah(consumed);
-    donutAvailable.textContent = formatCompactRupiah(availableOnly);
-    donutAvailableLabel.textContent = "Available Amount";
-    const donutHold = document.getElementById("donutHold");
-    if (donutHold) donutHold.textContent = formatCompactRupiah(hold);
-    const holdLegend = donutHold ? donutHold.closest(".reference-legend-row") : null;
-    if (holdLegend) holdLegend.style.display = mode === "current" ? "flex" : "none";
-
-    /* DESTROY PREVIOUS CHART */
-    if (donutChart) {
-        donutChart.destroy();
-        donutChart = null;
-    }
-
-    /* CHECK DATA */
-    if (denominator <= 0) {
-        donutCanvas.style.display = "none";
-        donutPercentage.textContent = "—";
-        return;
-    }
-
-    donutCanvas.style.display = "block";
-
-    /* CREATE DONUT */
-    donutChart = new Chart(donutCanvas, {
-        type: "doughnut",
-        data: {
-            labels: [
-                "Anggaran Terpakai",
-                "Sisa Anggaran",
-                "Approval Hold"
-            ],
-            datasets: [{
-                data: mode === "current"
-                ? [consumed, availableOnly, hold]
-                : [consumed, remaining],
-                backgroundColor: mode === "current"
-                    ? ["#ed1c24", "#2774d5", CHART_COLORS.hold]
-                    : ["#ed1c24", "#2774d5"],
-                borderWidth: 0,
-                hoverOffset: 6,
-                borderRadius: 3
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: "76%",
-            plugins: {
-                legend: {
-                    display: false
-                },
-                tooltip: {
-                    enabled: false,
-                    external({tooltip}) {
-                        const detail = document.getElementById("donutHoverDetail");
-                        const label = document.getElementById("donutHoverLabel");
-                        const value = document.getElementById("donutHoverValue");
-                        const dot = document.getElementById("donutHoverDot");
-                        if (!detail || !label || !value || !dot) return;
-                        if (!tooltip || tooltip.opacity === 0 || !tooltip.dataPoints?.length) {
-                            detail.classList.remove("is-visible");
-                            return;
-                        }
-                        const point = tooltip.dataPoints[0];
-                        const colors = ["#ed1c24", "#2774d5", "#d9dde4"];
-                        dot.style.backgroundColor = colors[point.dataIndex] || "#d9dde4";
-                        label.textContent = point.label || "";
-                        value.textContent = formatRupiah(point.raw);
-                        detail.classList.add("is-visible");
-                    }
-                }
-            }
-        }
-    });
-}
-
-/* DONUT FILTER */
-
-donutAnalysis.addEventListener("change", function() {
-
-       renderDonut(this.value);
-
-});
-
-renderDonut(donutAnalysis.value);
-
-/* ==========================================
-   ENTITY BUDGET PERFORMANCE - COMBO BAR + LINE
-========================================== */
-const compositionSource = Array.isArray(visualizationData.entity_budget_composition)
-    ? visualizationData.entity_budget_composition
-    : (Array.isArray(visualizationData.entity_utilization)
-        ? visualizationData.entity_utilization
-        : []);
-
-const entityItems = compositionSource.map(item => {
-    const current = safeNumber(item.current_budget);
-    const consumed = safeNumber(item.consumed_budget);
-    const available = safeNumber(item.available_amount);
-    const hold = safeNumber(item.approval_hold);
-    const consumable = safeNumber(item.consumable_budget);
-    const rateValue = item.utilization_rate !== undefined && item.utilization_rate !== null
-        ? safeNumber(item.utilization_rate)
-        : (consumable > 0 ? (consumed / consumable) * 100 : null);
-
-    return {
-        label: String(item.label ?? item.name ?? item.code ?? "Entity"),
-        current,
-        budget: consumable,
-        consumed,
-        available,
-        hold,
-        rate: rateValue
-    };
-}).filter(item => item.current > 0 || item.consumed > 0 || item.available > 0 || item.hold > 0)
-  .sort((a, b) => (b.rate ?? -1) - (a.rate ?? -1));
-
-const topEntities = entityItems;
-const entityCanvas = document.getElementById("entityUtilizationChart");
-const entityEmpty = document.getElementById("entityUtilizationEmpty");
-
-// Perbandingan lintas entity berbasis persen, tanpa dua skala rupiah.
-const entityUtilizationLabelsPlugin = {
-    id: "silogEntityUtilizationLabels",
-    afterDatasetsDraw(chart) {
-        const {ctx, chartArea} = chart;
-        const bars = chart.getDatasetMeta(0).data;
-        ctx.save();
-        ctx.fillStyle = "#243247";
-        ctx.font = "700 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-        ctx.textAlign = "left";
-        ctx.textBaseline = "middle";
-        bars.forEach((bar, i) => {
-            const rate = topEntities[i].rate;
-            ctx.fillText(rate == null ? "—" : formatPercentage(rate), chartArea.right + 10, bar.y);
-        });
-        ctx.restore();
-    }
-};
-
-if (topEntities.length && entityCanvas) {
-    entityCanvas.style.display = "block";
-    if (entityEmpty) entityEmpty.style.display = "none";
-    entityCanvas.parentElement.style.height = "205px";
-    const values = topEntities.map(item =>
-        item.rate == null ? null : Math.max(0, Math.min(100, item.rate)));
-    const blues = ["#104b9c", "#2166ca", "#347fe1", "#448fee", "#5b9bf0", "#75b1f5", "#90c7fa"];
-    window.entityUtilizationChart = new Chart(entityCanvas, {
-        type: "bar",
-        plugins: [entityUtilizationLabelsPlugin],
-        data: {
-            labels: topEntities.map(item => item.label),
-            datasets: [
-                {
-                    label: "Budget Utilization",
-                    data: values,
-                    backgroundColor: topEntities.map((_, i) => blues[Math.min(i, blues.length-1)]),
-                    hoverBackgroundColor: "#0c428c",
-                    borderRadius: 4,
-                    borderSkipped: false,
-                    stack: "rate",
-                    barThickness: 13
-                },
-                {
-                    label: "Sisa Consumable (%)",
-                    data: values.map(v => v == null ? null : 100-v),
-                    backgroundColor: "#e6e9ef",
-                    hoverBackgroundColor: "#e6e9ef",
-                    borderRadius: 4,
-                    borderSkipped: false,
-                    stack: "rate",
-                    barThickness: 13
-                }
-            ]
-        },
-        options: {
-            indexAxis: "y",
-            responsive: true,
-            maintainAspectRatio: false,
-            animation: {duration: 450},
-            interaction: {mode: "nearest", intersect: false},
-            layout: {padding: {right: 52, top: 4, bottom: 0, left: 0}},
-            plugins: {
-                legend: {display: false},
-                tooltip: {
-                    filter(context) { return context.datasetIndex === 0; },
-                    backgroundColor: "#273244",
-                    padding: 11,
-                    callbacks: {
-                        title(context) { return topEntities[context[0].dataIndex].label; },
-                        label(context) {
-                            const item = topEntities[context.dataIndex];
-                            return [
-                                "Utilization: " + formatPercentage(item.rate),
-                                "Consumed: " + formatRupiah(item.consumed),
-                                "Available: " + formatRupiah(item.available),
-                                "Consumable: " + formatRupiah(item.budget)
-                            ];
-                        }
-                    }
-                }
-            },
-            scales: {
-                x: {
-                    stacked: true,
-                    min: 0,
-                    max: 100,
-                    display: false,
-                    grid: {display: false},
-                    border: {display: false}
-                },
-                y: {
-                    stacked: true,
-                    grid: {display: false},
-                    border: {display: false},
-                    ticks: {
-                        color: "#344258",
-                        font: {size: 10, weight: "600"}
-                    }
-                }
-            }
-        }
-    });
-} else {
-    if (entityCanvas) entityCanvas.style.display = "none";
-    if (entityEmpty) entityEmpty.style.display = "flex";
-}
-
-/* ==========================================
-   BUDGET ATTENTION
-========================================== */
-
-const attentionBody = document.getElementById("budgetAttentionBody");
-
-if (attentionBody) {
-    if (topEntities.length === 0) {
-        attentionBody.innerHTML = `
-            <tr>
-                <td colspan="7" class="attention-empty">
-                    Data penggunaan anggaran per entity belum tersedia.
-                </td>
-            </tr>`;
-    } else {
-        attentionBody.innerHTML = topEntities.map(item => `
-            <tr>
-                <td class="attention-entity">${escapeHtml(item.label)}</td>
-                <td>${formatCompactRupiah(item.current)}</td>
-                <td>${formatCompactRupiah(item.budget)}</td>
-                <td>${formatCompactRupiah(item.consumed)}</td>
-                <td>${formatCompactRupiah(item.available)}</td>
-                <td>${formatCompactRupiah(item.hold)}</td>
-                <td class="${item.rate !== null && item.rate >= 80 ? 'attention-rate' : ''}">${formatPercentage(item.rate)}</td>
-            </tr>
-        `).join("");
-    }
-}
-
-function escapeHtml(value) {
-    return String(value).replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-    })[char]);
-}
-
-
-
-/* ==========================================
-   ANALISIS ANGGARAN - DIMENSION DATA
-========================================== */
-const dimensionAnalysis = visualizationData.dimension_analysis || {};
-const dimensionSelect = document.getElementById("analysisDimension");
-const dimensionCanvas = document.getElementById("dimensionUtilizationChart");
-const top5Canvas = document.getElementById("top5CommitmentChart");
-const dimensionSearch = document.getElementById("dimensionTableSearch");
-let top5Chart = null;
-const dimensionTableBody = document.getElementById("dimensionMonitoringBody");
-const top5Body = document.getElementById("top5CommitmentBody");
-let dimensionChart = null;
-
-const dimensionLabels = {
-    entity: "Unit Entity",
-    biro: "Biro",
-    funds_center: "Funds Center",
-    commitment_item: "Commitment Item"
-};
-
-function renderTop5CommitmentItems() {
-    const source = Array.isArray(visualizationData.top5_commitment_items)
-        ? visualizationData.top5_commitment_items : [];
-
-    const selectedLimit = Number(document.getElementById("topCommitmentLimit")?.value || 5);
-    const allowedLimit = [5, 10, 15, 20].includes(selectedLimit) ? selectedLimit : 5;
-    const items = source.slice()
-        .sort((a, b) => safeNumber(b.consumed_budget) - safeNumber(a.consumed_budget))
-        .slice(0, allowedLimit);
-
-    const empty = document.getElementById("top5CommitmentEmpty");
-    if (top5Chart) {
-        top5Chart.destroy();
-        top5Chart = null;
-    }
-
-    if (!items.length) {
-        top5Canvas.style.display = "none";
-        if (empty) empty.style.display = "flex";
-        return;
-    }
-
-    const top5DecorPlugin = {
-        id: "top5ValueLabels",
-        afterDatasetsDraw(chart) {
-            const {ctx} = chart;
-            const meta = chart.getDatasetMeta(0);
-            ctx.save();
-            ctx.font = "700 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-            ctx.fillStyle = "#39465a";
-            ctx.textBaseline = "middle";
-            ctx.textAlign = "left";
-            meta.data.forEach((bar, index) => {
-                // Nominal di sebelah kanan setiap bar (tetap seperti sebelumnya).
-                ctx.fillText(formatCompactRupiah(items[index].consumed_budget), bar.x + 9, bar.y);
-            });
-            // Seluruh nomor ranking dan nama Commitment Item rata kiri.
-            // Label digambar sendiri agar tidak mengikuti alignment default sumbu Y.
-            const labelStartX = 6;
-            const nameStartX = 24;
-            const maxLabelWidth = Math.max(50, chart.chartArea.left - nameStartX - 12);
-            ctx.font = "500 10px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-            ctx.fillStyle = "#5f6672";
-            meta.data.forEach((bar, index) => {
-                const label = String(items[index].label ?? items[index].name ?? "Commitment Item");
-                let visibleLabel = label;
-                while (visibleLabel.length > 1 &&
-                       ctx.measureText(visibleLabel).width > maxLabelWidth) {
-                    visibleLabel = visibleLabel.slice(0, -1);
-                }
-                if (visibleLabel !== label) {
-                    while (visibleLabel.length > 1 &&
-                           ctx.measureText(visibleLabel + "…").width > maxLabelWidth) {
-                        visibleLabel = visibleLabel.slice(0, -1);
-                    }
-                    visibleLabel += "…";
-                }
-                ctx.fillText(`${index + 1}.`, labelStartX, bar.y);
-                ctx.fillText(visibleLabel, nameStartX, bar.y);
-            });
-            ctx.restore();
-        }
-    };
-
-    if (empty) empty.style.display = "none";
-    top5Canvas.style.display = "block";
-
-    const blueShades = ["#0b4c9e", "#256bd0", "#4387e8", "#68a9f1", "#8fc8fb"];
-    top5Canvas.style.height = "100%";
-    top5Chart = new Chart(top5Canvas, {
-        plugins: [top5DecorPlugin],
-        type: "bar",
-        data: {
-            labels: items.map((item, index) => `${index + 1}. ${String(item.label ?? item.name ?? "Commitment Item")}`),
-            datasets: [{
-                label: "Consumed Budget",
-                data: items.map(item => safeNumber(item.consumed_budget)),
-                backgroundColor: items.map((_, index) => blueShades[Math.min(index, blueShades.length - 1)]),
-                borderRadius: 0,
-                borderSkipped: false,
-                barThickness: allowedLimit > 10 ? 10 : allowedLimit > 5 ? 16 : 24,
-                maxBarThickness: 26
-            }]
-        },
-        options: {
-            indexAxis: "y",
-            responsive: true,
-            maintainAspectRatio: false,
-            animation: { duration: 450 },
-            layout: { padding: { top: 4, right: 87, bottom: 4, left: 205 } },
-            plugins: {
-                legend: { display: false },
-                tooltip: {
-                    backgroundColor: "#292e38",
-                    padding: 11,
-                    cornerRadius: 8,
-                    callbacks: {
-                        label(context) {
-                            const item = items[context.dataIndex];
-                            const rate = item.utilization_rate === null || item.utilization_rate === undefined
-                                ? "—" : formatPercentage(safeNumber(item.utilization_rate));
-                            return [
-                                "Terpakai: " + formatRupiah(item.consumed_budget),
-                                "Anggaran Terbuka: " + formatRupiah(item.consumable_budget),
-                                "Utilization: " + rate
-                            ];
-                        }
-                    }
-                }
-            },
-            scales: {
-                x: {
-                    display: false,
-                    beginAtZero: true,
-                    grid: { display: false },
-                    border: { display: false }
-                },
-                y: {
-                    display: false,
-                    grid: { display: false },
-                    border: { display: false }
-                }
-            }
-        }
-    });
-}
-
-const DIMENSION_TABLE_PAGE_SIZE = 5;
-let dimensionTablePage = 1;
-let currentDimensionTableItems = [];
-let currentDimensionTableLabel = "Dimensi";
-let currentDimensionSearchTerm = "";
-
-function renderDimensionMonitoringTable(items, label) {
-    currentDimensionTableItems = Array.isArray(items) ? items : [];
-    currentDimensionTableLabel = label || "Pemantauan Anggaran";
-
-    const query = currentDimensionSearchTerm.trim().toLocaleLowerCase("id-ID");
-    const filtered = (query ? currentDimensionTableItems.filter(item => [
-        item.unit_entity, item.biro_code, item.biro_name,
-        item.commitment_item_code, item.commitment_item_name
-    ].join(" ").toLocaleLowerCase("id-ID").includes(query)) : currentDimensionTableItems)
-        .slice()
-        .sort((a, b) => {
-            const rateA = a.utilization_rate == null ? -1 : safeNumber(a.utilization_rate);
-            const rateB = b.utilization_rate == null ? -1 : safeNumber(b.utilization_rate);
-
-            // Utilization tertinggi ditampilkan terlebih dahulu; data tanpa rasio di bagian bawah.
-            if (rateA !== rateB) return rateB - rateA;
-
-            // Jika utilization sama, prioritaskan nominal Consumed Budget terbesar.
-            return safeNumber(b.consumed_budget) - safeNumber(a.consumed_budget);
-        });
-
-    const total = filtered.length;
-    const pageSize = 5;
-    const totalPages = Math.max(1, Math.ceil(total / pageSize));
-    dimensionTablePage = Math.min(Math.max(1, dimensionTablePage), totalPages);
-    const startIndex = (dimensionTablePage - 1) * pageSize;
-    const visible = filtered.slice(startIndex, startIndex + pageSize);
-
-    if (!total) {
-        dimensionTableBody.innerHTML = `<tr><td colspan="7" class="attention-empty">${query ? "Tidak ada data yang cocok." : "Data Pemantauan Anggaran belum tersedia."}</td></tr>`;
-    } else {
-        dimensionTableBody.innerHTML = visible.map(item => `
-            <tr>
-                <td class="monitoring-entity">${escapeHtml(item.unit_entity)}</td>
-                <td>${escapeHtml(item.biro_code)}<br><span class="monitoring-subtext">${escapeHtml(item.biro_name)}</span></td>
-                <td><strong>${escapeHtml(item.commitment_item_code)}</strong><br><span class="monitoring-subtext">${escapeHtml(item.commitment_item_name)}</span></td>
-                <td>${formatCompactRupiah(item.current_budget)}</td>
-                <td>${formatCompactRupiah(item.consumed_budget)}</td>
-                <td>${formatCompactRupiah(item.available_amount)}</td>
-                <td><span class="monitoring-utilization ${
-                    item.utilization_rate == null ? "" :
-                    safeNumber(item.utilization_rate) < 50 ? "low" :
-                    safeNumber(item.utilization_rate) < 80 ? "medium" : "high"
-                }">${item.utilization_rate == null ? "—" : formatPercentage(safeNumber(item.utilization_rate))}</span></td>
-            </tr>
-        `).join("");
-    }
-
-    const info = document.getElementById("dimensionTableInfo");
-    if (info) info.textContent = total
-        ? `Menampilkan ${startIndex + 1}–${Math.min(startIndex + pageSize, total)} dari ${total} data`
-        : "Tidak ada data";
-
-    const pagination = document.getElementById("dimensionTablePagination");
-    if (!pagination) return;
-    pagination.replaceChildren();
-    if (totalPages <= 1) return;
-
-    const addButton = (text, page, active = false, disabled = false) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "page-button" + (active ? " active" : "");
-        button.textContent = text;
-        button.disabled = disabled;
-        button.addEventListener("click", () => {
-            dimensionTablePage = page;
-            renderDimensionMonitoringTable(currentDimensionTableItems, currentDimensionTableLabel);
-        });
-        pagination.appendChild(button);
-    };
-
-    addButton("‹", dimensionTablePage - 1, false, dimensionTablePage === 1);
-    const first = Math.max(1, Math.min(dimensionTablePage - 2, totalPages - 4));
-    for (let page = first; page <= Math.min(totalPages, first + 4); page++) {
-        addButton(String(page), page, page === dimensionTablePage);
-    }
-    addButton("›", dimensionTablePage + 1, false, dimensionTablePage === totalPages);
-}
-
-function renderDimensionAnalysis() {
-    if (!dimensionCanvas) return;
-
-    const entityItemsForChart = (Array.isArray(dimensionAnalysis.entity) ? dimensionAnalysis.entity : [])
-        .slice()
-        .filter(item => item.utilization_rate !== null && item.utilization_rate !== undefined)
-        .sort((a, b) => safeNumber(b.utilization_rate) - safeNumber(a.utilization_rate));
-
-    if (dimensionChart) {
-        dimensionChart.destroy();
-        dimensionChart = null;
-    }
-
-    const entityEmpty = document.getElementById("entityAnalysisEmpty");
-    if (!entityItemsForChart.length) {
-        dimensionCanvas.style.display = "none";
-        if (entityEmpty) entityEmpty.style.display = "flex";
-        return;
-    }
-
-    dimensionCanvas.style.display = "block";
-    if (entityEmpty) entityEmpty.style.display = "none";
-    const chartHeight = Math.max(110, Math.min(180, entityItemsForChart.length * 20));
-    dimensionCanvas.style.height = "100%";
-    dimensionCanvas.height = chartHeight;
-
-    dimensionChart = new Chart(dimensionCanvas, {
-        type: "bar",
-        data: {
-            labels: entityItemsForChart.map(item => String(item.label || "Entity")),
-            datasets: [{
-                label: "Tingkat Penggunaan",
-                data: entityItemsForChart.map(item => safeNumber(item.utilization_rate)),
-                backgroundColor: entityItemsForChart.map((item, index) =>
-                    index === 0 ? "#ed1c24" : ["#1673df", "#3288e8", "#65a5ed", "#9bc5f3"][Math.min(index - 1, 3)]
-                ),
-                borderRadius: 5,
-                borderSkipped: false,
-                barThickness: 18,
-                maxBarThickness: 20
-            }]
-        },
-        options: {
-            indexAxis: "y",
-            responsive: true,
-            maintainAspectRatio: false,
-            animation: { duration: 450 },
-            layout: { padding: { right: 26, left: 2 } },
-            plugins: {
-                legend: { display: false },
-                tooltip: {
-                    callbacks: {
-                        label(context) {
-                            const item = entityItemsForChart[context.dataIndex];
-                            return [
-                                "Tingkat Penggunaan: " + formatPercentage(safeNumber(item.utilization_rate)),
-                                "Terpakai: " + formatRupiah(item.consumed_budget),
-                                "Anggaran Terbuka: " + formatRupiah(item.consumable_budget)
-                            ];
-                        }
-                    }
-                }
-            },
-            scales: {
-                x: {
-                    beginAtZero: true,
-                    suggestedMax: Math.max(100, ...entityItemsForChart.map(item => safeNumber(item.utilization_rate))) * 1.08,
-                    grid: { color: "#edf0f3" },
-                    border: { display: false },
-                    ticks: { color: "#8490a0", font: { size: 9 }, callback(value) { return value + "%"; } }
-                },
-                y: {
-                    grid: { display: false },
-                    border: { display: false },
-                    ticks: { color: "#526073", font: { size: 9, weight: "600" } }
-                }
-            }
-        }
-    });
-}
-
-if (dimensionSelect) {
-    dimensionSelect.addEventListener("change", renderDimensionAnalysis);
-}
-if (dimensionSearch) {
-    dimensionSearch.addEventListener("input", function () {
-        currentDimensionSearchTerm = this.value || "";
-        dimensionTablePage = 1;
-        renderDimensionMonitoringTable(currentDimensionTableItems, currentDimensionTableLabel);
-    });
-}
-
-const downloadMonitoringButton = document.getElementById("downloadMonitoringCsv");
-if (downloadMonitoringButton) {
-    downloadMonitoringButton.addEventListener("click", () => {
-        const rows = Array.isArray(visualizationData.budget_monitoring)
-            ? visualizationData.budget_monitoring : [];
-        const headers = [
-            "Unit Entity", "Biro Code", "Biro Name", "Commitment Item Code",
-            "Commitment Item Name", "Current Budget", "Consumable Budget",
-            "Consumed Budget", "Available Amount", "Approval Hold", "Utilization"
-        ];
-        const csvEscape = value => `"${String(value ?? "").replace(/"/g, '""')}"`;
-        const csvRows = rows.map(item => [
-            item.unit_entity, item.biro_code, item.biro_name,
-            item.commitment_item_code, item.commitment_item_name,
-            item.current_budget, item.consumable_budget, item.consumed_budget,
-            item.available_amount, item.approval_hold, item.utilization_rate ?? ""
-        ]);
-        const csv = [headers, ...csvRows].map(row => row.map(csvEscape).join(",")).join("\r\n");
-        const blob = new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = "budget-monitoring.csv";
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        URL.revokeObjectURL(url);
-    });
-}
-const overviewUtilization = safeNumber(summaryData.consumable_budget) > 0
-    ? safeNumber(summaryData.consumed_budget) / safeNumber(summaryData.consumable_budget) * 100
-    : null;
-const overviewUtilizationElement = document.getElementById("overviewBudgetUtilization");
-if (overviewUtilizationElement) {
-    overviewUtilizationElement.textContent = overviewUtilization === null
-        ? "—" : formatPercentage(overviewUtilization);
-}
-
-renderTop5CommitmentItems();
-const topCommitmentLimit = document.getElementById("topCommitmentLimit");
-if (topCommitmentLimit) {
-    topCommitmentLimit.addEventListener("change", renderTop5CommitmentItems);
-}
-renderDimensionAnalysis();
-renderDimensionMonitoringTable(
-    Array.isArray(visualizationData.budget_monitoring) ? visualizationData.budget_monitoring : [],
-    "Pemantauan Anggaran"
-);
-
-
-/* DEBUG */
-
-console.log("SILOG APPROVAL DASHBOARD", {
-
-       currentBudget,
-
-       consumableBudget,
-
-       consumedBudget,
-
-       availableAmount,
-
-       approvalHold,
-
-       entityItems
-
-});
-
-
-
-} else {
-  document.querySelectorAll('#monitoringAnggaranPanel canvas').forEach(canvas=>canvas.replaceWith(Object.assign(document.createElement('p'),{textContent:'Grafik tidak dapat dimuat. Periksa koneksi Chart.js.'})));
-  const utilization = safeNumber(summaryData.consumable_budget)>0 ? safeNumber(summaryData.consumed_budget)/safeNumber(summaryData.consumable_budget)*100 : null;
-  const kpi=document.getElementById('overviewBudgetUtilization');
-  if(kpi)kpi.textContent=formatPercentage(utilization);
-}
-{% endif %}
 /* =====================================================
    Monitoring Approval: read-only queue, five rows/page,
    classification overview based on server supplied counts.
