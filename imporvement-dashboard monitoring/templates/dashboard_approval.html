@@ -3018,12 +3018,7 @@
 #performanceControl .pc-concentration-item .pc-owner{gap:0;overflow:hidden}
 #performanceControl .pc-concentration-item .pc-owner>span,#performanceControl .pc-concentration-item .pc-owner>small{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #performanceControl .pc-concentration-placeholder{cursor:default;pointer-events:none}
-#performanceControl .pc-concentration-card .pc-panel-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;margin-bottom:3px}
-#performanceControl .pc-concentration-card .pc-panel-head h2,#performanceControl .pc-concentration-card .pc-top-controls{margin:0}
 #performanceControl .pc-concentration-card .pc-total-footer strong{color:var(--pc-ink)}
-@media(max-width:620px){
-  #performanceControl .pc-concentration-card .pc-panel-head{grid-template-columns:minmax(0,1fr)}
-}
 #performanceControl .pc-nowrap{white-space:nowrap}
 #performanceControl .pc-total-footer{display:flex;justify-content:space-between;align-items:center;gap:5px;border-top:1px solid var(--pc-line);padding-top:7px;margin-top:7px;font-size:11px;color:var(--pc-muted)}
 #performanceControl .pc-total-footer strong{white-space:nowrap;font-size:14px}
@@ -3094,7 +3089,6 @@
   #performanceControl.pc-fit .pc-entity-coverage .pc-no-demand{line-height:14px}
   #performanceControl.pc-fit .pc-concentration-item{padding:1px 5px}
   #performanceControl.pc-fit .pc-concentration-rows{min-height:125px}
-  #performanceControl.pc-fit .pc-concentration-card .pc-caption{margin-bottom:4px}
   #performanceControl.pc-fit .pc-concentration-item .pc-owner{gap:0}
   #performanceControl.pc-fit .pc-ranking-card,#performanceControl.pc-fit .pc-priority-card{height:auto;min-height:0}
   #performanceControl.pc-fit .pc-ranked,#performanceControl.pc-fit .pc-priority-scroll{flex:1 1 0;min-height:0;max-height:none;overflow:auto}
@@ -3602,7 +3596,7 @@
   <div class="pc-grid">
     <article class="pc-card pc-matrix-card">
       <div class="pc-panel-head">
-        <div class="pc-panel-title"><h2>Budget Performance Matrix</h2><p class="pc-caption">Penggunaan dan risiko kekurangan anggaran per Biro/Entity</p></div>
+        <div class="pc-panel-title"><h2>Budget Performance Matrix</h2><p class="pc-caption">Penggunaan dan risiko kekurangan anggaran setiap Biro/Entity</p></div>
         <div class="pc-panel-options">
           <div class="pc-controls" role="group" aria-label="Mode matriks">
           {% for mode,label in [('utilization','Utilization'),('absorption','Absorption'),('shortage','Shortage')] %}
@@ -3659,8 +3653,7 @@
       </div>
     </article>
     <article class="pc-card pc-concentration-card">
-      <div class="pc-panel-head"><h2>Konsentrasi Potential Shortage</h2><div class="pc-panel-options">{{ pc_top_buttons('concentration') }}</div></div>
-      <p class="pc-caption">Kontribusi setiap Biro terhadap Total Potential Shortage</p>
+      <div class="pc-panel-head"><div class="pc-panel-title"><h2>Konsentrasi Potential Shortage</h2><p class="pc-caption">Kontribusi setiap Biro terhadap Total Potential Shortage</p></div><div class="pc-panel-options">{{ pc_top_buttons('concentration') }}<p class="pc-mode-note">Urut nominal Potential Shortage tertinggi</p></div></div>
       <div class="pc-concentration-rows" id="pcConcentrationList" tabindex="0" role="region" aria-label="{{ 'Konsentrasi Potential Shortage' if pc.concentration else 'Tidak ada Potential Shortage' }}">
       {% for r in pc.concentration[:20] %}
         <button type="button" class="pc-concentration-item pc-detail-list" data-title="{{ r.entity|upper }} — {{ r.bureau|upper }}" aria-haspopup="dialog" {% if loop.index>5 %}hidden{% endif %}>
