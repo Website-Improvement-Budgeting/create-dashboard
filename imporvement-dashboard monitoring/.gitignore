@@ -11,3 +11,4 @@ __pycache__/
 
 # sistem macOS
 .DS_Store
+users_rows.csv
