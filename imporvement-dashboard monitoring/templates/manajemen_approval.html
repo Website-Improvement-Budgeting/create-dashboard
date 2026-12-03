@@ -2505,14 +2505,43 @@ document.getElementById('resetFilter').addEventListener('click',()=>{
  currentPage=1;
  loadRequests();
 });
-document.getElementById('refreshBtn').addEventListener('click',async()=>{
- try{
-   
-   if(activeBatchId) await openBatchDetail(activeBatchId);
-   else if(document.getElementById('batchListPanel').classList.contains('active')) await loadBatches();
-   else if(document.getElementById('historyModeTab').classList.contains('active')) await loadApprovalHistory();
-   else await loadRequests();
- }catch(e){alert(e.message);}
+document.getElementById('refreshBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('refreshBtn');
+
+  try {
+    btn.disabled = true;
+
+    const response = await fetch('/refresh-budget', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || 'Refresh data gagal.');
+    }
+
+    // Setelah pipeline selesai, muat ulang data yang tampil
+    if (activeBatchId) {
+      await openBatchDetail(activeBatchId);
+    } else if (document.getElementById('batchListPanel').classList.contains('active')) {
+      await loadBatches();
+    } else if (document.getElementById('historyModeTab').classList.contains('active')) {
+      await loadApprovalHistory();
+    } else {
+      await loadRequests();
+    }
+
+    alert('Refresh data berhasil.');
+
+  } catch (e) {
+    alert(e.message || 'Terjadi kesalahan saat refresh data.');
+  } finally {
+    btn.disabled = false;
+  }
 });
 
 

@@ -1,9 +1,10 @@
-# file database.py 
 import os
 import psycopg2
 from dotenv import load_dotenv
+from pathlib import Path
 
-load_dotenv()
+ENV_PATH = Path(__file__).resolve().parent / ".env"
+load_dotenv(ENV_PATH, override=True)
 
 def get_db_connection():
     database_url = os.getenv("DATABASE_URL")

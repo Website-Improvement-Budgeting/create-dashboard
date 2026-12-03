@@ -2,6 +2,8 @@ import os
 import hmac
 import hashlib
 import secrets
+import subprocess
+from pathlib import Path
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 
@@ -30,6 +32,9 @@ load_dotenv()
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.getenv("FLASK_SECRET_KEY")
+# Lokasi project pipeline refresh budget
+PIPELINE_DIR = Path(r"C:\Users\Lenovo\SILOG Magang\create-data-cleaning")
+REFRESH_SCRIPT = PIPELINE_DIR / "refresh_budget.py"
 
 if not app.config["SECRET_KEY"]:
     raise RuntimeError("FLASK_SECRET_KEY belum diatur di .env")
@@ -7798,6 +7803,81 @@ def export_budget_approval_batch(batch_id):
     if guard is not None:
         return guard
     return _budget_export_file(user_mode=False, batch_id=batch_id)
+
+#Route Baru
+@app.route("/refresh-budget", methods=["POST"])
+def refresh_budget():
+    # Hanya Approval yang boleh menjalankan refresh
+    if not session.get("user_id"):
+        return jsonify({
+            "success": False,
+            "message": "Silakan login terlebih dahulu."
+        }), 401
+
+    if session.get("role") != "Approval":
+        return jsonify({
+            "success": False,
+            "message": "Anda tidak memiliki akses untuk melakukan refresh data."
+        }), 403
+
+    # Pastikan script pipeline tersedia
+    if not REFRESH_SCRIPT.exists():
+        app.logger.error(
+            "refresh_budget.py tidak ditemukan: %s",
+            REFRESH_SCRIPT
+        )
+
+        return jsonify({
+            "success": False,
+            "message": "File refresh_budget.py tidak ditemukan."
+        }), 500
+
+    try:
+        result = subprocess.run(
+            ["python", str(REFRESH_SCRIPT)],
+            cwd=str(PIPELINE_DIR),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace"
+        )
+
+        output = result.stdout or ""
+        error_output = result.stderr or ""
+
+        if result.returncode != 0:
+            app.logger.error(
+                "Refresh budget gagal.\nSTDOUT:\n%s\nSTDERR:\n%s",
+                output,
+                error_output
+            )
+
+            return jsonify({
+                "success": False,
+                "message": "Refresh data budget gagal.",
+                "output": output,
+                "error": error_output
+            }), 500
+
+        app.logger.info(
+            "Refresh budget berhasil.\n%s",
+            output
+        )
+
+        return jsonify({
+            "success": True,
+            "message": "Refresh data budget berhasil.",
+            "output": output
+        })
+
+    except Exception as exc:
+        app.logger.exception("Terjadi error saat menjalankan refresh budget.")
+
+        return jsonify({
+            "success": False,
+            "message": f"Terjadi kesalahan: {str(exc)}"
+        }), 500
+
 
 # menjalankan aplikasi flask lokal
 if __name__ == "__main__":
