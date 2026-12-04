@@ -1656,6 +1656,7 @@ def budget_detail_approval():
 # Tidak mengubah saldo, status request, maupun shared approval engine.
 def build_dashboard_approval_monitor(rows, budget_year, as_of=None, entity_options=()):
     """Read-only snapshot of request statuses and calendar-day turnaround (WIB)."""
+    from calendar import monthrange
     from datetime import date, datetime, timezone
     from zoneinfo import ZoneInfo
     from statistics import median
@@ -1692,6 +1693,11 @@ def build_dashboard_approval_monitor(rows, budget_year, as_of=None, entity_optio
     months = [dict(month=i, incoming=0, resolved=0,
                    incoming_amount=Decimal("0"), resolved_amount=Decimal("0"))
               for i in range(1, 13)]
+    daily = [[dict(day=d, incoming=0, resolved=0,
+                   incoming_amount=Decimal("0"), resolved_amount=Decimal("0"),
+                   future=date(year, m, d) > today)
+              for d in range(1, monthrange(year, m)[1] + 1)]
+             for m in range(1, 13)]
     processing, aging = [], []
     processing_counts = [0]*5
     aging_counts = [0]*4
@@ -1721,6 +1727,9 @@ def build_dashboard_approval_monitor(rows, budget_year, as_of=None, entity_optio
             m = months[submitted.month-1]
             m["incoming"] += 1
             m["incoming_amount"] += value
+            d = daily[submitted.month-1][submitted.day-1]
+            d["incoming"] += 1
+            d["incoming_amount"] += value
         elif submitted:
             result["trend_outside_year"] += 1
         if status != "pending":
@@ -1735,6 +1744,9 @@ def build_dashboard_approval_monitor(rows, budget_year, as_of=None, entity_optio
                 m = months[decided.month-1]
                 m["resolved"] += 1
                 m["resolved_amount"] += value
+                d = daily[decided.month-1][decided.day-1]
+                d["resolved"] += 1
+                d["resolved_amount"] += value
             else:
                 result["trend_outside_year"] += 1
             continue
@@ -1768,7 +1780,13 @@ def build_dashboard_approval_monitor(rows, budget_year, as_of=None, entity_optio
             request_amount=value, unit_entity=ename, biro_name=bname, aging=days,
             condition=condition, condition_class=condition_class))
     result["pending_rows"].sort(key=lambda r: (r["aging"] is None, -(r["aging"] or 0), int(r["request_id"])))
-    result["pending_rows"] = result["pending_rows"][:20]
+    # Retain the union of the global top 20 by age and by amount, not just
+    # the oldest 20. Stable amount sorting keeps age and request ID as tie-breakers.
+    age_top = result["pending_rows"][:20]
+    amount_top = sorted(result["pending_rows"], key=lambda r: r["request_amount"], reverse=True)[:20]
+    age_ids = {r["request_id"] for r in age_top}
+    result["pending_rows"] = age_top + [r for r in amount_top if r["request_id"] not in age_ids]
+    result["priority_amount_supported"] = True
     result["processing"] = dict(average=sum(processing)/len(processing) if processing else None,
         median=median(processing) if processing else None, count=len(processing),
         buckets=[dict(label=l, count=c) for l,c in zip(("0–1 Hari","2–3 Hari","4–7 Hari","8–14 Hari",">14 Hari"),processing_counts)])
@@ -1780,6 +1798,7 @@ def build_dashboard_approval_monitor(rows, budget_year, as_of=None, entity_optio
     result["chart_data"] = dict(
         trend=[dict(serial(m), future=(year>today.year or (year==today.year and m["month"]>today.month)))
                for m in months],
+        daily_trend=[[serial(d) for d in days] for days in daily],
         entities=[serial(g) for g in entities.values()],
         biros=[serial(g) for g in biros.values()])
     result["as_of"] = today.isoformat()
