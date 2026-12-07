@@ -514,6 +514,46 @@
 
         </style>
 
+    <style id="silog-budget-detail-box-layout">
+        .budget-detail-page .dashboard-content {
+            width: 100%;
+            max-width: none;
+            height: auto !important;
+            overflow: visible !important;
+            padding: 12px 18px 14px !important;
+        }
+        .budget-detail-page .detail-shell {
+            display: block;
+            width: 100%;
+            min-width: 0;
+            max-width: 1606px;
+            margin: 0 auto;
+            height: auto !important;
+            min-height: 0 !important;
+            max-height: none !important;
+            padding: 12px;
+            box-sizing: border-box;
+            border: 1px solid #dce3eb;
+            border-radius: 16px;
+            background: #f5f6f8;
+            box-shadow: 0 3px 12px rgba(32,44,64,.04);
+        }
+        .budget-detail-page .detail-page-header .section-title {
+            font-size: clamp(21px, 1.35vw, 26px);
+            color: #202c40;
+            line-height: 1.25;
+        }
+        .budget-detail-page .detail-card {
+            min-width: 0;
+            border: 1px solid #dce3eb;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(32,44,64,.025);
+        }
+        @media (max-width: 650px) {
+            .budget-detail-page .detail-shell { padding: 8px; }
+        }
+    </style>
+
 </head>
 
 
@@ -528,7 +568,7 @@
 
                <div class="brand-icon">S</div>
 
-               <div><strong>SILOG</strong><small>Budget Monitoring &amp; Approval</small></div>
+               <div><strong>SILOG</strong><small>Pemantauan Anggaran &amp; Approval</small></div>
 
            </div>
 
@@ -537,37 +577,22 @@
            <p class="sidebar-label">MENU UTAMA</p>
 
            <nav class="sidebar-nav">
-
-               <a href="{{ url_for('profil_approval') }}" class="nav-item">
-
-                   <i class="bi bi-person-circle"></i> Profil
-
-               </a>
-
-               <a href="{{ url_for('dashboard') }}" class="nav-item">
-
-                   <i class="bi bi-grid-1x2"></i> Dashboard
-
-               </a>
-
-               <a href="{{ url_for('budget_detail_approval') }}" class="nav-item active" aria-current="page">
-
-                   <i class="bi bi-wallet2"></i> Budget Detail
-
-               </a>
-
-               <a href="{{ url_for('manajemen_approval') }}" class="nav-item">
-                   <i class="bi bi-clipboard-check"></i>
-                   Manajemen Approval
-               </a>
-
-               <a href="#" class="nav-item">
-
-                   <i class="bi bi-arrow-left-right"></i> Komparasi Data Budgetting vs Tren
-
-               </a>
-
-           </nav>
+            <a href="{{ url_for('profil_approval') }}" class="nav-item">
+                <i class="bi bi-person-circle"></i> Profil
+            </a>
+            <a href="{{ url_for('dashboard', tab='overview') }}" class="nav-item">
+                <i class="bi bi-grid-1x2"></i> Dashboard Budgetting
+            </a>
+            <a href="{{ url_for('dashboard', tab='planning') }}" class="nav-item">
+                <i class="bi bi-graph-up"></i> Dashboard Budgetting & Tren
+            </a>
+            <a href="{{ url_for('budget_detail_approval') }}" class="nav-item active" aria-current="page">
+                <i class="bi bi-wallet2"></i> Budget Detail
+            </a>
+            <a href="{{ url_for('manajemen_approval') }}" class="nav-item">
+                <i class="bi bi-clipboard-check"></i> Manajemen Approval
+            </a>
+        </nav>
 
 
 
@@ -634,6 +659,7 @@
 
 
            <section class="dashboard-content">
+               <div class="detail-shell">
 
                {% with messages = get_flashed_messages(with_categories=true) %}
 
@@ -964,6 +990,7 @@
 
                </div>
 
+               </div><!-- /detail-shell -->
            </section>
 
        </main>

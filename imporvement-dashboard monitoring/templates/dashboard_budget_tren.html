@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Budgetting &amp; Tren | SILOG</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<style>
+:root{--silog-red:#ed1c24;--silog-text:#202c40;--silog-border:#dce3eb}
+body.tren-page{margin:0;background:#f5f6f8;color:var(--silog-text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.tren-page *{box-sizing:border-box}
+.tren-page .main-content{min-width:0;flex:1}
+.tren-page .topbar{display:flex;align-items:center;justify-content:flex-end}
+.tren-page .dashboard-content{height:auto!important;overflow:visible!important;padding:12px 18px 14px!important}
+.tren-shell{width:100%;max-width:1606px;margin:0 auto;height:auto!important;min-height:0!important;max-height:none!important;padding:12px;border:1px solid #dce3eb;border-radius:16px;background:#f5f6f8;box-shadow:0 3px 12px rgba(32,44,64,.04)}
+.tren-header{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,32%);gap:12px;margin-bottom:8px}
+.tren-heading{display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-width:0}
+.tren-heading h1{font-size:clamp(21px,1.35vw,26px);font-weight:750;margin:0;line-height:1.25;color:#202c40}
+.tren-heading h1 i{color:#ed1c24;margin-right:7px}
+.tren-heading p{font-size:12px;color:#8b94a1;margin:5px 0 0;line-height:1.4}
+.tren-tabs{display:flex;justify-content:center;flex-wrap:wrap;gap:3px;width:max-content;max-width:100%;padding:4px;margin:0 auto;background:#fff;border:1px solid #dce3eb;border-radius:10px}
+.tren-tab{display:flex;align-items:center;justify-content:center;gap:6px;flex:1 0 auto;min-height:38px;padding:8px 10px;white-space:nowrap;text-decoration:none;color:#667085;font-size:12px;font-weight:700;border-radius:7px}
+.tren-tab.active,.tren-tab:hover{background:#fff1f2;color:#c91620}
+.tren-filter{background:#fff;border:1px solid #dce3eb;border-radius:11px;padding:8px 11px;min-width:0}
+.tren-filter h2{font-size:13px;font-weight:750;margin:0 0 6px}
+.tren-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px}
+.tren-filter-grid>div{min-width:0}
+.tren-filter label{display:block;font-size:10px;font-weight:700;margin-bottom:3px;color:#344054}
+.tren-filter select{width:100%;height:29px;border:1px solid #dce3eb;border-radius:6px;background-color:#fff;color:#394250;padding:3px 25px 3px 6px;font-size:11px;text-overflow:ellipsis;appearance:none;-webkit-appearance:none;-moz-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2352677d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 7px center;background-size:13px 13px;cursor:pointer}
+.tren-placeholder{background:#fff;border:1px solid #dce3eb;border-radius:12px;min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:32px 20px;text-align:center}
+.tren-placeholder i{font-size:32px;color:#9aa8b8}
+.tren-placeholder h2{margin:0;color:#62738a;font-size:clamp(20px,2vw,30px);font-weight:700}
+.tren-placeholder p{margin:0;color:#8b94a1;font-size:12px}
+.user-dropdown-toggle{display:flex;align-items:center;gap:11px;padding:8px 12px;border:0;background:transparent;border-radius:10px;text-align:left;color:#292e38}
+.user-dropdown-toggle:hover{background:#f5f5f5}.user-info strong,.user-info small{display:block}.user-info strong{font-size:13px}.user-info small{font-size:11px;color:#8b94a1}.dropdown-chevron{font-size:12px;color:#8b94a1}
+.user-dropdown-menu{min-width:215px;padding:8px;border:1px solid #dce3eb;border-radius:12px}.user-dropdown-menu .dropdown-item{font-size:12px;padding:10px;border-radius:8px}
+@media(max-width:1100px){.tren-header{grid-template-columns:1fr}.tren-filter-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:650px){.tren-shell{padding:8px}.tren-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tren-tabs{width:100%}.tren-tab{flex:1 0 auto}}
+</style>
+</head>
+{% set approval_username = username | default('Approval', true) %}
+{% set tabs = [('planning','Cost Trend Analysis','bi-graph-up'),('realization','RKAP Evaluation','bi-bar-chart-line'),('reconciliation','Budgeting vs PNL','bi-intersect')] %}
+<body class="tren-page">
+<div class="dashboard-layout">
+
+       <!-- SIDEBAR -->
+
+       <aside class="sidebar">
+
+           <div class="sidebar-brand">
+
+               <div class="brand-icon">S</div>
+
+               <div>
+
+                   <strong>SILOG</strong>
+
+                   <small>Pemantauan Anggaran & Approval</small>
+
+               </div>
+
+           </div>
+
+           <p class="sidebar-label">MENU UTAMA</p>
+
+           <nav class="sidebar-nav">
+
+               <a href="{{ url_for('profil_approval') }}"
+
+                  class="nav-item">
+
+                   <i class="bi bi-person-circle"></i>
+
+                   Profil
+
+               </a>
+
+               <a href="{{ url_for('dashboard', tab='overview', year=selected_year, entity_id=selected_entity, biro_id=selected_biro, commitment_item_id=selected_ci) }}" class="nav-item" >
+                   <i class="bi bi-grid-1x2"></i> Dashboard Budgetting
+               </a>
+               <a href="{{ url_for('dashboard', tab='planning', year=selected_year, entity_id=selected_entity, biro_id=selected_biro, commitment_item_id=selected_ci) }}" class="nav-item active" aria-current="page">
+                   <i class="bi bi-graph-up"></i> Dashboard Budgetting &amp; Tren
+               </a>
+               <a href="{{ url_for('budget_detail_approval') }}" class="nav-item">
+                   <i class="bi bi-wallet2"></i> Budget Detail
+               </a>
+               <a href="{{ url_for('manajemen_approval') }}" class="nav-item">
+                   <i class="bi bi-clipboard-check"></i> Manajemen Approval
+               </a>
+
+           </nav>
+
+           <div class="sidebar-bottom">
+
+               <form action="{{ url_for('logout') }}" method="POST">
+
+                   <button type="submit" class="logout-button">
+
+                       <i class="bi bi-box-arrow-right"></i>
+
+                       Logout
+
+                   </button>
+
+               </form>
+
+           </div>
+
+       </aside>
+
+       <!-- MAIN CONTENT -->
+
+       <main class="main-content">
+
+           <header class="topbar">
+
+               <div class="dropdown">
+
+                   <button type="button"
+
+                           class="user-profile user-dropdown-toggle"
+
+                           data-bs-toggle="dropdown"
+
+                           aria-expanded="false">
+
+                       <div class="user-avatar">
+
+                           <i class="bi bi-person-fill"></i>
+
+                       </div>
+
+                       <div class="user-info">
+
+                           <strong>{{ approval_username | upper }}</strong>
+
+                           <small>Approval Budget</small>
+
+                       </div>
+
+                       <i class="bi bi-chevron-down dropdown-chevron"></i>
+
+                   </button>
+
+                   <div class="dropdown-menu dropdown-menu-end user-dropdown-menu">
+
+                       <div class="dropdown-header">
+
+                           Akun Approval
+
+                       </div>
+
+                       <a href="{{ url_for('profil_approval') }}"
+
+                          class="dropdown-item">
+
+                           <i class="bi bi-person-circle"></i>
+
+                           Profil
+
+                       </a>
+
+                       <div class="dropdown-divider"></div>
+
+                       <form action="{{ url_for('logout') }}" method="POST">
+
+                           <button type="submit"
+
+                                   class="dropdown-item"
+
+                                   style="color:var(--silog-red);font-weight:650;">
+
+                               <i class="bi bi-box-arrow-right"></i>
+
+                               Logout
+
+                           </button>
+
+                       </form>
+
+                   </div>
+
+               </div>
+
+           </header>
+
+           
+<section class="dashboard-content">
+<div class="tren-shell">
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% for category,message in messages %}<div class="alert alert-{{ category if category in ['success','danger','warning','info'] else 'info' }} alert-dismissible fade show" role="alert">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button></div>{% endfor %}
+{% endwith %}
+<div class="tren-header">
+<div class="tren-heading"><div><h1><i class="bi bi-graph-up"></i>Dashboard Budgetting &amp; Tren</h1><p>Analisis perbandingan anggaran dan tren realisasi</p></div>
+<nav class="tren-tabs" aria-label="Submenu dashboard">
+{% for tab,label,icon in tabs %}<a class="tren-tab{% if tab==active_tab %} active{% endif %}" href="{{ url_for('dashboard', tab=tab, year=selected_year, entity_id=selected_entity, biro_id=selected_biro, commitment_item_id=selected_ci) }}" {% if tab==active_tab %}aria-current="page"{% endif %}><i class="bi {{ icon }}" aria-hidden="true"></i>{{ label }}</a>{% endfor %}
+</nav></div>
+<aside class="tren-filter" aria-label="Filter Data"><h2><i class="bi bi-funnel"></i> Filter Data</h2>
+<form method="GET" action="{{ url_for('dashboard') }}" id="trenFilterForm"><input type="hidden" name="tab" value="{{ active_tab }}">
+<div class="tren-filter-grid">
+<div><label for="year">Tahun</label><select name="year" id="year">{% for y in budget_years %}<option value="{{ y }}" {% if y==selected_year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></div>
+<div><label for="entity_id">Entity</label><select name="entity_id" id="entity_id"><option value="all">Semua Entity</option>{% for item in entity_options %}<option value="{{ item.id }}" {% if selected_entity|string==item.id|string %}selected{% endif %}>{{ item.name }}</option>{% endfor %}</select></div>
+<div><label for="biro_id">Biro</label><select name="biro_id" id="biro_id"><option value="all">Semua Biro</option>{% for item in biro_options %}{% if selected_entity=='all' or selected_entity|string==item.entity_id|string %}<option value="{{ item.id }}" {% if selected_biro|string==item.id|string %}selected{% endif %}>{{ item.code }} - {{ item.name }}</option>{% endif %}{% endfor %}</select></div>
+<div><label for="commitment_item_id">CI</label><select name="commitment_item_id" id="commitment_item_id"><option value="all">Semua CI</option>{% for item in commitment_item_options %}<option value="{{ item.id }}" {% if selected_ci|string==item.id|string %}selected{% endif %}>{{ item.code }}</option>{% endfor %}</select></div>
+</div><noscript><button type="submit" class="btn btn-sm btn-outline-secondary mt-2">Terapkan</button></noscript></form></aside>
+</div>
+<section class="tren-placeholder" aria-label="Halaman dalam pengembangan"><i class="bi bi-clock-history" aria-hidden="true"></i><h2>Coming Soon</h2><p>Fitur analisis sedang dalam pengembangan.</p></section>
+</div></section></main></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const form=document.getElementById('trenFilterForm');
+form.addEventListener('change',event=>{if(event.target.id==='entity_id')document.getElementById('biro_id').value='all';form.requestSubmit();});
+</script>
+</body></html>

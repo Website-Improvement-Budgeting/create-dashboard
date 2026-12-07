@@ -987,18 +987,61 @@ body.ma-approval-page.ma-history-page .ma-content{height:auto!important;max-heig
 @media(max-width:700px){.ma-mass-stages{grid-template-columns:1fr}.ma-mass-action{align-items:stretch;flex-direction:column}.ma-batch-detail-toolbar{flex-wrap:wrap}}
 
 {% endraw %}</style>
+
+<style id="silog-manajemen-box-layout">
+.ma-approval-page .ma-content {
+    box-sizing: border-box;
+    width: 100%; max-width: none;
+    margin: 0 auto;
+    height: auto !important; overflow: visible !important;
+    padding: 12px 18px 14px !important;
+}
+.ma-approval-page .ma-shell {
+    display: block; width: 100%; min-width: 0; max-width: 1606px;
+    margin: 0 auto; height: auto !important;
+    min-height: 0 !important; max-height: none !important;
+    padding: 12px; box-sizing: border-box;
+    border: 1px solid #dce3eb; border-radius: 16px;
+    background: #f5f6f8; box-shadow: 0 3px 12px rgba(32,44,64,.04);
+    overflow: visible;
+}
+.ma-approval-page .ma-shell .ma-heading h1 {
+    font-size: clamp(21px, 1.35vw, 26px) !important;
+    color: #202c40; line-height: 1.25;
+}
+.ma-approval-page .ma-shell .ma-mode-tabs {
+    display: flex; justify-content: center; align-items: stretch;
+    flex-wrap: wrap; gap: 3px; width: max-content; max-width: 100%;
+    margin: 0 auto 12px; padding: 4px;
+    background: #fff; border: 1px solid #dce3eb; border-radius: 10px;
+}
+.ma-approval-page .ma-shell .ma-mode-tab {
+    flex: 1 0 auto; min-width: max-content; min-height: 38px;
+    white-space: nowrap; line-height: 1.25; padding: 8px 15px;
+}
+.ma-approval-page .ma-shell .ma-panel {
+    min-width: 0; border: 1px solid #dce3eb; border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(32,44,64,.025);
+}
+@media(max-width:650px) {
+    .ma-approval-page .ma-shell { padding: 8px; }
+    .ma-approval-page .ma-shell .ma-mode-tabs { width: 100%; }
+    .ma-approval-page .ma-shell .ma-mode-tab { padding: 8px 10px; flex: 1 0 auto; }
+}
+</style>
+
 </head>
 <body class="ma-approval-page">
 <div class="dashboard-layout">
 <aside class="sidebar">
-  <div class="sidebar-brand"><div class="brand-icon">S</div><div><strong>SILOG</strong><small>Budget Monitoring &amp; Approval</small></div></div>
+  <div class="sidebar-brand"><div class="brand-icon">S</div><div><strong>SILOG</strong><small>Pemantauan Anggaran &amp; Approval</small></div></div>
   <p class="sidebar-label">MENU UTAMA</p>
   <nav class="sidebar-nav">
     <a href="{{ url_for('profil_approval') }}" class="nav-item"><i class="bi bi-person-circle"></i>Profil</a>
-    <a href="{{ url_for('dashboard') }}" class="nav-item"><i class="bi bi-grid-1x2"></i>Dashboard Budgetting</a>
+    <a href="{{ url_for('dashboard', tab='overview') }}" class="nav-item"><i class="bi bi-grid-1x2"></i>Dashboard Budgetting</a>
+    <a href="{{ url_for('dashboard', tab='planning') }}" class="nav-item"><i class="bi bi-graph-up"></i>Dashboard Budgetting & Tren</a>
     <a href="{{ url_for('budget_detail_approval') }}" class="nav-item"><i class="bi bi-wallet2"></i>Budget Detail</a>
     <a href="{{ url_for('manajemen_approval') }}" class="nav-item active" aria-current="page"><i class="bi bi-clipboard-check"></i>Manajemen Approval</a>
-    <a href="/komparasi-data" class="nav-item"><i class="bi bi-arrow-left-right"></i>Komparasi Data Budgetting &amp; Data Tren</a>
   </nav>
   <div class="sidebar-bottom"><form method="POST" action="{{ url_for('logout') }}"><button type="submit" class="logout-button"><i class="bi bi-box-arrow-right"></i>Logout</button></form></div>
 </aside>
@@ -1024,6 +1067,7 @@ body.ma-approval-page.ma-history-page .ma-content{height:auto!important;max-heig
   </div>
 </header>
 <section class="ma-content">
+  <div class="ma-shell">
   <div class="ma-heading">
     <div>
       <h1><i class="bi bi-clipboard-check"></i>Manajemen Approval</h1>
@@ -1167,6 +1211,7 @@ body.ma-approval-page.ma-history-page .ma-content{height:auto!important;max-heig
     <div class="ma-preview-list" id="approvalHistoryRows"><div class="ma-loading">Memuat riwayat...</div></div>
     <div class="ma-footer"><span id="approvalHistoryInfo">—</span><div class="ma-pages" id="approvalHistoryPages"></div></div>
   </div>
+  </div><!-- /ma-shell -->
 </section>
 </main>
 </div>

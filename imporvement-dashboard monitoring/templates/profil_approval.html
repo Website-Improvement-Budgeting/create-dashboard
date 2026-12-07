@@ -959,6 +959,42 @@
         }
 
     </style>
+    <style id="silog-profile-box-layout">
+        .profile-page .dashboard-content {
+            height: auto !important;
+            overflow: visible !important;
+            padding: 12px 18px 14px !important;
+        }
+        .profile-page .profile-shell {
+            display: block;
+            width: 100%;
+            max-width: 1606px;
+            margin: 0 auto;
+            height: auto !important;
+            min-height: 0 !important;
+            max-height: none !important;
+            padding: 12px;
+            box-sizing: border-box;
+            border: 1px solid #dce3eb;
+            border-radius: 16px;
+            background: #f5f6f8;
+            box-shadow: 0 3px 12px rgba(32,44,64,.04);
+        }
+        .profile-page .profile-heading h1 {
+            font-size: clamp(21px, 1.35vw, 26px);
+            color: #202c40;
+            line-height: 1.25;
+        }
+        .profile-page .profile-title-icon { font-size: 21px; }
+        .profile-page .profile-card {
+            border: 1px solid #dce3eb;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(32,44,64,.025);
+        }
+        @media (max-width: 650px) {
+            .profile-page .profile-shell { padding: 8px; }
+        }
+    </style>
 
 
 
@@ -1000,7 +1036,7 @@
 
                 <strong>SILOG</strong>
 
-                <small>Budget Monitoring & Approval</small>
+                <small>Pemantauan Anggaran & Approval</small>
 
             </div>
 
@@ -1023,74 +1059,21 @@
 
 
         <nav class="sidebar-nav">
-
-
-
-            <!-- 1. PROFIL -->
-
-            <a
-
-                href="{{ url_for('profil_approval') }}"
-
-                class="nav-item active"
-
-                aria-current="page"
-
-            >
-
-                <i class="bi bi-person-circle"></i>
-
-                Profil
-
+            <a href="{{ url_for('profil_approval') }}" class="nav-item active" aria-current="page">
+                <i class="bi bi-person-circle"></i> Profil
             </a>
-
-
-
-            <!-- 2. DASHBOARD BUDGETING -->
-
-            <a
-
-                href="{{ url_for('dashboard') }}"
-
-                class="nav-item"
-
-            >
-
-                <i class="bi bi-grid-1x2"></i>
-
-                Dashboard Budgeting
-
+            <a href="{{ url_for('dashboard', tab='overview') }}" class="nav-item">
+                <i class="bi bi-grid-1x2"></i> Dashboard Budgetting
             </a>
-
-               <a href="{{ url_for('budget_detail_approval') }}" class="nav-item">
-
-                   <i class="bi bi-wallet2"></i>
-
-                   Budget Detail
-
-               </a>
-
-
-
-            <!-- 3. MANAJEMEN APPROVAL -->
-
+            <a href="{{ url_for('dashboard', tab='planning') }}" class="nav-item">
+                <i class="bi bi-graph-up"></i> Dashboard Budgetting & Tren
+            </a>
+            <a href="{{ url_for('budget_detail_approval') }}" class="nav-item">
+                <i class="bi bi-wallet2"></i> Budget Detail
+            </a>
             <a href="{{ url_for('manajemen_approval') }}" class="nav-item">
-                <i class="bi bi-clipboard-check"></i>
-                Manajemen Approval
+                <i class="bi bi-clipboard-check"></i> Manajemen Approval
             </a>
-
-            <!-- 5. KOMPARASI BUDGETING VS TREN -->
-
-            <a href="/komparasi-data" class="nav-item">
-
-                <i class="bi bi-arrow-left-right"></i>
-
-                Komparasi Data Budgeting & Data Tren
-
-            </a>
-
-
-
         </nav>
 
 
@@ -1306,6 +1289,7 @@
 
 
         <section class="dashboard-content">
+            <div class="profile-shell">
 
 
 
@@ -1835,6 +1819,7 @@
 
 
 
+            </div><!-- /profile-shell -->
         </section>
 
 

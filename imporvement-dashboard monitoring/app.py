@@ -2797,6 +2797,23 @@ def dashboard():
             if active_tab not in ("overview", "performance", "realization", "risk", "approval", "movement", "planning", "reconciliation"):
                 active_tab = "overview"
 
+            # Dashboard Budgetting & Tren: halaman terpisah, masih Coming Soon.
+            # Gunakan filter master yang sudah divalidasi tanpa query analisis.
+            if active_tab in ("planning", "realization", "reconciliation"):
+                return render_template(
+                    "dashboard_budget_tren.html",
+                    username=session.get("username"),
+                    budget_years=options["years"],
+                    entity_options=options["entities"],
+                    biro_options=options["biros"],
+                    commitment_item_options=options["commitment_items"],
+                    selected_year=selected_year,
+                    selected_entity=selected_entity,
+                    selected_biro=selected_biro,
+                    selected_ci=selected_ci,
+                    active_tab=active_tab
+                )
+
             # Ambil data dashboard Approval
             dashboard_data = get_approval_budget_data(
                 budget_year=selected_year,
