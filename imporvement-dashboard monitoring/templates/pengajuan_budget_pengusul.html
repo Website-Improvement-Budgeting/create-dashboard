@@ -741,15 +741,19 @@
         .pengajuan-page .import-hidden { display:none !important; }
     </style>
 <style id="silog-pengajuan-box-layout">
-    .pengajuan-page .page-content {
-        box-sizing: border-box;
-        width: 100%; max-width: none; min-width: 0;
-        height: auto !important; min-height: 0 !important; max-height: none !important;
+    /* Gunakan pembungkus dashboard yang sama dengan Profil dan Budget Detail. */
+    .pengajuan-page .dashboard-content.page-content {
+        height: auto !important;
         overflow: visible !important;
         padding: 12px 18px 14px !important;
+        box-sizing: border-box;
+        width: 100% !important;
+        max-width: 1500px !important;
+        min-width: 0;
+        margin: 0 auto !important;
     }
     .pengajuan-page .page-shell {
-        display: block; width: 100%; min-width: 0; max-width: 1606px;
+        display: block; width: 100%; min-width: 0; max-width: 1606px !important;
         margin: 0 auto; box-sizing: border-box;
         height: auto !important; min-height: 0 !important; max-height: none !important;
         padding: 12px; border: 1px solid #dce3eb; border-radius: 16px;
@@ -889,7 +893,7 @@
             </div>
         </header>
 
-        <section class="page-content">
+        <section class="dashboard-content page-content">
             <div class="page-shell">
 
                 <!-- PAGE TITLE -->
