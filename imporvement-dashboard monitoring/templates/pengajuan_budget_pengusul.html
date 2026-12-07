@@ -740,6 +740,49 @@
         .pengajuan-page .import-pill.sent { color:#216b4d; background:#eaf6ef; }
         .pengajuan-page .import-hidden { display:none !important; }
     </style>
+<style id="silog-pengajuan-box-layout">
+    .pengajuan-page .page-content {
+        box-sizing: border-box;
+        width: 100%; max-width: none; min-width: 0;
+        height: auto !important; min-height: 0 !important; max-height: none !important;
+        overflow: visible !important;
+        padding: 12px 18px 14px !important;
+    }
+    .pengajuan-page .page-shell {
+        display: block; width: 100%; min-width: 0; max-width: 1606px;
+        margin: 0 auto; box-sizing: border-box;
+        height: auto !important; min-height: 0 !important; max-height: none !important;
+        padding: 12px; border: 1px solid #dce3eb; border-radius: 16px;
+        background: #f5f6f8; box-shadow: 0 3px 12px rgba(32,44,64,.04);
+        overflow: visible;
+    }
+    .pengajuan-page .page-header { margin-bottom: 12px; }
+    .pengajuan-page .page-title {
+        font-size: clamp(21px,1.35vw,26px); color: #202c40; line-height: 1.25;
+    }
+    .pengajuan-page .page-title i { font-size: 21px; }
+    .pengajuan-page .entry-mode {
+        display: flex; justify-content: center; align-items: stretch; flex-wrap: wrap;
+        gap: 3px; width: max-content; max-width: 100%; margin: 0 auto 12px;
+        padding: 4px; background: #fff; border: 1px solid #dce3eb; border-radius: 10px;
+    }
+    .pengajuan-page .entry-mode button {
+        flex: 1 0 auto; min-height: 38px; padding: 8px 15px;
+        white-space: nowrap; line-height: 1.25; border-radius: 8px;
+    }
+    .pengajuan-page .request-card,
+    .pengajuan-page .import-panel {
+        min-width: 0; border: 1px solid #dce3eb; border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(32,44,64,.025);
+    }
+    .pengajuan-page .import-table-wrap { max-width: 100%; overflow-x: auto; }
+    .pengajuan-page .import-table th { background: #e9eff5; color: #53657a; }
+    .pengajuan-page .import-table tbody tr:nth-child(even) { background: #f8fafc; }
+    @media (max-width: 650px) {
+        .pengajuan-page .page-shell { padding: 8px; }
+        .pengajuan-page .entry-mode button { padding: 8px 10px; }
+    }
+</style>
 </head>
 
 <body class="pengajuan-page">

@@ -446,6 +446,42 @@
             }
         }
     </style>
+    <style id="silog-profile-box-layout">
+        .profile-page .dashboard-content {
+            height: auto !important;
+            overflow: visible !important;
+            padding: 12px 18px 14px !important;
+        }
+        .profile-page .profile-shell {
+            display: block;
+            width: 100%;
+            max-width: 1606px;
+            margin: 0 auto;
+            height: auto !important;
+            min-height: 0 !important;
+            max-height: none !important;
+            padding: 12px;
+            box-sizing: border-box;
+            border: 1px solid #dce3eb;
+            border-radius: 16px;
+            background: #f5f6f8;
+            box-shadow: 0 3px 12px rgba(32,44,64,.04);
+        }
+        .profile-page .profile-heading h1 {
+            font-size: clamp(21px, 1.35vw, 26px);
+            color: #202c40;
+            line-height: 1.25;
+        }
+        .profile-page .profile-title-icon { font-size: 21px; }
+        .profile-page .profile-card {
+            border: 1px solid #dce3eb;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(32,44,64,.025);
+        }
+        @media (max-width: 650px) {
+            .profile-page .profile-shell { padding: 8px; }
+        }
+    </style>
 </head>
 
 <body class="profile-page">
@@ -587,6 +623,7 @@
 
         <!-- halaman profil -->
         <section class="dashboard-content">
+            <div class="profile-shell">
 
             <!-- judul halaman -->
             <div class="profile-heading">
@@ -773,6 +810,7 @@
 
             </div>
 
+            </div><!-- /profile-shell -->
         </section>
     </main>
 </div>

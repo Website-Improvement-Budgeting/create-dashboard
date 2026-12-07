@@ -856,6 +856,47 @@
             padding-right: 28px !important;
         }
 
+
+        /* SILOG — layout kotak utama dan auto height, role Pengusul */
+        .budget-detail-page .dashboard-content {
+            height: auto !important;
+            overflow: visible !important;
+            padding: 12px 18px 14px !important;
+        }
+        .budget-detail-page .budget-detail-shell {
+            display: block;
+            width: 100%;
+            max-width: 1606px;
+            margin: 0 auto;
+            height: auto !important;
+            min-height: 0 !important;
+            max-height: none !important;
+            padding: 12px;
+            box-sizing: border-box;
+            border: 1px solid #dce3eb;
+            border-radius: 16px;
+            background: #f5f6f8;
+            box-shadow: 0 3px 12px rgba(32,44,64,.04);
+        }
+        .budget-detail-page .section-title {
+            font-size: clamp(21px,1.35vw,26px);
+            color: #202c40;
+            line-height: 1.25;
+        }
+        .budget-detail-page .detail-page-header { margin-bottom: 12px; }
+        .budget-detail-page .detail-card,
+        .budget-detail-page .detail-filters {
+            border-color: #dce3eb;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(32,44,64,.025);
+        }
+        .budget-detail-page .budget-table thead { background: #e9eff5; }
+        .budget-detail-page .budget-table th { color: #52677d; }
+        .budget-detail-page .budget-table tbody tr.budget-data-row:nth-child(even) { background: #f8f9fb; }
+        .budget-detail-page .budget-table tbody tr.budget-data-row:hover { background: #f0f3f7; }
+        @media (max-width: 650px) {
+            .budget-detail-page .budget-detail-shell { padding: 8px; }
+        }
     </style>
 </head>
 
@@ -1008,6 +1049,7 @@
         ========================================== -->
 
         <section class="dashboard-content">
+            <div class="budget-detail-shell">
 
             <!-- FLASH MESSAGES -->
             {% with messages = get_flashed_messages(with_categories=true) %}
@@ -1492,6 +1534,7 @@
 
             </div>
 
+            </div>
         </section>
 
     </main>

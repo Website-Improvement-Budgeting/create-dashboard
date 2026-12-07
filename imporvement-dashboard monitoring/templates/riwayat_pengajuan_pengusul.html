@@ -913,6 +913,39 @@
         .history-note { margin: 12px 0 0; font-size: 12px; color: #687485; }
 
     </style>
+<style id="silog-history-box-layout">
+    .history-content {
+        box-sizing: border-box; width: 100%; min-width: 0; max-width: none;
+        height: auto !important; min-height: 0 !important; max-height: none !important;
+        overflow: visible !important; padding: 12px 18px 14px !important;
+    }
+    .history-content .history-shell {
+        display: block; width: 100%; min-width: 0; max-width: 1606px;
+        margin: 0 auto; box-sizing: border-box;
+        height: auto !important; min-height: 0 !important; max-height: none !important;
+        padding: 12px; border: 1px solid #dce3eb; border-radius: 16px;
+        background: #f5f6f8; box-shadow: 0 3px 12px rgba(32,44,64,.04);
+        overflow: visible;
+    }
+    .history-content .page-header { margin-bottom: 12px; }
+    .history-content .page-title {
+        font-size: clamp(21px,1.35vw,26px); color: #202c40; line-height: 1.25;
+    }
+    .history-content .summary-card,
+    .history-content .history-card {
+        min-width: 0; border-color: #dce3eb; border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(32,44,64,.025);
+    }
+    .history-content .history-card { overflow: visible; }
+    .history-content .table-container { max-width: 100%; overflow-x: auto; }
+    .history-content .history-table thead { background: #e9eff5; }
+    .history-content .history-table th { color: #52677d; }
+    .history-content .history-table tbody tr:nth-child(even) { background: #f8f9fb; }
+    .history-content .history-table tbody tr:hover { background: #f0f3f7; }
+    @media (max-width: 650px) {
+        .history-content .history-shell { padding: 8px; }
+    }
+</style>
 </head>
 
 <body>

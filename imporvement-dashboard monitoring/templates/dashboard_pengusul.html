@@ -841,6 +841,45 @@
             padding-right: 28px !important;
         }
     </style>
+
+    <style id="silog-pengusul-box-layout">
+        .pengusul-dashboard-page .dashboard-content {
+            height: auto !important;
+            overflow: visible !important;
+            padding: 12px 18px 14px !important;
+        }
+        .pengusul-dashboard-page .dashboard-inner {
+            width: 100%;
+            max-width: 1606px !important;
+            height: auto !important;
+            min-height: 0 !important;
+            max-height: none !important;
+            padding: 12px;
+            box-sizing: border-box;
+            border: 1px solid #dce3eb;
+            border-radius: 16px;
+            background: #f5f6f8;
+            box-shadow: 0 3px 12px rgba(32,44,64,.04);
+        }
+        .pengusul-dashboard-page .section-title {
+            font-size: clamp(21px,1.35vw,26px);
+            color: #202c40;
+            line-height: 1.25;
+        }
+        .pengusul-dashboard-page .summary-filters,
+        .pengusul-dashboard-page .budget-kpi-card,
+        .pengusul-dashboard-page .budget-chart-card {
+            border-color: #dce3eb;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(32,44,64,.025);
+        }
+        .pengusul-dashboard-page .summary-header { margin-bottom: 12px; }
+        .pengusul-dashboard-page .budget-kpi-grid { margin-bottom: 18px; }
+        .pengusul-dashboard-page .visual-header { margin-bottom: 12px; }
+        @media (max-width: 650px) {
+            .pengusul-dashboard-page .dashboard-inner { padding: 8px; }
+        }
+    </style>
 </head>
 
 <body class="pengusul-dashboard-page">
