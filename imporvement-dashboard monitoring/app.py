@@ -2474,6 +2474,122 @@ def get_dashboard_trend_data(year, entity_id, biro_id, scope="all", fc="all", ci
     return trend
 
 
+def build_budget_movement_metrics(rows, year, as_of=None):
+    """Aggregate the selected allocation ledger for Budget Movement V2 only."""
+    from calendar import monthrange
+    from zoneinfo import ZoneInfo
+
+    year = int(year)
+    today = as_of or datetime.now(ZoneInfo("Asia/Jakarta")).date()
+    zero = Decimal("0")
+    rows = list(rows)
+    opened = [r for r in rows if r["kind"] == "open"]
+    moved = [r for r in rows if r["kind"] == "reallocation"]
+
+    def nominal(items):
+        return sum((Decimal(r["amount"]) for r in items), zero)
+
+    def bureaux(sides):
+        return {(s["entity_id"], s["biro_id"]) for s in sides
+                if s.get("entity_id") and s.get("biro_id")}
+
+    def summary(items, transfer=False):
+        receivers = bureaux(r["target"] for r in items)
+        senders = bureaux(r["source"] for r in items) if transfer else set()
+        return dict(amount=str(nominal(items)), requests=len({r["request"] for r in items}),
+                    bureaus=len(receivers | senders), receivers=len(receivers), senders=len(senders))
+
+    def group_key(s, dim):
+        if dim == "entity":
+            return (s.get("entity_id"),)
+        if dim == "biro":
+            return (s.get("entity_id"), s.get("biro_id"))
+        if dim == "ci":
+            return (s.get("commitment_item_id"),)
+        if dim == "fc":
+            return (s.get("funds_center_id"),)
+        return (s.get("budget_id"),)
+
+    def group_labels(s, dim):
+        def label(k):
+            return str(s.get(k) or "Tidak Teridentifikasi").upper()
+        if dim == "entity":
+            return label("entity"), ""
+        if dim == "biro":
+            return label("biro"), label("entity")
+        if dim == "ci":
+            return label("ci"), ""
+        if dim == "fc":
+            return label("fc"), ""
+        return label("biro"), " · ".join((label("entity"), s.get("fc") or "—", s.get("ci") or "—"))
+
+    def grouped(dim):
+        groups = {}
+        def add(s, r, kind):
+            if not s.get("match"):
+                return
+            key = group_key(s, dim)
+            if key not in groups:
+                label, sublabel = group_labels(s, dim)
+                groups[key] = dict(label=label, sublabel=sublabel, open=zero,
+                                   incoming=zero, outgoing=zero, row_ids=set())
+            g = groups[key]
+            g[kind] += Decimal(r["amount"])
+            g["row_ids"].add(r["id"])
+        for r in opened:
+            add(r["target"], r, "open")
+        for r in moved:
+            add(r["target"], r, "incoming")
+            add(r["source"], r, "outgoing")
+        return [dict(label=g["label"], sublabel=g["sublabel"],
+                     open=str(g["open"]), incoming=str(g["incoming"]), outgoing=str(g["outgoing"]),
+                     received=str(g["open"] + g["incoming"]),
+                     change=str(g["open"] + g["incoming"] - g["outgoing"]),
+                     row_ids=sorted(g["row_ids"])) for g in groups.values()]
+
+    def bucket(period, future):
+        return dict(period=period, future=future, open_amount=zero, reallocation_amount=zero,
+                    open_requests=set(), reallocation_requests=set())
+
+    monthly = [bucket(m, date(year, m, 1) > today) for m in range(1, 13)]
+    daily = [[bucket(d, date(year, m, d) > today)
+              for d in range(1, monthrange(year, m)[1] + 1)] for m in range(1, 13)]
+    outside, missing_sides = 0, 0
+    for r in rows:
+        if not r["target"].get("budget_id") or (r["kind"] == "reallocation" and not r["source"].get("budget_id")):
+            missing_sides += 1
+        try:
+            dt = date.fromisoformat(r["date"] or "")
+        except (ValueError, TypeError):
+            dt = None
+        if dt is None or dt.year != year or dt > today:
+            outside += 1
+            continue
+        kind = r["kind"]
+        for b in (monthly[dt.month - 1], daily[dt.month - 1][dt.day - 1]):
+            b[kind + "_amount"] += Decimal(r["amount"])
+            b[kind + "_requests"].add(r["request"])
+
+    def serialize(b):
+        return {k: str(v) if isinstance(v, Decimal) else len(v) if isinstance(v, set) else v
+                for k, v in b.items()}
+
+    incoming_open = nominal(r for r in opened if r["target"].get("match"))
+    incoming_transfer = nominal(r for r in moved if r["target"].get("match"))
+    outgoing_transfer = nominal(r for r in moved if r["source"].get("match"))
+    return dict(
+        summary=dict(open=summary(opened), reallocation=summary(moved, True)),
+        groups={d: grouped(d) for d in ("entity", "biro", "ci", "fc", "detail")},
+        totals=dict(open=str(incoming_open), incoming=str(incoming_transfer),
+                    outgoing=str(outgoing_transfer), received=str(incoming_open + incoming_transfer),
+                    change=str(incoming_open + incoming_transfer - outgoing_transfer)),
+        trend=[serialize(b) for b in monthly],
+        daily_trend=[[serialize(b) for b in month] for month in daily],
+        as_of=today.isoformat(), invalid_trend_dates=outside, missing_sides=missing_sides,
+        cross_filter_count=sum(1 for r in moved if bool(r["source"].get("match")) != bool(r["target"].get("match")))
+    )
+
+
 def get_budget_movement(year, entity_id="all", biro_id="all", scope="all", fc="all", ci="all"):
     """Read-only allocation ledger. A transfer is selected once if either endpoint matches.
     Date is the latest applicable approval decision, not a fabricated allocation timestamp.
@@ -2542,7 +2658,7 @@ def get_budget_movement(year, entity_id="all", biro_id="all", scope="all", fc="a
                                kind='open' if opened else 'reallocation', amount=str(r['amount']),
                                date=dt.isoformat() if isinstance(dt,date) else None,
                                target=side('t'), source=side('s')))
-        return dict(ok=True, rows=result)
+        return dict(ok=True, rows=result, metrics=build_budget_movement_metrics(result, year))
     except psycopg2.Error:
         app.logger.exception('Gagal membaca Budget Movement')
         return dict(ok=False, rows=[])

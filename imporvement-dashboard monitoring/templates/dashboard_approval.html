@@ -4055,58 +4055,212 @@
 {% elif active_tab=='movement' %}
 <section id="budgetMovement" aria-label="Budget Movement">
 <style>
-#budgetMovement{--ink:#26344b;--muted:#8490a0;--line:#e3e8ef;--blue:#2764bb;--gold:#d5a23a;--red:#cf173a;color:var(--ink);display:flex;flex-direction:column;gap:12px}
-#budgetMovement .bm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
-#budgetMovement .bm-card{border:1px solid var(--line);border-radius:13px;background:white;padding:12px 14px;min-width:0;display:flex;flex-direction:column;gap:9px;box-shadow:0 4px 14px rgba(27,46,82,.025)}
-#budgetMovement h3{font-size:13px;font-weight:750;margin:0;color:#303947}#budgetMovement h3 i{color:var(--red);margin-right:6px}#budgetMovement p{font-size:10px;color:var(--muted);margin:3px 0 0;line-height:1.4}
-#budgetMovement .bm-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}#budgetMovement .bm-kpi{background:#f5f6f8;border:1px solid var(--line);border-radius:9px;padding:9px;min-width:0}#budgetMovement .bm-kpi span,#budgetMovement .bm-kpi small{display:block;font-size:10px;color:var(--muted);line-height:1.4}#budgetMovement .bm-kpi strong{display:block;font-size:clamp(14px,1.25vw,21px);color:var(--ink);margin:5px 0;font-weight:800;overflow-wrap:anywhere}#budgetMovement .bm-kpi i{color:var(--red);margin-right:4px}
-#budgetMovement .bm-controls{display:flex;justify-content:flex-end;gap:5px;flex-wrap:wrap;align-items:center}#budgetMovement select{border:1px solid var(--line);border-radius:6px;padding:4px 7px;font-size:10px;color:var(--ink);background:white;max-width:100%}#budgetMovement .bm-mode{border:1px solid var(--line);background:white;border-radius:6px;color:#667085;font-size:10px;padding:4px 7px;font-weight:650}#budgetMovement .bm-mode[aria-pressed=true]{background:#fff0f1;color:var(--red);border-color:#f3d4d8}
-#budgetMovement .bm-month{position:relative;width:25px;height:25px;border:1px solid var(--line);border-radius:6px;display:inline-flex;align-items:center;justify-content:center}#budgetMovement .bm-month[hidden]{display:none}#budgetMovement .bm-month select{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}#budgetMovement .bm-month:focus-within{outline:2px solid var(--blue)}
-#budgetMovement .bm-chart{position:relative;height:190px;min-width:0}#budgetMovement .bm-legend{display:flex;justify-content:center;gap:12px;font-size:10px;color:#667085;flex-wrap:wrap}#budgetMovement .bm-legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
-#budgetMovement .bm-bars{max-height:285px;overflow:auto;min-height:165px}#budgetMovement .bm-row{display:grid;grid-template-columns:minmax(80px,38%) minmax(0,1fr) 82px;gap:6px;align-items:center;padding:7px 5px;font-size:10px}#budgetMovement .bm-row:nth-child(even){background:#f5f6f8}#budgetMovement .bm-row label{font-weight:650;overflow-wrap:anywhere}#budgetMovement .bm-track{display:flex;height:9px;background:#e9edf3;border-radius:3px;overflow:hidden}#budgetMovement .bm-value{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
-#budgetMovement .bm-footer{margin-top:auto;border-top:1px solid var(--line);padding-top:7px;display:flex;justify-content:space-between;gap:6px;font-size:10px;color:var(--muted)}#budgetMovement .bm-footer strong{color:var(--ink);font-size:11px;text-align:right}
-#budgetMovement .bm-table-wrap{overflow:auto;max-height:320px}#budgetMovement table{width:100%;border-collapse:collapse;font-size:10px;min-width:390px}#budgetMovement th{position:sticky;top:0;background:#eaf0f6;color:#62738a;padding:8px 5px;text-align:right;white-space:nowrap}#budgetMovement td{padding:8px 5px;text-align:right;border-bottom:1px solid #edf0f3;white-space:nowrap}#budgetMovement td:first-child,#budgetMovement th:first-child{text-align:left;white-space:normal;min-width:100px}#budgetMovement tbody tr:nth-child(even){background:#f5f6f8}#budgetMovement .bm-empty{text-align:center;color:var(--muted);padding:30px 8px;font-size:11px}#budgetMovement .bm-flow{overflow:auto;min-height:185px;max-height:340px}#budgetMovement .bm-flow svg{display:block;width:100%;min-width:370px}#budgetMovement .bm-warning{padding:8px 12px;border:1px solid #ead6a7;background:#fffaf0;border-radius:8px;color:#80601e;font-size:11px}#budgetMovement .bm-warning[hidden]{display:none}#budgetMovement .bm-positive{color:var(--blue)}#budgetMovement .bm-negative{color:var(--red)}
-@media(max-width:1100px){ #budgetMovement .bm-grid{grid-template-columns:1fr}}@media(max-width:520px){ #budgetMovement .bm-kpis{grid-template-columns:1fr}}
+#budgetMovement{--bm-ink:#202c40;--bm-muted:#62738a;--bm-line:#dce3eb;--bm-blue:#2764bb;--bm-gold:#a67618;--bm-red:#cf173a;display:flex;flex-direction:column;gap:8px;margin-top:8px;min-width:0;color:var(--bm-ink);font-size:11px}
+#budgetMovement *{box-sizing:border-box}
+#budgetMovement [hidden]{display:none!important}
+#budgetMovement .bm-summary,#budgetMovement .bm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch;min-width:0}
+#budgetMovement .bm-grid{grid-template-rows:minmax(222px,auto) minmax(235px,auto)}
+#budgetMovement .bm-card{border:1px solid var(--bm-line);border-radius:11px;background:#fff;padding:9px 12px;min-width:0;display:flex;flex-direction:column;gap:6px;overflow:hidden;container-type:inline-size;min-height:0}
+#budgetMovement h2{font-size:clamp(14px,.97vw,17px);line-height:1.2;font-weight:750;margin:0 0 3px;color:var(--bm-ink)}
+#budgetMovement .bm-caption{font-size:11px;line-height:1.25;color:var(--bm-muted);margin:0}
+#budgetMovement .bm-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:4px 8px}
+#budgetMovement .bm-title{min-width:0;flex:1 1 170px}
+#budgetMovement .bm-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:1;align-items:stretch}
+#budgetMovement .bm-kpi{background:#f7f8fa;border:1px solid var(--bm-line);border-radius:7px;padding:5px 8px;min-height:75px;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px}
+#budgetMovement .bm-kpi span{font-size:clamp(10px,1.7cqw,12px);font-weight:700;line-height:1.3;color:#667085}
+#budgetMovement .bm-kpi i{color:var(--bm-red);font-size:12px}
+#budgetMovement .bm-kpi strong{font-size:clamp(14px,2.6cqw,23px);line-height:1.15;font-weight:800;letter-spacing:-.025em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#budgetMovement .bm-kpi small{font-size:clamp(9px,1.6cqw,11px);font-weight:500;color:#738094;line-height:1.3}
+#budgetMovement .bm-blue{color:var(--bm-blue)}
+#budgetMovement .bm-gold{color:var(--bm-gold)}
+#budgetMovement .bm-red{color:var(--bm-red)}
+#budgetMovement .bm-options{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px 7px;margin-left:auto;max-width:100%}
+#budgetMovement .bm-controls,#budgetMovement .bm-selects{display:flex;justify-content:flex-end;align-items:center;gap:4px;flex-wrap:wrap}
+#budgetMovement .bm-trend .bm-options{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px 7px}
+#budgetMovement .bm-trend .bm-controls+.bm-controls{border-left:1px solid var(--bm-line);padding-left:8px}
+#budgetMovement .bm-mode[aria-pressed=true]{background:#fff;border-color:#aeb9c6;color:var(--bm-ink)}
+#budgetMovement .bm-mode,#budgetMovement select{border:1px solid var(--bm-line);background:#fff;border-radius:6px;color:#667085;font-size:10px;font-weight:700;padding:4px 7px;line-height:1.2;cursor:pointer;white-space:nowrap}
+#budgetMovement .bm-dropdown{position:relative;display:inline-flex;align-items:center;min-width:0;max-width:100%}
+#budgetMovement .bm-dropdown::after{content:"";position:absolute;right:10px;top:50%;width:5px;height:5px;border-right:1.4px solid currentColor;border-bottom:1.4px solid currentColor;transform:translateY(-75%) rotate(45deg);color:#667085;pointer-events:none}
+#budgetMovement .bm-dropdown select{appearance:none;-webkit-appearance:none;-moz-appearance:none;max-width:100%;min-height:22px;padding:4px 24px 4px 7px;background:#fff;color:#667085;border-color:var(--bm-line)}
+#budgetMovement .bm-dropdown select:hover,#budgetMovement .bm-dropdown select:focus{background:#fff;color:var(--bm-ink);border-color:#aeb9c6}
+#budgetMovement .bm-dropdown select option{background:#fff;color:var(--bm-ink)}
+#budgetMovement .bm-month-picker{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 24px;width:24px;height:22px;border:1px solid var(--bm-line);border-radius:6px;color:#667085;background:#fff;cursor:pointer}
+#budgetMovement .bm-month-picker:hover,#budgetMovement .bm-month-picker:focus-within{border-color:#aeb9c6;color:var(--bm-ink);background:#fff}
+#budgetMovement .bm-month-picker svg{width:12px;height:12px;pointer-events:none}
+#budgetMovement .bm-month-picker select{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;appearance:none;-webkit-appearance:none;font-size:14px}
+#budgetMovement .bm-chart{flex:1 1 155px;min-height:155px;min-width:0;position:relative}
+#budgetMovement .bm-chart svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}
+#budgetMovement .bm-chart svg text{font-size:10px;fill:var(--bm-muted);font-variant-numeric:tabular-nums}
+#budgetMovement .bm-legend{display:flex;justify-content:center;gap:12px;font-size:10px;color:#667085;flex-wrap:wrap}
+#budgetMovement .bm-legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+#budgetMovement .bm-bars,#budgetMovement .bm-flow{display:flex;flex-direction:column;gap:2px;flex:none;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-gutter:stable}
+#budgetMovement .bm-dist .bm-bars{justify-content:flex-start}
+#budgetMovement .bm-bars>.bm-row,#budgetMovement .bm-flow>.bm-flow-row{flex:0 0 auto;min-height:26px}
+#budgetMovement .bm-flow>.bm-flow-row{min-height:31px}
+#budgetMovement .bm-row{display:grid;grid-template-columns:minmax(0,37%) minmax(0,1fr) minmax(105px,27%);gap:5px;align-items:center;padding:5px 4px;font-size:10px;text-align:left}
+#budgetMovement .bm-row:nth-child(even),#budgetMovement .bm-flow-row:nth-child(even){background:#f3f5f7}
+#budgetMovement .bm-owner{display:flex;flex-direction:column;min-width:0;text-align:left;line-height:1.15;overflow-wrap:anywhere}
+#budgetMovement .bm-owner strong{font-weight:750}
+#budgetMovement .bm-owner small{font-size:10px;color:var(--bm-muted);font-weight:500}
+#budgetMovement .bm-track{display:flex;height:10px;background:#e8eef5;border-radius:3px;overflow:hidden}
+#budgetMovement .bm-track span{height:100%;background:var(--bm-blue);border-radius:3px}
+#budgetMovement .bm-value{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#budgetMovement .bm-flow-row{display:grid;grid-template-columns:minmax(0,31%) minmax(0,1fr) 1px minmax(0,1fr);align-items:center;gap:4px;border:0;background:transparent;padding:5px 4px;text-align:left;color:var(--bm-ink);width:100%;font-size:10px;cursor:pointer;min-height:28px}
+#budgetMovement .bm-flow-row:hover,#budgetMovement .bm-change-row:hover{background:#edf3fa}
+#budgetMovement .bm-center{height:100%;min-height:20px;background:#aeb9c6}
+#budgetMovement .bm-half{display:flex;position:relative;height:14px;align-items:center;min-width:0;gap:3px;font-variant-numeric:tabular-nums}
+#budgetMovement .bm-half.bm-out{justify-content:flex-end;color:var(--bm-red)}
+#budgetMovement .bm-half.bm-in{justify-content:flex-start;color:var(--bm-blue)}
+#budgetMovement .bm-half b{font-size:10px;white-space:nowrap;flex:0 0 auto;text-align:center}
+#budgetMovement .bm-flow-track{flex:1;min-width:0;display:flex;align-items:center}
+#budgetMovement .bm-out .bm-flow-track{justify-content:flex-end}
+#budgetMovement .bm-half i{display:block;height:10px;border-radius:3px;min-width:0}
+#budgetMovement .bm-out i{background:var(--bm-red)}#budgetMovement .bm-in i{background:var(--bm-blue)}
+#budgetMovement .bm-footer{margin-top:auto;border-top:1px solid var(--bm-line);padding-top:6px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:10px;color:var(--bm-muted)}
+#budgetMovement .bm-footer strong{font-size:12px;color:var(--bm-ink)}
+#budgetMovement .bm-table-wrap{overflow:auto;max-height:350px;scrollbar-width:thin;scrollbar-gutter:stable}
+#budgetMovement #bmChangeList{flex:none;min-height:0;max-height:none}
+#budgetMovement #bmChangeList table{table-layout:fixed;min-width:450px}
+#budgetMovement #bmChangeList th:first-child,#budgetMovement #bmChangeList td:first-child{width:32%}
+#budgetMovement #bmChangeList th,#budgetMovement #bmChangeList th:first-child{ text-align:center;vertical-align:middle;white-space:normal;line-height:1.15 }
+#budgetMovement #bmChangeList td{white-space:normal;overflow-wrap:anywhere;height:31px}
+#budgetMovement .bm-flow-row{min-width:345px}
+#budgetMovement table{width:100%;border-collapse:collapse;font-size:10px;min-width:390px;table-layout:auto}
+#budgetMovement th{position:sticky;top:0;z-index:1;background:#e9eff5;color:#62738a;padding:4px 5px;text-align:right;font-weight:750;line-height:1.15}
+#budgetMovement td{padding:5px;text-align:right;border-bottom:1px solid var(--bm-line);white-space:nowrap;font-variant-numeric:tabular-nums}
+#budgetMovement th:first-child,#budgetMovement td:first-child{text-align:left;white-space:normal;width:34%}
+#budgetMovement tbody tr:nth-child(even){background:#f3f5f7}
+#budgetMovement .bm-change-row{cursor:pointer}
+#budgetMovement .bm-owner-button{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:left;width:100%}
+#budgetMovement .bm-owner-button:hover{text-decoration:underline}
+#budgetMovement .bm-empty{text-align:center;color:var(--bm-muted);padding:25px 8px;font-size:11px}
+#budgetMovement .bm-warning{padding:7px 10px;border:1px solid #ead6a7;background:#fffaf0;border-radius:8px;color:#80601e;font-size:11px}
+#budgetMovement .bm-note{font-size:10px;line-height:1.3;color:var(--bm-muted);margin:0}
+#budgetMovement .bm-lower{min-height:235px}
+#budgetMovement .bm-trend .bm-note{margin:0;text-align:center}
+#budgetMovement .bm-flow-totals{display:flex;gap:4px 12px;flex-wrap:wrap;justify-content:flex-end}
+#budgetMovement .bm-footer strong.bm-red{color:var(--bm-red)}
+#budgetMovement .bm-footer strong.bm-blue{color:var(--bm-blue)}
+#budgetMovement :focus-visible{outline:2px solid var(--bm-blue);outline-offset:2px}
+#budgetMovement .bm-dialog{width:min(800px,94vw);max-height:85vh;border:1px solid var(--bm-line);border-radius:12px;padding:16px;color:var(--bm-ink);background:white}
+#budgetMovement .bm-dialog::backdrop{background:rgba(31,41,55,.35)}
+#budgetMovement .bm-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+#budgetMovement .bm-dialog .bm-table-wrap{max-height:55vh}
+#budgetMovement .bm-dialog th:first-child,#budgetMovement .bm-dialog td:first-child{width:auto}
+#budgetMovement #bmDetail th,#budgetMovement #bmDetail th:first-child{text-align:center;vertical-align:middle;white-space:nowrap;line-height:1.15}
+#budgetMovement .bm-dialog td{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:1100px){ #budgetMovement .bm-summary,#budgetMovement .bm-grid{grid-template-columns:1fr}#budgetMovement .bm-grid{grid-template-rows:auto}#budgetMovement .bm-chart{flex:none;height:175px}}
+@media(max-width:520px){ #budgetMovement .bm-kpis{grid-template-columns:1fr}#budgetMovement .bm-options{margin-left:0;justify-content:flex-start;align-items:center}#budgetMovement .bm-controls,#budgetMovement .bm-selects{justify-content:flex-start}#budgetMovement .bm-half b{font-size:9px}#budgetMovement .bm-flow-row{grid-template-columns:minmax(0,29%) minmax(0,1fr) 1px minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){ #budgetMovement *{scroll-behavior:auto!important}}
 </style>
-{% if not budget_movement.ok %}<div class="bm-warning">Data penyesuaian anggaran gagal dimuat. Periksa koneksi database dan log aplikasi.</div>{% else %}
-<div id="bmWarning" class="bm-warning" hidden></div>
-<div class="bm-grid">
-{% for kind,title,icon,labels in [('open','Pembukaan Anggaran','bi-unlock',[('amount','Total Open Budget','Nominal Pembukaan'),('count','Jumlah Pengajuan','Pengajuan Terkait'),('bureaus','Biro Penerima','Penerima Open Budget')]),('reallocation','Realokasi Anggaran','bi-arrow-left-right',[('amount','Total Realokasi','Nominal Realokasi'),('count','Jumlah Pengajuan','Pengajuan Terkait'),('bureaus','Biro Terlibat','Donor dan Penerima')])] %}
-<div class="bm-card"><div><h3><i class="bi {{ icon }}"></i>{{ title }}</h3><p>{{ 'Pembukaan anggaran dari Approval Hold' if kind=='open' else 'Pemindahan anggaran antar rincian anggaran' }}</p></div><div class="bm-kpis">{% for key,label,hint in labels %}<div class="bm-kpi"><span><i class="bi {{ ['bi-wallet2','bi-file-earmark-check','bi-building'][loop.index0] }}"></i>{{ label }}</span><strong id="bm-{{kind}}-{{key}}">—</strong><small id="bm-{{kind}}-{{key}}-hint">{{ hint }}</small></div>{% endfor %}</div></div>
+{% if not budget_movement.ok %}
+<div class="bm-warning">Data penyesuaian anggaran gagal dimuat. Periksa koneksi database dan log aplikasi.</div>
+{% else %}
+{% set bm = budget_movement.metrics %}
+{% macro bm_modes(group, options) -%}
+<label class="bm-dropdown"><select class="bm-filter" data-group="{{ group }}" aria-label="{{ {'metric':'Jenis nilai tren','period':'Periode tren','dist-dim':'Dimensi konsentrasi','dist-top':'Jumlah penerima ditampilkan','flow-top':'Jumlah perpindahan ditampilkan','change-top':'Jumlah perubahan ditampilkan'}[group] }}">{% for value,label in options %}<option value="{{ value }}"{% if group=='metric' and value=='amount' %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+{%- endmacro %}
+{% macro bm_dimension(id) -%}<label class="bm-dropdown"><select id="{{ id }}" aria-label="Dimensi analisis"><option value="biro">Biro</option><option value="entity">Entitas</option><option value="fc">Funds Center</option><option value="ci">Commitment Item</option><option value="detail">Rincian Anggaran</option></select></label>{%- endmacro %}
+{% if bm.invalid_trend_dates or bm.missing_sides %}
+<div class="bm-warning">{% if bm.invalid_trend_dates %}{{ bm.invalid_trend_dates }} alokasi memiliki tanggal keputusan kosong, tidak valid, di luar tahun terpilih atau di masa depan (tidak masuk tren). {% endif %}{% if bm.missing_sides %}{{ bm.missing_sides }} alokasi memiliki pos anggaran yang tidak teridentifikasi.{% endif %}</div>
+{% endif %}
+<div class="bm-summary">
+{% for kind,title,caption,labels in [
+('open','Pembukaan Anggaran','Jumlah dan nilai pembukaan anggaran',[('amount','Total Open Budget','bi-wallet2','bm-blue'),('requests','Pengajuan Terkait','bi-file-earmark-check',''),('bureaus','Biro Penerima','bi-building','')]),
+('reallocation','Realokasi Anggaran','Jumlah dan nilai realokasi anggaran',[('amount','Total Realokasi','bi-arrow-left-right','bm-gold'),('requests','Pengajuan Terkait','bi-file-earmark-check',''),('bureaus','Biro Terlibat','bi-building','')])] %}
+<article class="bm-card"><div><h2>{{ title }}</h2><p class="bm-caption">{{ caption }}</p></div><div class="bm-kpis">
+{% for key,label,icon,color in labels %}<div class="bm-kpi"><span><i class="bi {{ icon }}" aria-hidden="true"></i> {{ label }}</span><strong id="bm-{{kind}}-{{key}}" class="{{ color }}">—</strong><small>{% if key=='amount' %}{{ 'Nilai Anggaran Dibuka' if kind=='open' else 'Nilai Anggaran Direalokasi' }}{% elif key=='requests' %}{{ 'Pengajuan dengan Open Budget' if kind=='open' else 'Pengajuan dengan Realokasi' }}{% elif kind=='reallocation' %}{{ bm.summary.reallocation.senders }} Pemberi · {{ bm.summary.reallocation.receivers }} Penerima{% else %}Biro Penerima Open Budget{% endif %}</small></div>{% endfor %}
+</div></article>
 {% endfor %}
-<div class="bm-card"><div><h3><i class="bi bi-graph-up"></i>Tren Penyesuaian Anggaran</h3><p id="bmTrendCaption">Perkembangan pembukaan dan realokasi anggaran</p></div><div class="bm-controls"><button class="bm-mode" data-group="metric" data-value="amount" aria-pressed="true">Nominal</button><button class="bm-mode" data-group="metric" data-value="count" aria-pressed="false">Jumlah</button><button class="bm-mode" data-group="period" data-value="month" aria-pressed="true">Bulanan</button><button class="bm-mode" data-group="period" data-value="day" aria-pressed="false">Harian</button><label id="bmMonthWrap" class="bm-month" hidden><i class="bi bi-chevron-down"></i><select id="bmMonth" aria-label="Pilih Bulan"></select></label></div><div class="bm-chart"><canvas id="bmTrend"></canvas></div><div class="bm-legend"><span><i style="background:#2764bb"></i>Open Budget</span><span><i style="background:#d5a23a"></i>Realokasi</span></div><p>Tanggal berdasarkan keputusan persetujuan.</p></div>
-<div class="bm-card"><div><h3><i class="bi bi-bar-chart"></i>Distribusi Penyesuaian Anggaran</h3><p>Konsentrasi penerima dalam cakupan filter</p></div><div class="bm-controls"><select id="bmDistDim" aria-label="Dimensi Distribusi"><option value="entity">Entity</option><option value="biro">Biro</option><option value="ci">Commitment Item</option></select><select id="bmDistMetric" aria-label="Metrik Distribusi"><option value="amount">Nominal</option><option value="count">Jumlah</option></select><select id="bmDistTop" aria-label="Jumlah Baris">{% for n in [5,10,15,20] %}<option value="{{n}}">Top {{n}}</option>{% endfor %}</select></div><div class="bm-legend"><span><i style="background:#2764bb"></i>Open Budget</span><span><i style="background:#d5a23a"></i>Realokasi Masuk</span></div><div class="bm-bars" id="bmBars"></div><div class="bm-footer"><span id="bmDistFooterLabel">Total Penyesuaian Masuk</span><strong id="bmDistTotal">—</strong></div></div>
-<div class="bm-card"><div><h3><i class="bi bi-diagram-3"></i>Aliran Realokasi Anggaran</h3><p>Donor dan penerima berdasarkan transaksi tercatat</p></div><div class="bm-controls"><select id="bmFlowDim" aria-label="Dimensi Aliran"><option value="biro">Biro</option><option value="entity">Entity</option><option value="ci">Commitment Item</option><option value="detail">Rincian Anggaran</option></select><select id="bmFlowTop" aria-label="Jumlah Aliran">{% for n in [5,10,15,20] %}<option value="{{n}}">Top {{n}}</option>{% endfor %}</select></div><div id="bmFlow" class="bm-flow"></div><div class="bm-footer"><span id="bmFlowLabel">Nominal Aliran Ditampilkan</span><strong id="bmFlowTotal">—</strong></div></div>
-<div class="bm-card"><div><h3><i class="bi bi-table"></i>Analisis Mutasi Anggaran</h3><p>Open Budget dan realokasi pada pos dalam cakupan filter</p></div><div class="bm-controls"><select id="bmMutDim" aria-label="Dimensi Mutasi"><option value="biro">Biro</option><option value="entity">Entity</option><option value="ci">Commitment Item</option><option value="detail">Rincian Anggaran</option></select><select id="bmMutSort" aria-label="Urutan Mutasi"><option value="gross">Total Mutasi</option><option value="in">Realokasi Masuk</option><option value="out">Realokasi Keluar</option><option value="net">Neto Terbesar</option></select><select id="bmMutTop" aria-label="Jumlah Baris">{% for n in [5,10,15,20] %}<option value="{{n}}">Top {{n}}</option>{% endfor %}</select></div><div class="bm-table-wrap"><table><thead><tr><th>Rincian</th><th>Open Budget</th><th>Masuk</th><th>Keluar</th><th>Neto</th></tr></thead><tbody id="bmMutRows"></tbody></table></div><div class="bm-footer"><span>Neto Realokasi (Seluruh Cakupan)</span><strong id="bmNet">—</strong></div></div>
 </div>
+<div class="bm-grid">
+<article class="bm-card bm-trend">
+<div class="bm-head"><div class="bm-title"><h2>Tren Penyesuaian Anggaran</h2><p class="bm-caption" id="bmTrendCaption">Perkembangan pembukaan dan realokasi anggaran</p></div><div class="bm-options">{{ bm_modes('metric',[('count','Jumlah'),('amount','Nominal')]) }}{{ bm_modes('period',[('month','Bulanan'),('day','Harian')]) }}<span id="bmMonthWrap" class="bm-month-picker" title="Pilih bulan" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><select id="bmMonth" aria-label="Pilih bulan">{% for month in ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'] %}<option value="{{ loop.index }}">{{ month }}</option>{% endfor %}</select></span></div></div>
+<div class="bm-chart"><svg id="bmTrend" viewBox="0 0 600 155" role="img" aria-label="Tren pembukaan dan realokasi anggaran"></svg></div>
+<div class="bm-legend"><span><i style="background:#2764bb"></i>Open Budget</span><span><i style="background:#d5a23a"></i>Realokasi</span></div>
+
+</article>
+<article class="bm-card bm-dist">
+<div class="bm-head"><div class="bm-title"><h2>Konsentrasi Penyesuaian Anggaran</h2><p class="bm-caption">Kontribusi penerima penyesuaian anggaran</p></div><div class="bm-options">{{ bm_modes('dist-dim',[('entity','Entitas'),('biro','Biro')]) }}{{ bm_modes('dist-top',[('5','Top 5'),('10','Top 10'),('15','Top 15'),('20','Top 20')]) }}</div></div>
+<div class="bm-bars" id="bmBars" tabindex="0" aria-label="Daftar konsentrasi penyesuaian"></div><div class="bm-footer"><span>Total Penyesuaian Masuk</span><strong id="bmDistTotal">—</strong></div>
+</article>
+<article class="bm-card bm-lower">
+<div class="bm-head"><div class="bm-title"><h2>Analisis Perpindahan Anggaran</h2><p class="bm-caption" id="bmFlowCaption">Realokasi keluar dan masuk</p></div><div class="bm-options">{{ bm_dimension('bmFlowDim') }}{{ bm_modes('flow-top',[('5','Top 5'),('10','Top 10'),('15','Top 15'),('20','Top 20')]) }}</div></div>
+<div class="bm-legend"><span><i style="background:#cf173a"></i>Realokasi Keluar</span><span><i style="background:#2764bb"></i>Realokasi Masuk</span></div>
+<div id="bmFlow" class="bm-flow" tabindex="0" aria-label="Daftar perpindahan anggaran"></div><div class="bm-footer"><span id="bmFlowCount"></span><div class="bm-flow-totals"><strong class="bm-red" id="bmFlowOut"></strong><strong class="bm-blue" id="bmFlowIn"></strong></div></div>
+</article>
+<article class="bm-card bm-lower">
+<div class="bm-head"><div class="bm-title"><h2>Analisis Perubahan Anggaran</h2><p class="bm-caption" id="bmChangeCaption">Rincian perubahan anggaran · Nominal Rp juta</p></div><div class="bm-options"><div class="bm-selects">{{ bm_dimension('bmChangeDim') }}<label class="bm-dropdown"><select id="bmChangeSort" aria-label="Urutan perubahan"><option value="abs">Perubahan Terbesar</option><option value="change">Kenaikan Terbesar</option><option value="open">Open Budget</option><option value="incoming">Realokasi Masuk</option><option value="outgoing">Realokasi Keluar</option></select></label></div>{{ bm_modes('change-top',[('5','Top 5'),('10','Top 10'),('15','Top 15'),('20','Top 20')]) }}</div></div>
+<div class="bm-table-wrap" id="bmChangeList" tabindex="0" aria-label="Daftar perubahan anggaran"><table><thead><tr><th id="bmColumnLabel" scope="col"><span id="bmColumnFirst">Biro /</span><br><span id="bmColumnSecond">Entitas</span></th><th>Open<br>Budget</th><th>Realokasi<br>Masuk</th><th>Realokasi<br>Keluar</th><th>Perubahan<br>Anggaran</th></tr></thead><tbody id="bmChangeRows"></tbody></table></div>
+<div class="bm-footer"><span>Total Perubahan Anggaran</span><strong id="bmChangeTotal">—</strong></div>
+</article>
+</div>
+{% if bm.cross_filter_count %}<p class="bm-note">KPI dan tren menghitung transaksi realokasi sekali jika salah satu pos sesuai filter. Konsentrasi, perpindahan dan perubahan hanya menghitung sisi pos yang sesuai filter; rincian transaksi tetap menampilkan kedua pihak.</p>{% endif %}
+<dialog class="bm-dialog" id="bmDetail"><div class="bm-dialog-head"><div><h2 id="bmDetailTitle">Rincian Penyesuaian Anggaran</h2><p class="bm-caption">Transaksi alokasi yang tercatat</p></div><button type="button" class="bm-mode" id="bmDetailClose">Tutup</button></div><div class="bm-table-wrap"><table><thead><tr><th scope="col">Nomor<br>Pengajuan</th><th scope="col">Jenis<br>Penyesuaian</th><th scope="col">Pemberi<br>Anggaran</th><th scope="col">Penerima<br>Anggaran</th><th scope="col">Nominal<br>Anggaran</th><th scope="col">Tanggal<br>Keputusan</th></tr></thead><tbody id="bmDetailRows"></tbody></table></div></dialog>
 {% endif %}
 </section>
 {% if budget_movement.ok %}
 <script>
 (function(){
 'use strict';
-const root=document.getElementById('budgetMovement'), $=id=>document.getElementById(id), rows={{ budget_movement.rows|tojson }}, year={{ selected_year|tojson }};
-const months=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-const fmt=new Intl.NumberFormat('id-ID',{maximumFractionDigits:2}), sum=a=>a.reduce((s,r)=>s+Number(r.amount),0), uniq=a=>new Set(a.map(r=>r.request)).size;
-function money(v){const n=Math.abs(v),u=n>=1e12?[1e12,' T']:n>=1e9?[1e9,' M']:n>=1e6?[1e6,' Jt']:n>=1e3?[1e3,' Rb']:[1,''];return (v<0?'−':'')+'Rp'+fmt.format(n/u[0])+u[1];}
-function full(v){return 'Rp'+fmt.format(v);}
-function set(id,t){$(id).textContent=t;}
-function node(tag,t,cls){const e=document.createElement(tag);if(t!==undefined)e.textContent=t;if(cls)e.className=cls;return e;}
+const root=document.getElementById('budgetMovement'), $=id=>root.querySelector('#'+id), rows={{ budget_movement.rows|tojson }}, data={{ budget_movement.metrics|tojson }}, year={{ selected_year|tojson }};
+const months=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'], fullMonths=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const dims={biro:'Biro',entity:'Entitas',fc:'Funds Center',ci:'Commitment Item',detail:'Rincian Anggaran'};
+const state={metric:'amount',period:'month',distDim:'entity',distTop:5,flowTop:5,changeTop:5};
+const n=v=>Number(v)||0, digits=(v,d=0)=>n(v).toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d}), full=v=>'Rp'+digits(v,2);
+function money(v){v=n(v);const a=Math.abs(v), u=a>=1e12?[1e12,' T',2]:a>=1e9?[1e9,' M',2]:a>=1e6?[1e6,' Jt',2]:a>=1e3?[1e3,' Rb',1]:[1,'',0];return (v<0?'−':'')+'Rp'+digits(a/u[0],u[2])+u[1];}
+const signed=v=>(n(v)>0?'+':'')+money(v);
+const million=v=>(n(v)<0?'−':'')+digits(Math.abs(n(v))/1e6,2);
+function node(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
+function set(id,text){$(id).textContent=text;}
 function empty(el,t='Belum Ada Penyesuaian Anggaran'){el.replaceChildren(node('div',t,'bm-empty'));}
-function sideKey(s,d){return d==='entity'?s.entity_id:d==='biro'?JSON.stringify([s.entity_id,s.biro_id]):d==='ci'?s.commitment_item_id:s.budget_id;}
-function sideLabel(s,d){const upper=x=>(x||'Tidak Teridentifikasi').toUpperCase();return d==='entity'?upper(s.entity):d==='biro'?upper(s.biro)+' · '+upper(s.entity):d==='ci'?upper(s.ci):[upper(s.entity),upper(s.biro),s.fc||'—',s.ci||'—'].join(' · ');}
-const opened=rows.filter(r=>r.kind==='open'), moved=rows.filter(r=>r.kind==='reallocation');
-function bureaux(sides){return new Set(sides.filter(s=>s.biro_id&&s.entity_id).map(s=>JSON.stringify([s.entity_id,s.biro_id])));}
-for(const [kind,a] of [['open',opened],['reallocation',moved]]){set('bm-'+kind+'-amount',money(sum(a)));set('bm-'+kind+'-count',fmt.format(uniq(a)));const donors=bureaux(kind==='open'?[]:a.map(r=>r.source)),receivers=bureaux(a.map(r=>r.target));set('bm-'+kind+'-bureaus',new Set([...donors,...receivers]).size+' Biro');if(kind==='reallocation')set('bm-'+kind+'-bureaus-hint',donors.size+' Donor · '+receivers.size+' Penerima');}
-const outside=rows.filter(r=>!r.date||r.date.slice(0,4)!==String(year)).length, missing=moved.filter(r=>!r.source.budget_id||!r.target.budget_id).length;
-if(outside||missing){$('bmWarning').hidden=false;set('bmWarning',[outside?outside+' Alokasi tanpa tanggal keputusan pada tahun terpilih (tidak masuk tren).':'',missing?missing+' Realokasi dengan pos donor/penerima tidak teridentifikasi.':''].filter(Boolean).join(' '));}
-let metric='amount',period='month',chart;const now=new Date(), currentMonth=Number(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Jakarta',month:'numeric'}).format(now));months.forEach((m,i)=>{const o=node('option',m);o.value=i+1;$('bmMonth').append(o);});$('bmMonth').value=String(currentMonth);
-function trend(){const m=Number($('bmMonth').value),daily=period==='day',n=daily?new Date(Date.UTC(year,m,0)).getUTCDate():12; $('bmMonthWrap').hidden=!daily;set('bmTrendCaption','Perkembangan pembukaan dan realokasi anggaran'+(daily?' · '+months[m-1]:''));const labels=Array.from({length:n},(_,i)=>daily?String(i+1):months[i].slice(0,3));function values(a){return labels.map((_,i)=>{const b=a.filter(r=>r.date&&r.date.slice(0,4)===String(year)&&(daily?Number(r.date.slice(5,7))===m&&Number(r.date.slice(8,10))===i+1:Number(r.date.slice(5,7))===i+1));return metric==='amount'?sum(b):uniq(b);});}if(chart)chart.destroy();if(typeof Chart==='undefined'){return;}chart=new Chart($('bmTrend'),{type:'line',data:{labels,datasets:[{label:'Open Budget',data:values(opened),borderColor:'#2764bb',backgroundColor:'#2764bb',pointRadius:2,tension:.2},{label:'Realokasi',data:values(moved),borderColor:'#d5a23a',backgroundColor:'#d5a23a',pointRadius:2,tension:.2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.dataset.label+': '+(metric==='amount'?full(c.parsed.y):fmt.format(c.parsed.y))}}},scales:{x:{ticks:{font:{size:9},maxRotation:0},grid:{display:false}},y:{beginAtZero:true,ticks:{font:{size:9},precision:0,callback:v=>metric==='amount'?money(v):fmt.format(v)}}}}});}
-function grouped(d){const g=new Map();function add(s,r,k){if(!s.match)return;const key=sideKey(s,d)||'unknown';if(!g.has(key))g.set(key,{label:sideLabel(s,d),open:0,in:0,out:0,os:new Set(),rs:new Set()});const x=g.get(key);x[k]+=Number(r.amount);if(k==='open')x.os.add(r.request);if(k==='in')x.rs.add(r.request);}opened.forEach(r=>add(r.target,r,'open'));moved.forEach(r=>{add(r.target,r,'in');add(r.source,r,'out');});return [...g.values()];}
-function dist(){const d=$('bmDistDim').value,c=$('bmDistMetric').value==='count',all=grouped(d).map(x=>({...x,a:c?x.os.size:x.open,b:c?x.rs.size:x.in})).filter(x=>x.a+x.b>0).sort((a,b)=>b.a+b.b-a.a-a.b||a.label.localeCompare(b.label));const shown=all.slice(0,+$('bmDistTop').value),el=$('bmBars');el.replaceChildren();if(!shown.length)empty(el);const max=Math.max(1,...shown.map(x=>x.a+x.b));shown.forEach(x=>{const r=node('div',undefined,'bm-row'),l=node('label',x.label),track=node('div',undefined,'bm-track');for(const [v,col] of [[x.a,'#2764bb'],[x.b,'#d5a23a']]){const b=node('span');b.style.width=v/max*100+'%';b.style.background=col;track.append(b);}r.title='Open Budget: '+(c?fmt.format(x.a):full(x.a))+' | Realokasi Masuk: '+(c?fmt.format(x.b):full(x.b));r.append(l,track,node('span',c?fmt.format(x.a+x.b):money(x.a+x.b),'bm-value'));el.append(r);});set('bmDistFooterLabel',c?'Total Pengajuan per Jenis (Unik)':'Total Penyesuaian Masuk');set('bmDistTotal',c?fmt.format(uniq(opened.filter(r=>r.target.match))+uniq(moved.filter(r=>r.target.match))):money(sum(rows.filter(r=>r.target.match))));}
-function mut(){const all=grouped($('bmMutDim').value),sort=$('bmMutSort').value,score=x=>sort==='gross'?x.open+x.in+x.out:sort==='net'?x.in-x.out:x[sort];all.sort((a,b)=>score(b)-score(a)||a.label.localeCompare(b.label));const el=$('bmMutRows');el.replaceChildren();all.slice(0,+$('bmMutTop').value).forEach(x=>{const tr=node('tr'),net=x.in-x.out;[x.label,money(x.open),money(x.in),money(x.out),(net>0?'+':'')+money(net)].forEach((v,i)=>{const td=node('td',v,i===4?(net>0?'bm-positive':net<0?'bm-negative':''):'');if(i)td.title=full([0,x.open,x.in,x.out,net][i]);tr.append(td);});el.append(tr);});if(!all.length){const tr=node('tr'),td=node('td','Belum Ada Mutasi Anggaran','bm-empty');td.colSpan=5;tr.append(td);el.append(tr);}set('bmNet',money(all.reduce((a,x)=>a+x.in-x.out,0)));}
-function flow(){const d=$('bmFlowDim').value,g=new Map(),el=$('bmFlow');el.replaceChildren();moved.filter(r=>r.source.budget_id&&r.target.budget_id).forEach(r=>{const sk=sideKey(r.source,d)||'unknown',tk=sideKey(r.target,d)||'unknown',k=JSON.stringify([sk,tk]);if(!g.has(k))g.set(k,{sk,tk,s:sideLabel(r.source,d),t:sideLabel(r.target,d),v:0});g.get(k).v+=Number(r.amount);});const all=[...g.values()].sort((a,b)=>b.v-a.v),a=all.slice(0,+$('bmFlowTop').value),total=a.reduce((s,x)=>s+x.v,0);set('bmFlowTotal',money(total)+' / '+money(sum(moved)));if(!a.length){empty(el,'Belum Ada Aliran Realokasi Teridentifikasi');return;}const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');function s(tag,attrs,text){const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(text!==undefined)e.textContent=text;return e;}const left=new Map(),right=new Map();a.forEach(x=>{for(const [map,k,l] of [[left,x.sk,x.s],[right,x.tk,x.t]]){if(!map.has(k))map.set(k,{l,v:0});map.get(k).v+=x.v;}});const count=Math.max(left.size,right.size),h=Math.max(200,count*34+80),gap=16,scale=(h-48-gap*(count-1))/total;svg.setAttribute('viewBox',`0 0 620 ${h}`);svg.setAttribute('role','img');svg.setAttribute('aria-label','Aliran realokasi dari donor ke penerima');for(const map of [left,right]){let y=28;map.forEach(n=>{n.y=y;n.offset=0;n.h=n.v*scale;y+=n.h+gap;});}svg.append(s('text',{x:8,y:13,fill:'#cf173a','font-size':10,'font-weight':700},'SUMBER ANGGARAN'),s('text',{x:612,y:13,'text-anchor':'end',fill:'#2764bb','font-size':10,'font-weight':700},'PENERIMA ANGGARAN'));a.forEach(x=>{const l=left.get(x.sk),r=right.get(x.tk),y=l.y+l.offset,z=r.y+r.offset,w=x.v*scale;l.offset+=w;r.offset+=w;const p=s('path',{d:`M190 ${y} C290 ${y} 330 ${z} 430 ${z} V${z+w} C330 ${z+w} 290 ${y+w} 190 ${y+w} Z`,fill:'#86a8d6',opacity:.6});p.append(s('title',{},x.s+' → '+x.t+' · '+full(x.v)));svg.append(p);});for(const [map,isLeft] of [[left,true],[right,false]])map.forEach(n=>{const x=isLeft?182:430,tx=isLeft?176:444,anchor=isLeft?'end':'start',y=n.y+n.h/2;svg.append(s('rect',{x,y:n.y,width:8,height:n.h,fill:isLeft?'#cf173a':'#2764bb',rx:1}));const txt=s('text',{x:tx,y:y-2,'text-anchor':anchor,'font-size':9,'font-weight':650,fill:'#26344b'},n.l.length>29?n.l.slice(0,27)+'…':n.l);txt.append(s('title',{},n.l));svg.append(txt,s('text',{x:tx,y:y+10,'text-anchor':anchor,'font-size':9,fill:isLeft?'#cf173a':'#2764bb'},money(n.v)));});el.append(svg);}
-root.querySelectorAll('.bm-mode').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.group;root.querySelectorAll('.bm-mode[data-group="'+g+'"]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if(g==='metric')metric=b.dataset.value;else period=b.dataset.value;trend();}));$('bmMonth').addEventListener('change',trend);['bmDistDim','bmDistMetric','bmDistTop'].forEach(id=>$(id).addEventListener('change',dist));['bmMutDim','bmMutSort','bmMutTop'].forEach(id=>$(id).addEventListener('change',mut));['bmFlowDim','bmFlowTop'].forEach(id=>$(id).addEventListener('change',flow));trend();dist();mut();flow();
+function fitFive(el,items,reset=false){
+  if(reset)el.scrollTop=0;
+  if(items.length<=5){el.style.removeProperty('max-height');return;}
+  const bottom=items[4].getBoundingClientRect().bottom;
+  const top=el.getBoundingClientRect().top;
+  const horizontal=Math.max(0,el.offsetHeight-el.clientHeight);
+  el.style.maxHeight=Math.ceil(bottom-top+el.scrollTop+horizontal)+'px';
+}
+function fitLists(reset=false){
+  fitFive($('bmBars'),$('bmBars').querySelectorAll('.bm-row'),reset);
+  fitFive($('bmFlow'),$('bmFlow').querySelectorAll('.bm-flow-row'),reset);
+  fitFive($('bmChangeList'),$('bmChangeRows').querySelectorAll('.bm-change-row'),reset);
+}
+function owner(g){const e=node('span',undefined,'bm-owner');e.append(node('strong',g.label));if(g.sublabel)e.append(node('small',g.sublabel));return e;}
+function btnOwner(g){const b=node('button',undefined,'bm-owner-button');b.type='button';b.append(owner(g));b.addEventListener('click',()=>detail(g,false));return b;}
+function groupSort(key){return (a,b)=>key(b)-key(a)||a.label.localeCompare(b.label)||a.sublabel.localeCompare(b.sublabel);}
+function side(s){return s.budget_id?[s.biro||'Biro tidak teridentifikasi',s.entity||'Entitas tidak teridentifikasi',s.fc,s.ci].filter(Boolean).join(' · '):'Pos tidak teridentifikasi';}
+function detail(g,flowOnly){const ids=new Set(g.row_ids), body=$('bmDetailRows');body.replaceChildren();set('bmDetailTitle',g.label+(g.sublabel?' · '+g.sublabel:''));rows.filter(r=>ids.has(r.id)&&(!flowOnly||r.kind==='reallocation')).forEach(r=>{const tr=node('tr');const vals=['REQ-'+String(r.request).padStart(6,'0'),r.kind==='open'?'Open Budget':'Realokasi',r.kind==='open'?'Approval Hold':side(r.source),side(r.target),full(r.amount),r.date?r.date.split('-').reverse().join('/'):'—'];vals.forEach(v=>tr.append(node('td',v)));body.append(tr);});if(!$('bmDetail').open)$('bmDetail').showModal();}
+$('bmDetailClose').addEventListener('click',()=>$('bmDetail').close());$('bmDetail').addEventListener('click',e=>{if(e.target===$('bmDetail'))$('bmDetail').close();});
+for(const kind of ['open','reallocation']){const s=data.summary[kind];set('bm-'+kind+'-amount',money(s.amount));set('bm-'+kind+'-requests',digits(s.requests)+' Pengajuan');set('bm-'+kind+'-bureaus',digits(s.bureaus)+' Biro');$('bm-'+kind+'-amount').title=full(s.amount);}
+$('bmMonth').value=String(year===Number(data.as_of.slice(0,4))?Number(data.as_of.slice(5,7)):1);
+function trend(){const daily=state.period==='day', m=Number($('bmMonth').value), series=daily?data.daily_trend[m-1]:data.trend, suffix=state.metric==='amount'?'_amount':'_requests', svg=$('bmTrend');
+$('bmMonthWrap').hidden=!daily;$('bmMonthWrap').title='Pilih bulan: '+fullMonths[m-1];set('bmTrendCaption','Perkembangan pembukaan dan realokasi anggaran'+(daily?' · '+fullMonths[m-1]+' '+year:''));
+svg.replaceChildren();const ns='http://www.w3.org/2000/svg';function el(tag,attrs,text){const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,String(v)));if(text!==undefined)e.textContent=text;svg.append(e);return e;}
+const rect=svg.getBoundingClientRect(), w=Math.max(280,Math.round(rect.width||600)), h=Math.max(100,Math.round(rect.height||155));svg.setAttribute('viewBox','0 0 '+w+' '+h);
+const l=state.metric==='amount'?78:35,r=w-16,t=8,b=h-21;
+const max=Math.max(0,...series.filter(v=>!v.future).flatMap(v=>[n(v['open'+suffix]),n(v['reallocation'+suffix])])), raw=max/4||1, base=10**Math.floor(Math.log10(raw)), step0=([1,1.5,2,2.5,3,4,5,7.5,10].find(v=>v*base>=raw)||10)*base, step=state.metric==='count'?Math.max(1,Math.ceil(step0)):Math.max(1,step0);
+const x=i=>l+(r-l)*i/Math.max(1,series.length-1), y=v=>b-(b-t)*v/(4*step);
+for(let i=0;i<=4;i++){const q=step*i;el('line',{x1:l,x2:r,y1:y(q),y2:y(q),stroke:'#e4e8ed','stroke-width':1});el('text',{x:l-5,y:y(q)+3,'text-anchor':'end'},state.metric==='amount'?money(q):digits(q));}
+const stride=Math.max(1,Math.ceil((daily?16:25)*series.length/(r-l)));series.forEach((v,i)=>{if(i%stride===0||i===series.length-1)el('text',{x:x(i),y:h-5,'text-anchor':'middle'},daily?String(v.period):months[i]);});
+for(const [key,color,label] of [['open','#2764bb','Open Budget'],['reallocation','#d5a23a','Realokasi']]){const points=series.map((v,i)=>v.future?null:[x(i),y(n(v[key+suffix]))]).filter(Boolean);if(points.length)el('polyline',{points:points.map(p=>p.join(',')).join(' '),fill:'none',stroke:color,'stroke-width':2.2,'stroke-linejoin':'round'});series.forEach((v,i)=>{if(v.future)return;const val=n(v[key+suffix]), c=el('circle',{cx:x(i),cy:y(val),r:daily?2.3:3,fill:'#fff',stroke:color,'stroke-width':1.7});const title=document.createElementNS(ns,'title');title.textContent=(daily?v.period+' '+fullMonths[m-1]:fullMonths[i])+' '+year+' · '+label+': '+(state.metric==='amount'?full(val):digits(val)+' Pengajuan');c.append(title);});}
+}
+function dist(){const el=$('bmBars'), total=n(data.totals.received), all=data.groups[state.distDim].filter(g=>n(g.received)>0).sort(groupSort(g=>n(g.received)));el.replaceChildren();set('bmDistTotal',money(total));if(!all.length){empty(el);return;}all.slice(0,state.distTop).forEach(g=>{const r=node('div',undefined,'bm-row'), track=node('div',undefined,'bm-track'), bar=node('span'), pct=total?n(g.received)/total*100:0;bar.style.width=Math.min(100,pct)+'%';track.append(bar);r.title='Open Budget: '+full(g.open)+' · Realokasi Masuk: '+full(g.incoming);r.append(owner(g),track,node('span',money(g.received)+' ('+digits(pct,1)+'%)','bm-value'));el.append(r);});}
+function flow(){const d=$('bmFlowDim').value, all=data.groups[d].filter(g=>n(g.incoming)+n(g.outgoing)>0).sort(groupSort(g=>n(g.incoming)+n(g.outgoing))), el=$('bmFlow');el.replaceChildren();set('bmFlowCount','Menampilkan '+Math.min(state.flowTop,all.length)+' dari '+all.length+' pos');set('bmFlowOut','Keluar: '+money(data.totals.outgoing));set('bmFlowIn','Masuk: '+money(data.totals.incoming));$('bmFlowOut').title='Total realokasi keluar seluruh cakupan: '+full(data.totals.outgoing);$('bmFlowIn').title='Total realokasi masuk seluruh cakupan: '+full(data.totals.incoming);if(!all.length){empty(el,'Belum Ada Realokasi Anggaran');return;}const shown=all.slice(0,state.flowTop), max=Math.max(1,...shown.flatMap(g=>[n(g.incoming),n(g.outgoing)]));shown.forEach(g=>{const r=node('button',undefined,'bm-flow-row');r.type='button';r.append(owner(g));for(const [key,cls] of [['outgoing','bm-out'],['incoming','bm-in']]){const half=node('span',undefined,'bm-half '+cls), v=n(g[key]), bar=node('i'), track=node('span',undefined,'bm-flow-track'), label=node('b',money(v));bar.style.width=(v/max*100)+'%';track.append(bar);if(key==='outgoing'){half.append(label,track);r.append(half,node('span',undefined,'bm-center'));}else{half.append(track,label);r.append(half);}}r.title='Realokasi Keluar: '+full(g.outgoing)+' · Realokasi Masuk: '+full(g.incoming);r.addEventListener('click',()=>detail(g,true));el.append(r);});}
+function change(){const d=$('bmChangeDim').value, sort=$('bmChangeSort').value, all=[...data.groups[d]].sort(groupSort(g=>sort==='abs'?Math.abs(n(g.change)):n(g[sort]))), el=$('bmChangeRows');el.replaceChildren();const heading={biro:['Biro /','Entitas'],entity:['Nama','Entitas'],fc:['Funds','Center'],ci:['Commitment','Item'],detail:['Rincian','Anggaran']}[d];set('bmColumnFirst',heading[0]);set('bmColumnSecond',heading[1]);set('bmChangeTotal',signed(data.totals.change));const total=$('bmChangeTotal');total.className=n(data.totals.change)<0?'bm-red':n(data.totals.change)>0?'bm-blue':'';
+if(!all.length){const tr=node('tr'),td=node('td','Belum Ada Perubahan Anggaran','bm-empty');td.colSpan=5;tr.append(td);el.append(tr);return;}
+all.slice(0,state.changeTop).forEach(g=>{const tr=node('tr',undefined,'bm-change-row'), name=node('td');name.append(btnOwner(g));tr.append(name);for(const k of ['open','incoming','outgoing','change']){const v=n(g[k]), td=node('td',(k==='change'&&v>0?'+':'')+million(v),k==='change'?(v<0?'bm-red':v>0?'bm-blue':''):k==='outgoing'&&v?'bm-red':'');td.title=full(v);if(k==='change')td.style.fontWeight='750';tr.append(td);}tr.addEventListener('click',e=>{if(!e.target.closest('button'))detail(g,false);});el.append(tr);});}
+const actions={metric:v=>{state.metric=v;trend();},period:v=>{state.period=v;trend();},'dist-dim':v=>{state.distDim=v;dist();},'dist-top':v=>{state.distTop=Number(v);dist();},'flow-top':v=>{state.flowTop=Number(v);flow();},'change-top':v=>{state.changeTop=Number(v);change();}};
+root.querySelectorAll('.bm-filter[data-group]').forEach(select=>select.addEventListener('change',()=>{
+  actions[select.dataset.group](select.value);fitLists(true);
+}));
+$('bmMonth').addEventListener('change',trend);$('bmFlowDim').addEventListener('change',()=>{flow();fitLists(true);});['bmChangeDim','bmChangeSort'].forEach(id=>$(id).addEventListener('change',()=>{change();fitLists(true);}));
+trend();dist();flow();change();fitLists(true);
+window.addEventListener('resize',()=>fitLists(),{passive:true});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitLists());
+if(typeof ResizeObserver!=='undefined'){new ResizeObserver(trend).observe($('bmTrend'));}
 })();
 </script>
 {% endif %}
