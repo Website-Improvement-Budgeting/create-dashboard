@@ -3273,6 +3273,43 @@
 @media(max-width:620px){
  #approvalMonitoring .am-aging .am-stats .am-kpi strong{font-size:16px}
 }
+/* V15 — approval-only compact summary, daily activity and rejection word cloud. */
+#approvalMonitoring .am-summary{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+#approvalMonitoring .am-summary .am-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+#approvalMonitoring .am-summary .am-kpi{min-height:75px}
+#approvalMonitoring .am-summary .am-outcome .am-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+#approvalMonitoring .am-summary .am-kpi strong{font-size:clamp(14px,2.6cqw,23px)}
+#approvalMonitoring .am-summary .am-kpi>span{font-size:clamp(10px,1.7cqw,12px)}
+#approvalMonitoring .am-summary .am-outcome .am-kpi>span{font-size:clamp(9px,1.95cqw,12px);font-weight:700;line-height:1.3}
+#approvalMonitoring .am-summary .am-kpi small{font-size:clamp(9px,1.6cqw,11px)}
+#approvalMonitoring .am-summary .am-outcome .am-kpi small{font-size:clamp(8px,2.15cqw,11px);font-weight:400}
+#approvalMonitoring .am-summary .am-outcome .am-kpi strong{font-size:clamp(16px,4.8cqw,25px);font-weight:800;line-height:1.15;letter-spacing:-.025em}
+@media(min-width:1101px){
+ #approvalMonitoring .am-summary .am-outcome .am-kpi strong{font-size:clamp(16px,4.5cqw,23px)}
+}
+@media(max-width:620px){
+ #approvalMonitoring .am-summary .am-outcome .am-kpi strong{font-size:20px}
+ #approvalMonitoring .am-summary .am-outcome .am-kpi>span,#approvalMonitoring .am-summary .am-outcome .am-kpi small{font-size:11px}
+}
+#approvalMonitoring .am-rejections{grid-area:processing}
+#approvalMonitoring .am-cloud{flex:1 1 auto;min-height:150px;display:flex;align-items:center;align-content:center;justify-content:center;flex-wrap:wrap;gap:8px 15px;padding:8px 12px;text-align:center}
+#approvalMonitoring .am-cloud-word{background:transparent;border:0;padding:2px 4px;color:var(--word-color);font-weight:750;font-size:var(--word-size);line-height:1.2;max-width:100%;overflow-wrap:anywhere;cursor:pointer}
+#approvalMonitoring .am-cloud-word:hover{text-decoration:underline}
+#approvalMonitoring .am-dialog dd{overflow-wrap:anywhere;min-width:0}
+#approvalMonitoring .am-cloud-word:focus-visible{outline:2px solid var(--am-blue);outline-offset:2px;border-radius:3px}
+#approvalMonitoring .am-cloud-empty{flex:1;min-height:150px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:7px;color:var(--am-muted);padding:12px}
+#approvalMonitoring .am-cloud-empty i{font-size:24px;color:#9aa8b8}
+#approvalMonitoring .am-rejections .am-footer{margin-top:auto;padding-top:5px}
+#approvalMonitoring .am-aging .am-stats .am-kpi{background:transparent;border:0;text-align:center;align-items:center}
+#approvalMonitoring .am-aging .am-stats .am-kpi+.am-kpi{border-left:1px solid var(--am-line);border-radius:0}
+@media(max-width:1100px){
+ #approvalMonitoring .am-summary{grid-template-columns:1fr}
+}
+@media(max-width:720px){
+ #approvalMonitoring .am-summary .am-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #approvalMonitoring .am-summary .am-outcome .am-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #approvalMonitoring .am-cloud{gap:6px 10px;padding:6px}
+}
 /* Dedicated placeholder for tabs under development. */
 .coming-soon-page .exec-coming-soon{
   display:grid;place-items:center;text-align:center;min-height:280px;
@@ -3287,8 +3324,8 @@
 
 </head>
 
-{% set coming_soon_tabs = ('movement','planning','realization','reconciliation') %}
-<body class="approval-dashboard{% if active_tab=='overview' %} bo-page{% elif active_tab=='performance' %} pc-page{% elif active_tab=='approval' %} am-page{% elif active_tab in coming_soon_tabs %} am-page coming-soon-page{% endif %}">
+{% set coming_soon_tabs = ('planning','realization','reconciliation') %}
+<body class="approval-dashboard{% if active_tab=='overview' %} bo-page{% elif active_tab=='performance' %} pc-page{% elif active_tab in ('approval','movement') %} am-page{% elif active_tab in coming_soon_tabs %} am-page coming-soon-page{% endif %}">
 
 {% set approval_username = username | default('Approval', true) %}
 
@@ -3492,11 +3529,11 @@
 <div class="summary-header reference-page-header exec-page-header">
   <div class="summary-heading">
     <h1 class="section-title"><i class="bi bi-wallet2 section-title-icon"></i> Dashboard Planning &amp; Budgeting</h1>
-    <p class="section-caption">{% if active_tab=='overview' %}<strong class="bo-subtitle-name">Budget Overview</strong> · Kondisi Anggaran Perusahaan{% elif active_tab=='performance' %}<strong class="bo-subtitle-name">Performance &amp; Control</strong> · Kinerja dan Pengendalian Anggaran{% elif active_tab=='approval' %}<strong class="bo-subtitle-name">Approval Monitoring</strong> · Pemantauan Persetujuan Anggaran{% else %}<strong class="bo-subtitle-name">{{ {'movement':'Budget Movement','planning':'Cost Trend Analysis','realization':'RKAP Evaluation','reconciliation':'Budgeting vs PNL'}.get(active_tab,'Dashboard Budgeting') }}</strong>{% endif %}</p>
+    <p class="section-caption">{% if active_tab=='overview' %}<strong class="bo-subtitle-name">Budget Overview</strong> · Kondisi Anggaran Perusahaan{% elif active_tab=='performance' %}<strong class="bo-subtitle-name">Performance &amp; Control</strong> · Kinerja dan Pengendalian Anggaran{% elif active_tab=='approval' %}<strong class="bo-subtitle-name">Approval Monitoring</strong> · Ringkasan dan Monitoring Pengajuan Anggaran{% elif active_tab=='movement' %}<strong class="bo-subtitle-name">Budget Movement</strong> · Pergerakan dan Penyesuaian Anggaran{% else %}<strong class="bo-subtitle-name">{{ {'movement':'Budget Movement','planning':'Cost Trend Analysis','realization':'RKAP Evaluation','reconciliation':'Budgeting vs PNL'}.get(active_tab,'Dashboard Budgeting') }}</strong>{% endif %}</p>
   </div>
   {% if active_tab not in coming_soon_tabs %}
   <details class="exec-filter" id="dashboardFilterPopup">
-    <summary><i class="bi bi-funnel" aria-hidden="true"></i> <span>Filter</span> {% if active_tab not in ('overview','performance','approval') %}<span class="exec-filter-year">{{ selected_year }}</span> {% endif %}<i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+    <summary><i class="bi bi-funnel" aria-hidden="true"></i> <span>Filter</span> {% if active_tab not in ('overview','performance','approval','movement') %}<span class="exec-filter-year">{{ selected_year }}</span> {% endif %}<i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
     <form method="GET" action="{{ url_for('dashboard') }}" id="dashboardFilterForm" class="exec-filter-popup">
       <input type="hidden" name="tab" value="{{ active_tab }}">
       <div class="exec-filter-grid">
@@ -3515,11 +3552,11 @@
   {% endif %}
 </div>
 <nav class="exec-nav" aria-label="Submenu Dashboard Budgetting">
-{% for tab,label,icon in [('overview','Budget Overview','bi-speedometer2'),('performance','Performance & Control','bi-shield-check'),('approval','Approval Monitoring','bi-clipboard-check'),('movement','Budget Movement','bi-arrow-left-right'),('planning','Cost Trend Analysis','bi-graph-up'),('realization','RKAP Evaluation','bi-bar-chart-line'),('reconciliation','Budgeting vs PNL','bi-intersect')] %}
+{% for tab,label,icon in [('overview','Budget Overview','bi-speedometer2'),('approval','Approval Monitoring','bi-clipboard-check'),('performance','Performance & Control','bi-shield-check'),('movement','Budget Movement','bi-arrow-left-right'),('planning','Cost Trend Analysis','bi-graph-up'),('realization','RKAP Evaluation','bi-bar-chart-line'),('reconciliation','Budgeting vs PNL','bi-intersect')] %}
   <a class="exec-tab {% if active_tab==tab or (active_tab=='risk' and tab=='performance') %}active{% endif %}" href="{{ tab_url(tab) }}" {% if active_tab==tab or (active_tab=='risk' and tab=='performance') %}aria-current="page"{% endif %}><i class="bi {{ icon }}" aria-hidden="true"></i><span>{{ label }}</span></a>
 {% endfor %}
 </nav>
-{% if active_tab not in ('overview','performance','approval') and active_tab not in coming_soon_tabs %}<div class="exec-context"><span><i class="bi bi-calendar3"></i> {{ selected_year }}</span><span>{% if selected_entity=='all' %}Semua Entity{% else %}{% for item in entity_options if item.id|string==selected_entity|string %}{{ item.name }}{% endfor %}{% endif %}</span><span>{% if selected_biro=='all' %}Semua Biro{% else %}{% for item in biro_options if item.id|string==selected_biro|string %}{{ item.name }}{% endfor %}{% endif %}</span>{% if selected_scope!='all' or selected_fc!='all' or selected_ci!='all' %}<span>Filter lanjutan aktif</span>{% endif %}{% if executive %}<span class="exec-asof">Posisi data: {{ executive.as_of }}</span>{% endif %}</div>
+{% if active_tab not in ('overview','performance','approval','movement') and active_tab not in coming_soon_tabs %}<div class="exec-context"><span><i class="bi bi-calendar3"></i> {{ selected_year }}</span><span>{% if selected_entity=='all' %}Semua Entity{% else %}{% for item in entity_options if item.id|string==selected_entity|string %}{{ item.name }}{% endfor %}{% endif %}</span><span>{% if selected_biro=='all' %}Semua Biro{% else %}{% for item in biro_options if item.id|string==selected_biro|string %}{{ item.name }}{% endfor %}{% endif %}</span>{% if selected_scope!='all' or selected_fc!='all' or selected_ci!='all' %}<span>Filter lanjutan aktif</span>{% endif %}{% if executive %}<span class="exec-asof">Posisi data: {{ executive.as_of }}</span>{% endif %}</div>
 {% endif %}
 {% if active_tab=='overview' %}
 {% set current = summary.current_budget %}
@@ -4015,7 +4052,65 @@
 {% elif active_tab=='realization' %}
 <section class="exec-card exec-preview"><h2>RKAP Performance &amp; Evaluation</h2><p>Pratinjau data periode aktif. Analisis evaluasi lengkap pada tahap berikutnya.</p><p class="exec-note">{{ executive.trend.note }}</p>
 <div class="exec-preview-scroll"><table class="exec-table"><thead><tr><th>Bulan</th><th>Versi RKAP</th><th>Versi PNL</th><th>RKAP Bulanan</th><th>PNL Bulanan</th><th>Pasangan Bulan Selesai</th></tr></thead><tbody>{% for row in executive.trend.rows %}<tr><td>{{ row.month }}</td><td>{{ row.rkap_source or 'Belum Tersedia' }}</td><td>{{ row.pnl_source or 'Belum Tersedia' }}</td><td>{{ amount(row.rkap) if row.rkap is not none else 'Belum Tersedia' }}</td><td>{{ amount(row.pnl) if row.pnl is not none else 'Belum Tersedia' }}</td><td>{{ 'Ya' if row.paired else 'Tidak' }}</td></tr>{% else %}<tr><td colspan="6">Tidak tersedia untuk filter ini.</td></tr>{% endfor %}</tbody></table></div><p class="exec-note">{{ executive.trend.variance_note }}</p></section>
-{% elif active_tab in ('movement','planning','reconciliation') %}
+{% elif active_tab=='movement' %}
+<section id="budgetMovement" aria-label="Budget Movement">
+<style>
+#budgetMovement{--ink:#26344b;--muted:#8490a0;--line:#e3e8ef;--blue:#2764bb;--gold:#d5a23a;--red:#cf173a;color:var(--ink);display:flex;flex-direction:column;gap:12px}
+#budgetMovement .bm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+#budgetMovement .bm-card{border:1px solid var(--line);border-radius:13px;background:white;padding:12px 14px;min-width:0;display:flex;flex-direction:column;gap:9px;box-shadow:0 4px 14px rgba(27,46,82,.025)}
+#budgetMovement h3{font-size:13px;font-weight:750;margin:0;color:#303947}#budgetMovement h3 i{color:var(--red);margin-right:6px}#budgetMovement p{font-size:10px;color:var(--muted);margin:3px 0 0;line-height:1.4}
+#budgetMovement .bm-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}#budgetMovement .bm-kpi{background:#f5f6f8;border:1px solid var(--line);border-radius:9px;padding:9px;min-width:0}#budgetMovement .bm-kpi span,#budgetMovement .bm-kpi small{display:block;font-size:10px;color:var(--muted);line-height:1.4}#budgetMovement .bm-kpi strong{display:block;font-size:clamp(14px,1.25vw,21px);color:var(--ink);margin:5px 0;font-weight:800;overflow-wrap:anywhere}#budgetMovement .bm-kpi i{color:var(--red);margin-right:4px}
+#budgetMovement .bm-controls{display:flex;justify-content:flex-end;gap:5px;flex-wrap:wrap;align-items:center}#budgetMovement select{border:1px solid var(--line);border-radius:6px;padding:4px 7px;font-size:10px;color:var(--ink);background:white;max-width:100%}#budgetMovement .bm-mode{border:1px solid var(--line);background:white;border-radius:6px;color:#667085;font-size:10px;padding:4px 7px;font-weight:650}#budgetMovement .bm-mode[aria-pressed=true]{background:#fff0f1;color:var(--red);border-color:#f3d4d8}
+#budgetMovement .bm-month{position:relative;width:25px;height:25px;border:1px solid var(--line);border-radius:6px;display:inline-flex;align-items:center;justify-content:center}#budgetMovement .bm-month[hidden]{display:none}#budgetMovement .bm-month select{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}#budgetMovement .bm-month:focus-within{outline:2px solid var(--blue)}
+#budgetMovement .bm-chart{position:relative;height:190px;min-width:0}#budgetMovement .bm-legend{display:flex;justify-content:center;gap:12px;font-size:10px;color:#667085;flex-wrap:wrap}#budgetMovement .bm-legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+#budgetMovement .bm-bars{max-height:285px;overflow:auto;min-height:165px}#budgetMovement .bm-row{display:grid;grid-template-columns:minmax(80px,38%) minmax(0,1fr) 82px;gap:6px;align-items:center;padding:7px 5px;font-size:10px}#budgetMovement .bm-row:nth-child(even){background:#f5f6f8}#budgetMovement .bm-row label{font-weight:650;overflow-wrap:anywhere}#budgetMovement .bm-track{display:flex;height:9px;background:#e9edf3;border-radius:3px;overflow:hidden}#budgetMovement .bm-value{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+#budgetMovement .bm-footer{margin-top:auto;border-top:1px solid var(--line);padding-top:7px;display:flex;justify-content:space-between;gap:6px;font-size:10px;color:var(--muted)}#budgetMovement .bm-footer strong{color:var(--ink);font-size:11px;text-align:right}
+#budgetMovement .bm-table-wrap{overflow:auto;max-height:320px}#budgetMovement table{width:100%;border-collapse:collapse;font-size:10px;min-width:390px}#budgetMovement th{position:sticky;top:0;background:#eaf0f6;color:#62738a;padding:8px 5px;text-align:right;white-space:nowrap}#budgetMovement td{padding:8px 5px;text-align:right;border-bottom:1px solid #edf0f3;white-space:nowrap}#budgetMovement td:first-child,#budgetMovement th:first-child{text-align:left;white-space:normal;min-width:100px}#budgetMovement tbody tr:nth-child(even){background:#f5f6f8}#budgetMovement .bm-empty{text-align:center;color:var(--muted);padding:30px 8px;font-size:11px}#budgetMovement .bm-flow{overflow:auto;min-height:185px;max-height:340px}#budgetMovement .bm-flow svg{display:block;width:100%;min-width:370px}#budgetMovement .bm-warning{padding:8px 12px;border:1px solid #ead6a7;background:#fffaf0;border-radius:8px;color:#80601e;font-size:11px}#budgetMovement .bm-warning[hidden]{display:none}#budgetMovement .bm-positive{color:var(--blue)}#budgetMovement .bm-negative{color:var(--red)}
+@media(max-width:1100px){ #budgetMovement .bm-grid{grid-template-columns:1fr}}@media(max-width:520px){ #budgetMovement .bm-kpis{grid-template-columns:1fr}}
+</style>
+{% if not budget_movement.ok %}<div class="bm-warning">Data penyesuaian anggaran gagal dimuat. Periksa koneksi database dan log aplikasi.</div>{% else %}
+<div id="bmWarning" class="bm-warning" hidden></div>
+<div class="bm-grid">
+{% for kind,title,icon,labels in [('open','Pembukaan Anggaran','bi-unlock',[('amount','Total Open Budget','Nominal Pembukaan'),('count','Jumlah Pengajuan','Pengajuan Terkait'),('bureaus','Biro Penerima','Penerima Open Budget')]),('reallocation','Realokasi Anggaran','bi-arrow-left-right',[('amount','Total Realokasi','Nominal Realokasi'),('count','Jumlah Pengajuan','Pengajuan Terkait'),('bureaus','Biro Terlibat','Donor dan Penerima')])] %}
+<div class="bm-card"><div><h3><i class="bi {{ icon }}"></i>{{ title }}</h3><p>{{ 'Pembukaan anggaran dari Approval Hold' if kind=='open' else 'Pemindahan anggaran antar rincian anggaran' }}</p></div><div class="bm-kpis">{% for key,label,hint in labels %}<div class="bm-kpi"><span><i class="bi {{ ['bi-wallet2','bi-file-earmark-check','bi-building'][loop.index0] }}"></i>{{ label }}</span><strong id="bm-{{kind}}-{{key}}">—</strong><small id="bm-{{kind}}-{{key}}-hint">{{ hint }}</small></div>{% endfor %}</div></div>
+{% endfor %}
+<div class="bm-card"><div><h3><i class="bi bi-graph-up"></i>Tren Penyesuaian Anggaran</h3><p id="bmTrendCaption">Perkembangan pembukaan dan realokasi anggaran</p></div><div class="bm-controls"><button class="bm-mode" data-group="metric" data-value="amount" aria-pressed="true">Nominal</button><button class="bm-mode" data-group="metric" data-value="count" aria-pressed="false">Jumlah</button><button class="bm-mode" data-group="period" data-value="month" aria-pressed="true">Bulanan</button><button class="bm-mode" data-group="period" data-value="day" aria-pressed="false">Harian</button><label id="bmMonthWrap" class="bm-month" hidden><i class="bi bi-chevron-down"></i><select id="bmMonth" aria-label="Pilih Bulan"></select></label></div><div class="bm-chart"><canvas id="bmTrend"></canvas></div><div class="bm-legend"><span><i style="background:#2764bb"></i>Open Budget</span><span><i style="background:#d5a23a"></i>Realokasi</span></div><p>Tanggal berdasarkan keputusan persetujuan.</p></div>
+<div class="bm-card"><div><h3><i class="bi bi-bar-chart"></i>Distribusi Penyesuaian Anggaran</h3><p>Konsentrasi penerima dalam cakupan filter</p></div><div class="bm-controls"><select id="bmDistDim" aria-label="Dimensi Distribusi"><option value="entity">Entity</option><option value="biro">Biro</option><option value="ci">Commitment Item</option></select><select id="bmDistMetric" aria-label="Metrik Distribusi"><option value="amount">Nominal</option><option value="count">Jumlah</option></select><select id="bmDistTop" aria-label="Jumlah Baris">{% for n in [5,10,15,20] %}<option value="{{n}}">Top {{n}}</option>{% endfor %}</select></div><div class="bm-legend"><span><i style="background:#2764bb"></i>Open Budget</span><span><i style="background:#d5a23a"></i>Realokasi Masuk</span></div><div class="bm-bars" id="bmBars"></div><div class="bm-footer"><span id="bmDistFooterLabel">Total Penyesuaian Masuk</span><strong id="bmDistTotal">—</strong></div></div>
+<div class="bm-card"><div><h3><i class="bi bi-diagram-3"></i>Aliran Realokasi Anggaran</h3><p>Donor dan penerima berdasarkan transaksi tercatat</p></div><div class="bm-controls"><select id="bmFlowDim" aria-label="Dimensi Aliran"><option value="biro">Biro</option><option value="entity">Entity</option><option value="ci">Commitment Item</option><option value="detail">Rincian Anggaran</option></select><select id="bmFlowTop" aria-label="Jumlah Aliran">{% for n in [5,10,15,20] %}<option value="{{n}}">Top {{n}}</option>{% endfor %}</select></div><div id="bmFlow" class="bm-flow"></div><div class="bm-footer"><span id="bmFlowLabel">Nominal Aliran Ditampilkan</span><strong id="bmFlowTotal">—</strong></div></div>
+<div class="bm-card"><div><h3><i class="bi bi-table"></i>Analisis Mutasi Anggaran</h3><p>Open Budget dan realokasi pada pos dalam cakupan filter</p></div><div class="bm-controls"><select id="bmMutDim" aria-label="Dimensi Mutasi"><option value="biro">Biro</option><option value="entity">Entity</option><option value="ci">Commitment Item</option><option value="detail">Rincian Anggaran</option></select><select id="bmMutSort" aria-label="Urutan Mutasi"><option value="gross">Total Mutasi</option><option value="in">Realokasi Masuk</option><option value="out">Realokasi Keluar</option><option value="net">Neto Terbesar</option></select><select id="bmMutTop" aria-label="Jumlah Baris">{% for n in [5,10,15,20] %}<option value="{{n}}">Top {{n}}</option>{% endfor %}</select></div><div class="bm-table-wrap"><table><thead><tr><th>Rincian</th><th>Open Budget</th><th>Masuk</th><th>Keluar</th><th>Neto</th></tr></thead><tbody id="bmMutRows"></tbody></table></div><div class="bm-footer"><span>Neto Realokasi (Seluruh Cakupan)</span><strong id="bmNet">—</strong></div></div>
+</div>
+{% endif %}
+</section>
+{% if budget_movement.ok %}
+<script>
+(function(){
+'use strict';
+const root=document.getElementById('budgetMovement'), $=id=>document.getElementById(id), rows={{ budget_movement.rows|tojson }}, year={{ selected_year|tojson }};
+const months=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const fmt=new Intl.NumberFormat('id-ID',{maximumFractionDigits:2}), sum=a=>a.reduce((s,r)=>s+Number(r.amount),0), uniq=a=>new Set(a.map(r=>r.request)).size;
+function money(v){const n=Math.abs(v),u=n>=1e12?[1e12,' T']:n>=1e9?[1e9,' M']:n>=1e6?[1e6,' Jt']:n>=1e3?[1e3,' Rb']:[1,''];return (v<0?'−':'')+'Rp'+fmt.format(n/u[0])+u[1];}
+function full(v){return 'Rp'+fmt.format(v);}
+function set(id,t){$(id).textContent=t;}
+function node(tag,t,cls){const e=document.createElement(tag);if(t!==undefined)e.textContent=t;if(cls)e.className=cls;return e;}
+function empty(el,t='Belum Ada Penyesuaian Anggaran'){el.replaceChildren(node('div',t,'bm-empty'));}
+function sideKey(s,d){return d==='entity'?s.entity_id:d==='biro'?JSON.stringify([s.entity_id,s.biro_id]):d==='ci'?s.commitment_item_id:s.budget_id;}
+function sideLabel(s,d){const upper=x=>(x||'Tidak Teridentifikasi').toUpperCase();return d==='entity'?upper(s.entity):d==='biro'?upper(s.biro)+' · '+upper(s.entity):d==='ci'?upper(s.ci):[upper(s.entity),upper(s.biro),s.fc||'—',s.ci||'—'].join(' · ');}
+const opened=rows.filter(r=>r.kind==='open'), moved=rows.filter(r=>r.kind==='reallocation');
+function bureaux(sides){return new Set(sides.filter(s=>s.biro_id&&s.entity_id).map(s=>JSON.stringify([s.entity_id,s.biro_id])));}
+for(const [kind,a] of [['open',opened],['reallocation',moved]]){set('bm-'+kind+'-amount',money(sum(a)));set('bm-'+kind+'-count',fmt.format(uniq(a)));const donors=bureaux(kind==='open'?[]:a.map(r=>r.source)),receivers=bureaux(a.map(r=>r.target));set('bm-'+kind+'-bureaus',new Set([...donors,...receivers]).size+' Biro');if(kind==='reallocation')set('bm-'+kind+'-bureaus-hint',donors.size+' Donor · '+receivers.size+' Penerima');}
+const outside=rows.filter(r=>!r.date||r.date.slice(0,4)!==String(year)).length, missing=moved.filter(r=>!r.source.budget_id||!r.target.budget_id).length;
+if(outside||missing){$('bmWarning').hidden=false;set('bmWarning',[outside?outside+' Alokasi tanpa tanggal keputusan pada tahun terpilih (tidak masuk tren).':'',missing?missing+' Realokasi dengan pos donor/penerima tidak teridentifikasi.':''].filter(Boolean).join(' '));}
+let metric='amount',period='month',chart;const now=new Date(), currentMonth=Number(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Jakarta',month:'numeric'}).format(now));months.forEach((m,i)=>{const o=node('option',m);o.value=i+1;$('bmMonth').append(o);});$('bmMonth').value=String(currentMonth);
+function trend(){const m=Number($('bmMonth').value),daily=period==='day',n=daily?new Date(Date.UTC(year,m,0)).getUTCDate():12; $('bmMonthWrap').hidden=!daily;set('bmTrendCaption','Perkembangan pembukaan dan realokasi anggaran'+(daily?' · '+months[m-1]:''));const labels=Array.from({length:n},(_,i)=>daily?String(i+1):months[i].slice(0,3));function values(a){return labels.map((_,i)=>{const b=a.filter(r=>r.date&&r.date.slice(0,4)===String(year)&&(daily?Number(r.date.slice(5,7))===m&&Number(r.date.slice(8,10))===i+1:Number(r.date.slice(5,7))===i+1));return metric==='amount'?sum(b):uniq(b);});}if(chart)chart.destroy();if(typeof Chart==='undefined'){return;}chart=new Chart($('bmTrend'),{type:'line',data:{labels,datasets:[{label:'Open Budget',data:values(opened),borderColor:'#2764bb',backgroundColor:'#2764bb',pointRadius:2,tension:.2},{label:'Realokasi',data:values(moved),borderColor:'#d5a23a',backgroundColor:'#d5a23a',pointRadius:2,tension:.2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.dataset.label+': '+(metric==='amount'?full(c.parsed.y):fmt.format(c.parsed.y))}}},scales:{x:{ticks:{font:{size:9},maxRotation:0},grid:{display:false}},y:{beginAtZero:true,ticks:{font:{size:9},precision:0,callback:v=>metric==='amount'?money(v):fmt.format(v)}}}}});}
+function grouped(d){const g=new Map();function add(s,r,k){if(!s.match)return;const key=sideKey(s,d)||'unknown';if(!g.has(key))g.set(key,{label:sideLabel(s,d),open:0,in:0,out:0,os:new Set(),rs:new Set()});const x=g.get(key);x[k]+=Number(r.amount);if(k==='open')x.os.add(r.request);if(k==='in')x.rs.add(r.request);}opened.forEach(r=>add(r.target,r,'open'));moved.forEach(r=>{add(r.target,r,'in');add(r.source,r,'out');});return [...g.values()];}
+function dist(){const d=$('bmDistDim').value,c=$('bmDistMetric').value==='count',all=grouped(d).map(x=>({...x,a:c?x.os.size:x.open,b:c?x.rs.size:x.in})).filter(x=>x.a+x.b>0).sort((a,b)=>b.a+b.b-a.a-a.b||a.label.localeCompare(b.label));const shown=all.slice(0,+$('bmDistTop').value),el=$('bmBars');el.replaceChildren();if(!shown.length)empty(el);const max=Math.max(1,...shown.map(x=>x.a+x.b));shown.forEach(x=>{const r=node('div',undefined,'bm-row'),l=node('label',x.label),track=node('div',undefined,'bm-track');for(const [v,col] of [[x.a,'#2764bb'],[x.b,'#d5a23a']]){const b=node('span');b.style.width=v/max*100+'%';b.style.background=col;track.append(b);}r.title='Open Budget: '+(c?fmt.format(x.a):full(x.a))+' | Realokasi Masuk: '+(c?fmt.format(x.b):full(x.b));r.append(l,track,node('span',c?fmt.format(x.a+x.b):money(x.a+x.b),'bm-value'));el.append(r);});set('bmDistFooterLabel',c?'Total Pengajuan per Jenis (Unik)':'Total Penyesuaian Masuk');set('bmDistTotal',c?fmt.format(uniq(opened.filter(r=>r.target.match))+uniq(moved.filter(r=>r.target.match))):money(sum(rows.filter(r=>r.target.match))));}
+function mut(){const all=grouped($('bmMutDim').value),sort=$('bmMutSort').value,score=x=>sort==='gross'?x.open+x.in+x.out:sort==='net'?x.in-x.out:x[sort];all.sort((a,b)=>score(b)-score(a)||a.label.localeCompare(b.label));const el=$('bmMutRows');el.replaceChildren();all.slice(0,+$('bmMutTop').value).forEach(x=>{const tr=node('tr'),net=x.in-x.out;[x.label,money(x.open),money(x.in),money(x.out),(net>0?'+':'')+money(net)].forEach((v,i)=>{const td=node('td',v,i===4?(net>0?'bm-positive':net<0?'bm-negative':''):'');if(i)td.title=full([0,x.open,x.in,x.out,net][i]);tr.append(td);});el.append(tr);});if(!all.length){const tr=node('tr'),td=node('td','Belum Ada Mutasi Anggaran','bm-empty');td.colSpan=5;tr.append(td);el.append(tr);}set('bmNet',money(all.reduce((a,x)=>a+x.in-x.out,0)));}
+function flow(){const d=$('bmFlowDim').value,g=new Map(),el=$('bmFlow');el.replaceChildren();moved.filter(r=>r.source.budget_id&&r.target.budget_id).forEach(r=>{const sk=sideKey(r.source,d)||'unknown',tk=sideKey(r.target,d)||'unknown',k=JSON.stringify([sk,tk]);if(!g.has(k))g.set(k,{sk,tk,s:sideLabel(r.source,d),t:sideLabel(r.target,d),v:0});g.get(k).v+=Number(r.amount);});const all=[...g.values()].sort((a,b)=>b.v-a.v),a=all.slice(0,+$('bmFlowTop').value),total=a.reduce((s,x)=>s+x.v,0);set('bmFlowTotal',money(total)+' / '+money(sum(moved)));if(!a.length){empty(el,'Belum Ada Aliran Realokasi Teridentifikasi');return;}const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');function s(tag,attrs,text){const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(text!==undefined)e.textContent=text;return e;}const left=new Map(),right=new Map();a.forEach(x=>{for(const [map,k,l] of [[left,x.sk,x.s],[right,x.tk,x.t]]){if(!map.has(k))map.set(k,{l,v:0});map.get(k).v+=x.v;}});const count=Math.max(left.size,right.size),h=Math.max(200,count*34+80),gap=16,scale=(h-48-gap*(count-1))/total;svg.setAttribute('viewBox',`0 0 620 ${h}`);svg.setAttribute('role','img');svg.setAttribute('aria-label','Aliran realokasi dari donor ke penerima');for(const map of [left,right]){let y=28;map.forEach(n=>{n.y=y;n.offset=0;n.h=n.v*scale;y+=n.h+gap;});}svg.append(s('text',{x:8,y:13,fill:'#cf173a','font-size':10,'font-weight':700},'SUMBER ANGGARAN'),s('text',{x:612,y:13,'text-anchor':'end',fill:'#2764bb','font-size':10,'font-weight':700},'PENERIMA ANGGARAN'));a.forEach(x=>{const l=left.get(x.sk),r=right.get(x.tk),y=l.y+l.offset,z=r.y+r.offset,w=x.v*scale;l.offset+=w;r.offset+=w;const p=s('path',{d:`M190 ${y} C290 ${y} 330 ${z} 430 ${z} V${z+w} C330 ${z+w} 290 ${y+w} 190 ${y+w} Z`,fill:'#86a8d6',opacity:.6});p.append(s('title',{},x.s+' → '+x.t+' · '+full(x.v)));svg.append(p);});for(const [map,isLeft] of [[left,true],[right,false]])map.forEach(n=>{const x=isLeft?182:430,tx=isLeft?176:444,anchor=isLeft?'end':'start',y=n.y+n.h/2;svg.append(s('rect',{x,y:n.y,width:8,height:n.h,fill:isLeft?'#cf173a':'#2764bb',rx:1}));const txt=s('text',{x:tx,y:y-2,'text-anchor':anchor,'font-size':9,'font-weight':650,fill:'#26344b'},n.l.length>29?n.l.slice(0,27)+'…':n.l);txt.append(s('title',{},n.l));svg.append(txt,s('text',{x:tx,y:y+10,'text-anchor':anchor,'font-size':9,fill:isLeft?'#cf173a':'#2764bb'},money(n.v)));});el.append(svg);}
+root.querySelectorAll('.bm-mode').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.group;root.querySelectorAll('.bm-mode[data-group="'+g+'"]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if(g==='metric')metric=b.dataset.value;else period=b.dataset.value;trend();}));$('bmMonth').addEventListener('change',trend);['bmDistDim','bmDistMetric','bmDistTop'].forEach(id=>$(id).addEventListener('change',dist));['bmMutDim','bmMutSort','bmMutTop'].forEach(id=>$(id).addEventListener('change',mut));['bmFlowDim','bmFlowTop'].forEach(id=>$(id).addEventListener('change',flow));trend();dist();mut();flow();
+})();
+</script>
+{% endif %}
+{% elif active_tab in ('planning','reconciliation') %}
 <section class="exec-card exec-preview"><h2>{{ {'movement':'Budget Movement & Optimization','planning':'Cost Trend Analysis','reconciliation':'Budgeting vs PNL'}[active_tab] }}</h2><p>Submenu ini disiapkan untuk tahap pengembangan berikutnya. Belum menampilkan data analisis.</p><a class="exec-detail" href="{{ tab_url('overview') }}">Kembali ke Budget Overview</a></section>
 {% endif %}
 {% if active_tab=="approval" and active_tab not in coming_soon_tabs %}
@@ -4036,46 +4131,59 @@
   {% macro am_summary_kpi(label,value,color,icon,desc) -%}
     <div class="am-kpi"><span><i class="bi bi-{{ icon }}" aria-hidden="true"></i> {{ label }}</span><strong class="{{ color }}">{{ value }}</strong><small>{{ desc }}</small></div>
   {%- endmacro %}
+  {% macro am_count(v) -%}{{ '{:,}'.format(v).replace(',','.') }} Pengajuan{%- endmacro %}
+  {% macro am_daily(v) -%}{% if v is none %}—{% else %}{{ '%.2f'|format(v)|replace('.',',') }} Pengajuan{% endif %}{%- endmacro %}
   <div class="am-summary">
     <article class="am-card">
-      <h2>Kinerja Persetujuan Anggaran</h2><p class="am-caption">Kecepatan dan efektivitas penyelesaian pengajuan</p>
+      <h2>Ringkasan Pengajuan Anggaran</h2><p class="am-caption">Jumlah dan nilai pengajuan berdasarkan status</p>
       <div class="am-kpis">
-        {{ am_summary_kpi('Rata-Rata Durasi',am_days(am.processing.average),'','clock',am.processing.count|string ~ (' Pengajuan Selesai' if am.processing.count == am_resolved else ' Pengajuan Terukur')) }}
-        {{ am_summary_kpi('Median Durasi',am_days(am.processing.median),'','hourglass-split','Nilai Tengah Durasi') }}
-        {{ am_summary_kpi('Tingkat Penyelesaian',am_pct(am_resolved,am.total),'am-blue','check-circle',am_resolved|string ~ ' Dari ' ~ am.total|string ~ ' Pengajuan') }}
+        {{ am_summary_kpi('Total Pengajuan',am_count(am.total),'','files',am_money(am.total_amount) ~ ' · ' ~ am_pct(am.total,am.total)) }}
+        {{ am_summary_kpi('Disetujui',am_count(am.approved),'am-blue','check-circle',am_money(am.approved_amount) ~ ' · ' ~ am_pct(am.approved,am.total)) }}
+        {{ am_summary_kpi('Tertunda',am_count(am.pending),'am-amber','clock-history',am_money(am.pending_amount) ~ ' · ' ~ am_pct(am.pending,am.total)) }}
+        {{ am_summary_kpi('Ditolak',am_count(am.rejected),'am-red','x-circle',am_money(am.rejected_amount) ~ ' · ' ~ am_pct(am.rejected,am.total)) }}
       </div>
-      {% if am.unknown_status %}<p class="am-notice">{{ am.unknown_status }} pengajuan dengan status lain tidak termasuk perhitungan.</p>{% endif %}
+      {% if am.unknown_status %}<p class="am-notice">{{ am.unknown_status }} pengajuan dengan status lain tidak termasuk perhitungan.</p>{% endif %}{% if am.duplicate_requests %}<p class="am-notice">{{ am.duplicate_requests }} baris duplikat Request ID diabaikan.</p>{% endif %}
     </article>
     <article class="am-card am-outcome">
-      <h2>Pengajuan Tertunda</h2><p class="am-caption">Beban pengajuan yang belum memperoleh keputusan</p>
+      <h2>Aktivitas Pengajuan Harian</h2>
+      <p class="am-caption" title="Hari kalender WIB, termasuk hari tanpa transaksi. Selesai mencakup Approved dan Rejected.">Rata-rata pengajuan dan penyelesaian{% if am.activity.days %} · {{ am.activity.days }} Hari{% endif %}</p>
       <div class="am-kpis">
-        <div class="am-kpi"><span><i class="bi bi-clock-history" aria-hidden="true"></i> Total Tertunda</span><strong class="am-amber">{{ '{:,}'.format(am.pending).replace(',','.') }}{% if am.total %} <span class="am-value-amount">({{ am_pct(am.pending,am.total) }})</span>{% endif %}</strong><small>Nominal {{ am_money(am.pending_amount) }}</small></div>
-        {{ am_summary_kpi('Pengajuan Terlama',am_days(am.aging.oldest),'am-red','exclamation-circle','REQ-' ~ ('%06d'|format(am.pending_rows[0].request_id|int)) if am.aging.oldest is not none and am.pending_rows else 'Belum Ada Usia Valid') }}
+        {{ am_summary_kpi('Rata-Rata Pengajuan / Hari',am_daily(am.activity.incoming_average),'','graph-up',am_count(am.activity.incoming) ~ ' Masuk') }}
+        {{ am_summary_kpi('Rata-Rata Penyelesaian / Hari',am_daily(am.activity.resolved_average),'','check-circle',am_count(am.activity.resolved) ~ ' Selesai') }}
       </div>
+      {% if not am.activity.days %}<p class="am-notice">Belum ada hari pengamatan pada tahun ini.</p>{% endif %}
     </article>
   </div>
   <div class="am-grid">
     <article class="am-card am-trend">
-      <div class="am-head"><div class="am-title"><h2>Tren Penyelesaian Pengajuan</h2><p class="am-caption" id="amTrendCaption">Perbandingan pengajuan masuk dan diselesaikan</p></div><div class="am-options">{{ am_modes('trend',[('count','Jumlah'),('amount','Nominal')]) }}{{ am_modes('trend-period',[('month','Bulanan'),('day','Harian')]) }}<span id="amMonthPicker" class="am-month-picker" title="Pilih bulan" hidden><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><select id="amMonth" aria-label="Pilih bulan">{% for name in ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'] %}<option value="{{ loop.index }}">{{ name }}</option>{% endfor %}</select></span></div></div>
+      <div class="am-head"><div class="am-title"><h2>Tren Pengajuan Anggaran</h2><p class="am-caption" id="amTrendCaption">Perbandingan hasil pengajuan</p></div><div class="am-options">{{ am_modes('trend',[('count','Jumlah'),('amount','Nominal')]) }}{{ am_modes('trend-period',[('month','Bulanan'),('day','Harian')]) }}<span id="amMonthPicker" class="am-month-picker" title="Pilih bulan" hidden><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><select id="amMonth" aria-label="Pilih bulan">{% for name in ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'] %}<option value="{{ loop.index }}">{{ name }}</option>{% endfor %}</select></span></div></div>
       <div class="am-trend-body"><svg class="am-trend-svg" id="amTrend" viewBox="0 0 1000 140" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Tren jumlah atau nominal pengajuan berdasarkan bulan atau tanggal"></svg></div>
-      <div class="am-legend"><span><i style="--c:#62738a"></i>Pengajuan Masuk</span><span><i style="--c:#2764bb"></i>Diselesaikan</span></div>
-      {% if am.missing_request_date or am.missing_decision_date or am.trend_outside_year %}<p class="am-notice" title="Tanggal kosong, tanggal tidak valid, atau aktivitas di luar FY tidak diplot.">Tren berdasarkan tanggal aktivitas tahun anggaran {{ selected_year }}. {% if am.missing_decision_date %}{{ am.missing_decision_date }} keputusan tanpa tanggal valid.{% endif %}</p>{% endif %}
+      <div class="am-legend"><span><i style="--c:#62738a"></i>Pengajuan Masuk</span><span><i style="--c:#2764bb"></i>Disetujui</span><span><i style="--c:#cf173a"></i>Ditolak</span></div>
+      {% if am.missing_request_date or am.missing_decision_date or am.trend_outside_year %}<p class="am-notice" title="Tanggal kosong, tanggal tidak valid, atau aktivitas di luar FY tidak diplot.">Tren berdasarkan tanggal aktivitas tahun {{ selected_year }}.{% if am.missing_request_date %} {{ am.missing_request_date }} tanggal pengajuan tidak valid.{% endif %}{% if am.missing_decision_date %} {{ am.missing_decision_date }} keputusan tanpa rangkaian tanggal valid.{% endif %}{% if am.trend_outside_year %} {{ am.trend_outside_year }} aktivitas di luar tahun tidak diplot.{% endif %}</p>{% endif %}
     </article>
-    <article class="am-card am-processing">
-      <h2 title="Durasi dihitung berdasarkan hari kalender WIB sejak pengajuan hingga keputusan.">Distribusi Durasi Penyelesaian</h2><p class="am-caption">Lama waktu penyelesaian pengajuan</p>
-      <div class="am-buckets">
-      {% for b in am.processing.buckets %}
-        <button class="am-bucket" type="button" data-bucket="processing" data-label="{{ b.label }}" data-count="{{ b.count }}" data-total="{{ am.processing.count }}"><strong>{{ b.label }}</strong><span class="am-track"><span class="am-fill" style="--c:#2764bb;width:{{ b.count/am.processing.count*100 if am.processing.count else 0 }}%"></span></span><strong class="am-bucket-value">{{ b.count }} <small>({{ am_pct(b.count,am.processing.count) }})</small></strong></button>
-      {% endfor %}
-      </div>
-      {% if am.missing_decision_date %}<p class="am-notice">{{ am.missing_decision_date }} pengajuan tidak dapat dihitung durasinya karena tanggal tidak valid.</p>{% endif %}
-      <div class="am-footer"><span>{{ 'Pengajuan dengan Durasi Valid' if am.processing.count != am_resolved else 'Total Pengajuan Selesai' }}</span><strong>{{ am.processing.count }} Pengajuan</strong></div>
+    <article class="am-card am-rejections">
+      <div class="am-head"><div class="am-title"><h2>Alasan Penolakan Pengajuan</h2><p class="am-caption">Frekuensi alasan pengajuan ditolak</p></div></div>
+      {% set rc = am.rejection_analysis %}
+      {% if rc.notes %}
+        <div class="am-cloud" aria-label="Visualisasi catatan penolakan tercatat">
+          {% for item in rc.notes %}
+          <button type="button" class="am-cloud-word" style="--word-size:{{ item.size }}em;--word-color:{{ item.color }}" data-note="{{ item.label }}" data-count="{{ item.count }}" title="{{ item.label }} · {{ item.count }} Pengajuan ({{ am_pct(item.count,am.rejected) }} dari total ditolak)">{{ item.display }}</button>
+          {% endfor %}
+        </div>
+        <p class="am-notice">Ukuran frasa berdasarkan frekuensi catatan identik; bukan klasifikasi penyebab otomatis. {% if rc.remaining %}{{ rc.remaining }} pengajuan dengan catatan lain tidak ditampilkan (maks. 12 frasa).{% endif %}</p>
+      {% elif not am.rejected %}
+        <div class="am-cloud-empty"><i class="bi bi-clipboard-check" aria-hidden="true"></i><strong>Tidak Terdapat Pengajuan Ditolak</strong><span>Alasan penolakan ditampilkan saat catatan tersedia.</span></div>
+      {% else %}
+        <div class="am-cloud-empty"><i class="bi bi-chat-square-text" aria-hidden="true"></i><strong>Catatan Penolakan Belum Tersedia</strong><span>{{ am.rejected }} pengajuan ditolak tanpa catatan yang dapat dianalisis.</span></div>
+      {% endif %}
+      {% if am.rejected %}<p class="am-notice">{{ rc.recorded }} dengan catatan · {{ rc.missing }} tanpa catatan · {{ am_pct(rc.recorded,am.rejected) }} cakupan</p>{% endif %}
+      <div class="am-footer"><span>Total Pengajuan Ditolak</span><strong>{{ am_count(am.rejected) }}</strong></div>
     </article>
     <article class="am-card am-aging">
       <h2 title="Usia dihitung berdasarkan hari kalender WIB. Kelompok usia bukan SLA resmi.">Analisis Usia Pengajuan Tertunda</h2><p class="am-caption">Lama waktu pengajuan menunggu keputusan</p>
       <div class="am-stats">
-        <div class="am-kpi" title="Kategori pemantauan usia; bukan batas SLA resmi."><span>Menunggu Lebih dari 14 Hari</span><strong class="am-red">{{ am.aging.buckets[-1].count }} Pengajuan</strong><small>{{ am_pct(am.aging.buckets[-1].count,am.aging.count) }}{{ ' dari pengajuan dengan usia valid' if am.missing_pending_date else ' Dari Total Tertunda' }}</small></div>
-        <div class="am-kpi"><span>Median Usia Pengajuan</span><strong class="am-red">{{ am_days(am.aging.median) }}</strong><small>Nilai Tengah Usia Pengajuan</small></div>
+        <div class="am-kpi" title="Kategori pemantauan usia; bukan batas SLA resmi."><span>Menunggu >14 Hari</span><strong class="am-red">{{ am.aging.buckets[-1].count }} Pengajuan</strong><small>{{ am_pct(am.aging.buckets[-1].count,am.aging.count) }}{{ ' dari pengajuan dengan usia valid' if am.missing_pending_date else ' Dari Total Tertunda' }}</small></div>
+        <div class="am-kpi" title="Rata-rata durasi hari kalender WIB hanya pengajuan disetujui dengan tanggal valid."><span>Rata-Rata Hari Persetujuan</span><strong>{{ am_days(am.approval_duration.average) }}</strong><small>{{ am.approval_duration.count }} Pengajuan {{ 'Disetujui' if am.approval_duration.count == am.approved else 'Terukur' }}</small></div>
       </div>
       <div class="am-buckets">
       {% for b in am.aging.buckets %}
@@ -4160,7 +4268,7 @@
     }
     const daily=state.period==='day';
     const selectedMonth=fullMonths[state.month-1];
-    id('amTrendCaption').textContent='Perbandingan pengajuan masuk dan diselesaikan'+(daily?' · '+selectedMonth+' {{ selected_year }}':'');
+    id('amTrendCaption').textContent='Perbandingan pengajuan masuk, disetujui, dan ditolak'+(daily?' · '+selectedMonth+' {{ selected_year }}':'');
     id('amMonthPicker').title='Pilih bulan: '+selectedMonth;
     id('amMonth').setAttribute('aria-label','Pilih bulan: '+selectedMonth);
     const series=daily?data.daily_trend[state.month-1]:data.trend;
@@ -4170,7 +4278,7 @@
     const width=Math.max(280,Math.round(rect.width||1000)),height=Math.max(70,Math.round(rect.height||140));
     svg.setAttribute('viewBox','0 0 '+width+' '+height);
     const l=mode==='amount'?76:38,r=width-18,t=8,b=height-20;
-    const values=series.filter(m=>!m.future).flatMap(m=>[number(m['incoming'+suffix]),number(m['resolved'+suffix])]);
+    const values=series.filter(m=>!m.future).flatMap(m=>[number(m['incoming'+suffix]),number(m['approved'+suffix]),number(m['rejected'+suffix])]);
     const maximum=Math.max(0,...values);
     const step0=maximum/4||1;
     const magnitude=10**Math.floor(Math.log10(step0));
@@ -4186,14 +4294,14 @@
     }
     const labelStride=daily?Math.max(1,Math.ceil(16*series.length/(r-l))):Math.max(1,Math.ceil(25*series.length/(r-l)));
     series.forEach((m,i)=>{if(i%labelStride===0||i===series.length-1)el('text',{x:x(i),y:height-5,'text-anchor':'middle',class:daily?'am-day-label':''},labelAt(m,i));});
-    [['incoming','#62738a','Pengajuan Masuk'],['resolved','#2764bb','Diselesaikan']].forEach(([k,color,label])=>{
+    [['incoming','#62738a','Pengajuan Masuk'],['approved','#2764bb','Disetujui'],['rejected','#cf173a','Ditolak']].forEach(([k,color,label])=>{
       const points=series.map((m,i)=>m.future?null:[x(i),y(number(m[k+suffix]))]).filter(Boolean);
       if(points.length)el('polyline',{points:points.map(p=>p.join(',')).join(' '),fill:'none',stroke:color,'stroke-width':2.2,'stroke-linejoin':'round','stroke-linecap':'round'});
       series.forEach((m,i)=>{
         if(m.future)return;
         const v=number(m[k+suffix]);
         const point=el('circle',{cx:x(i),cy:y(v),r:daily?2.5:3,fill:'white',stroke:color,'stroke-width':1.8,tabindex:0,role:'button','aria-label':detailAt(m,i)+', '+label+': '+exact(v,mode)});
-        const fn=()=>detail(detailAt(m,i),[['Pengajuan Masuk',exact(m['incoming'+suffix],mode)],['Diselesaikan',exact(m['resolved'+suffix],mode)],['Selisih',exact(number(m['incoming'+suffix])-number(m['resolved'+suffix]),mode)]]);
+        const fn=()=>detail(detailAt(m,i),[['Pengajuan Masuk',exact(m['incoming'+suffix],mode)],['Disetujui',exact(m['approved'+suffix],mode)],['Ditolak',exact(m['rejected'+suffix],mode)],['Diselesaikan',exact(m['resolved'+suffix],mode)]]);
         point.addEventListener('click',fn);
         point.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn();}});
       });
@@ -4229,6 +4337,10 @@
     else if(g==='trend-period'){state.period=v;id('amMonthPicker').hidden=v!=='day';renderTrend();}
     else if(g==='limit')limitRows(Number(v));
     else if(g==='priority-sort'){prioritySort=v;limitRows(priorityLimit);}
+  }));
+  root.querySelectorAll('.am-cloud-word').forEach(button=>button.addEventListener('click',()=>{
+    const d=button.dataset;
+    detail('Catatan Penolakan',[['Catatan Tercatat',d.note],['Jumlah Pengajuan',digits(d.count)+' Pengajuan'],['Persentase dari Total Ditolak',pct(number(d.count),{{ am.rejected|int }})]]);
   }));
   root.querySelectorAll('.am-bucket').forEach(button=>button.addEventListener('click',()=>{
     const d=button.dataset;detail((d.bucket==='processing'?'Durasi Penyelesaian':'Usia Pengajuan Tertunda')+' — '+d.label,[['Jumlah Pengajuan',digits(d.count)+' pengajuan'],['Persentase',pct(number(d.count),number(d.total))],['Total dengan tanggal valid',digits(d.total)+' Pengajuan']]);

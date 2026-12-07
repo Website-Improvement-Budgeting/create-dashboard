@@ -1655,7 +1655,7 @@ def budget_detail_approval():
 # Read-only metrics untuk Tab Monitoring Approval.
 # Tidak mengubah saldo, status request, maupun shared approval engine.
 def build_dashboard_approval_monitor(rows, budget_year, as_of=None, entity_options=()):
-    """Read-only snapshot of request statuses and calendar-day turnaround (WIB)."""
+    """Read-only V15: statuses, calendar-day activity, decisions and rejection notes (WIB)."""
     from calendar import monthrange
     from datetime import date, datetime, timezone
     from zoneinfo import ZoneInfo
@@ -1686,22 +1686,34 @@ def build_dashboard_approval_monitor(rows, budget_year, as_of=None, entity_optio
                   rejected_amount=Decimal("0"), shortage_count=0, sufficient=0,
                   open_needed=0, reallocation_review=0, unmapped=0, pending_rows=[],
                   unknown_status=0, missing_request_date=0, missing_decision_date=0,
-                  missing_pending_date=0, trend_outside_year=0)
+                  missing_pending_date=0, trend_outside_year=0, duplicate_requests=0)
     entities, biros = {}, {}
     for item in entity_options:
         entities[str(item["id"])] = group(str(item["name"]).upper())
-    months = [dict(month=i, incoming=0, resolved=0,
-                   incoming_amount=Decimal("0"), resolved_amount=Decimal("0"))
-              for i in range(1, 13)]
-    daily = [[dict(day=d, incoming=0, resolved=0,
+    months = [dict(month=i, incoming=0, resolved=0, approved=0, rejected=0,
                    incoming_amount=Decimal("0"), resolved_amount=Decimal("0"),
+                   approved_amount=Decimal("0"), rejected_amount=Decimal("0"))
+              for i in range(1, 13)]
+    daily = [[dict(day=d, incoming=0, resolved=0, approved=0, rejected=0,
+                   incoming_amount=Decimal("0"), resolved_amount=Decimal("0"),
+                   approved_amount=Decimal("0"), rejected_amount=Decimal("0"),
                    future=date(year, m, d) > today)
               for d in range(1, monthrange(year, m)[1] + 1)]
              for m in range(1, 13)]
-    processing, aging = [], []
+    processing, aging, approved_processing = [], [], []
+    rejection_notes = {}
+    missing_rejection_notes = 0
     processing_counts = [0]*5
     aging_counts = [0]*4
+    seen_request_ids = set()
+    first_submission = None
     for row in rows:
+        request_id = row.get("request_id")
+        if request_id is not None:
+            if request_id in seen_request_ids:
+                result["duplicate_requests"] += 1
+                continue
+            seen_request_ids.add(request_id)
         status = str(row.get("request_status") or "").strip().lower()
         if status not in ("approved", "pending", "rejected"):
             result["unknown_status"] += 1
@@ -1723,6 +1735,9 @@ def build_dashboard_approval_monitor(rows, budget_year, as_of=None, entity_optio
         if not submitted or submitted > today:
             submitted = None
             result["missing_request_date"] += 1
+        if submitted and submitted.year <= year:
+            if first_submission is None or submitted < first_submission:
+                first_submission = submitted
         if submitted and submitted.year == year:
             m = months[submitted.month-1]
             m["incoming"] += 1
@@ -1732,6 +1747,16 @@ def build_dashboard_approval_monitor(rows, budget_year, as_of=None, entity_optio
             d["incoming_amount"] += value
         elif submitted:
             result["trend_outside_year"] += 1
+        if status == "rejected":
+            # One recorded Reject instruction per request; group only identical
+            # phrases after whitespace/case normalization. Never infer a reason.
+            note = " ".join(str(row.get("rejection_instruction") or "").split())
+            if note and note.casefold() not in {"-", "—", "n/a", "null", "none"}:
+                key = note.casefold()
+                entry = rejection_notes.setdefault(key, {"label": note, "count": 0})
+                entry["count"] += 1
+            else:
+                missing_rejection_notes += 1
         if status != "pending":
             decided = local_date(row.get("decision_date"))
             if not submitted or not decided or decided < submitted or decided > today:
@@ -1739,14 +1764,20 @@ def build_dashboard_approval_monitor(rows, budget_year, as_of=None, entity_optio
                 continue
             days = (decided-submitted).days
             processing.append(days)
+            if status == "approved":
+                approved_processing.append(days)
             processing_counts[bucket(days,(1,3,7,14))] += 1
             if decided.year == year:
                 m = months[decided.month-1]
                 m["resolved"] += 1
                 m["resolved_amount"] += value
+                m[status] += 1
+                m[status+"_amount"] += value
                 d = daily[decided.month-1][decided.day-1]
                 d["resolved"] += 1
                 d["resolved_amount"] += value
+                d[status] += 1
+                d[status+"_amount"] += value
             else:
                 result["trend_outside_year"] += 1
             continue
@@ -1790,6 +1821,33 @@ def build_dashboard_approval_monitor(rows, budget_year, as_of=None, entity_optio
     result["processing"] = dict(average=sum(processing)/len(processing) if processing else None,
         median=median(processing) if processing else None, count=len(processing),
         buckets=[dict(label=l, count=c) for l,c in zip(("0–1 Hari","2–3 Hari","4–7 Hari","8–14 Hari",">14 Hari"),processing_counts)])
+    result["approval_duration"] = dict(
+        average=sum(approved_processing)/len(approved_processing) if approved_processing else None,
+        count=len(approved_processing))
+    # Start at the earliest valid submission in the filtered request set,
+    # bounded by the selected calendar year; include zero-activity days.
+    period_start = max(date(year, 1, 1), first_submission) if first_submission else None
+    period_end = min(today, date(year, 12, 31))
+    elapsed_days = max(0, (period_end - period_start).days + 1) if period_start else 0
+    incoming_events = sum(m["incoming"] for m in months)
+    resolved_events = sum(m["resolved"] for m in months)
+    result["activity"] = dict(days=elapsed_days,
+        start=period_start, end=period_end if elapsed_days else None,
+        incoming=incoming_events, resolved=resolved_events,
+        incoming_average=incoming_events/elapsed_days if elapsed_days else None,
+        resolved_average=resolved_events/elapsed_days if elapsed_days else None)
+    ranked_notes = sorted(rejection_notes.values(), key=lambda g: (-g["count"], g["label"].casefold()))
+    shown_notes = ranked_notes[:12]
+    max_frequency = ranked_notes[0]["count"] if ranked_notes else 1
+    for item in shown_notes:
+        item["display"] = item["label"] if len(item["label"]) <= 55 else item["label"][:52].rstrip() + "…"
+        item["size"] = 0.95 + 1.05 * (item["count"] / max_frequency) ** 0.5
+        item["color"] = ("#cf173a" if item["count"] == max_frequency else
+                         "#2764bb" if item["count"] / max_frequency >= 0.5 else "#62738a")
+    result["rejection_analysis"] = dict(
+        notes=shown_notes, recorded=sum(g["count"] for g in ranked_notes),
+        missing=missing_rejection_notes, remaining=sum(g["count"] for g in ranked_notes[12:]),
+        unique=len(ranked_notes))
     result["aging"] = dict(oldest=max(aging) if aging else None, median=median(aging) if aging else None,
         count=len(aging), buckets=[dict(label=l,count=c) for l,c in zip(("0–3 Hari","4–7 Hari","8–14 Hari",">14 Hari"),aging_counts)])
     # JSON-safe monetary values: preserve exact decimal strings until chart presentation.
@@ -1829,14 +1887,16 @@ def get_dashboard_approval_monitor(budget_year, entity_id="all", biro_id="all", 
                 SELECT br.request_id, br.request_status, br.request_date, br.request_amount,
                        br.mapping_status, br.budget_id, br.entity_id, u.biro_id,
                        ue.unit_entity, b.biro_name, bm.current_budget,
-                       bm.consumable_budget, bm.available_amount, latest_decision.decision_date
+                       bm.consumable_budget, bm.available_amount, latest_decision.decision_date,
+                       CASE WHEN LOWER(br.request_status) = 'rejected'
+                            THEN latest_decision.instruction END AS rejection_instruction
                 FROM public.budget_request br
                 LEFT JOIN public.budget_master bm ON bm.budget_id = br.budget_id
                 JOIN public.users u ON u.user_id = br.user_id
                 LEFT JOIN public.unit_entity ue ON ue.entity_id = br.entity_id
                 LEFT JOIN public.biro b ON b.biro_id = u.biro_id AND b.entity_id = br.entity_id
                 LEFT JOIN LATERAL (
-                    SELECT ad.decision_date
+                    SELECT ad.decision_date, ad.instruction
                     FROM public.approval_decision ad
                     WHERE ad.request_id = br.request_id
                       AND ((LOWER(br.request_status) = 'approved'
@@ -2414,6 +2474,82 @@ def get_dashboard_trend_data(year, entity_id, biro_id, scope="all", fc="all", ci
     return trend
 
 
+def get_budget_movement(year, entity_id="all", biro_id="all", scope="all", fc="all", ci="all"):
+    """Read-only allocation ledger. A transfer is selected once if either endpoint matches.
+    Date is the latest applicable approval decision, not a fabricated allocation timestamp.
+    """
+    from zoneinfo import ZoneInfo
+    from datetime import timezone
+    filters = (entity_id, biro_id, scope, fc, ci)
+    def endpoint(alias):
+        return ' AND '.join([f'{alias}.budget_year = %s'] + [
+            f'(%s = \'all\' OR {alias}.{col}::text = %s)' for col in
+            ('entity_id','biro_id','budget_scope','funds_center_id','commitment_item_id')])
+    def params():
+        return [year] + [str(v) for value in filters for v in (value,value)]
+    def fields(a, prefix):
+        return ', '.join(f'{a}.{col} AS {prefix}_{col}' for col in
+                         ('budget_id','entity_id','biro_id','commitment_item_id','funds_center_id'))
+    conn = None
+    try:
+        conn = get_db_connection()
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute(f'''
+                SELECT ba.allocation_id, ba.request_id, ba.allocation_type, ba.amount,
+                       d.decision_date, {fields('t','t')}, {fields('s','s')},
+                       te.unit_entity AS t_entity, se.unit_entity AS s_entity,
+                       tb.biro_name AS t_biro, sb.biro_name AS s_biro,
+                       tc.commitment_item_code AS t_ci, sc.commitment_item_code AS s_ci,
+                       tf.funds_center_code AS t_fc, sf.funds_center_code AS s_fc,
+                       ({endpoint('t')}) AS t_match, ({endpoint('s')}) AS s_match
+                FROM public.budget_allocation ba
+                JOIN public.budget_request br ON br.request_id=ba.request_id
+                LEFT JOIN public.budget_master t ON t.budget_id=ba.target_budget_id
+                LEFT JOIN public.budget_master s ON s.budget_id=ba.source_budget_id
+                LEFT JOIN public.unit_entity te ON te.entity_id=t.entity_id
+                LEFT JOIN public.unit_entity se ON se.entity_id=s.entity_id
+                LEFT JOIN public.biro tb ON tb.biro_id=t.biro_id AND tb.entity_id=t.entity_id
+                LEFT JOIN public.biro sb ON sb.biro_id=s.biro_id AND sb.entity_id=s.entity_id
+                LEFT JOIN public.commitment_item tc ON tc.commitment_item_id=t.commitment_item_id
+                LEFT JOIN public.commitment_item sc ON sc.commitment_item_id=s.commitment_item_id
+                LEFT JOIN public.funds_center tf ON tf.funds_center_id=t.funds_center_id
+                LEFT JOIN public.funds_center sf ON sf.funds_center_id=s.funds_center_id
+                LEFT JOIN LATERAL (
+                    SELECT ad.decision_date FROM public.approval_decision ad
+                    WHERE ad.request_id=ba.request_id
+                      AND ad.decision IN ('Approve','Open Budget','Approve with Reallocation')
+                    ORDER BY ad.decision_date DESC NULLS LAST, ad.approval_id DESC LIMIT 1
+                ) d ON TRUE
+                WHERE br.request_status='Approved' AND ba.amount>0
+                  AND ba.allocation_type IN ('Open Budget','Reallocation FC_CI','Reallocation CI_Only')
+                  AND (t.budget_year=%s OR s.budget_year=%s)
+                ORDER BY ba.allocation_id
+            ''', params()+params()+[year,year])
+            rows = cur.fetchall()
+        result=[]
+        for r in rows:
+            opened = r['allocation_type']=='Open Budget'
+            if not (r['t_match'] or (not opened and r['s_match'])):
+                continue
+            dt=r['decision_date']
+            if isinstance(dt,datetime):
+                if dt.tzinfo is None: dt=dt.replace(tzinfo=timezone.utc)
+                dt=dt.astimezone(ZoneInfo('Asia/Jakarta')).date()
+            def side(p):
+                return {k: str(r[p+'_'+k]) if r[p+'_'+k] is not None else None for k in
+                        ('budget_id','entity_id','biro_id','commitment_item_id','funds_center_id','entity','biro','ci','fc')} | {'match':bool(r[p+'_match'])}
+            result.append(dict(id=str(r['allocation_id']), request=str(r['request_id']),
+                               kind='open' if opened else 'reallocation', amount=str(r['amount']),
+                               date=dt.isoformat() if isinstance(dt,date) else None,
+                               target=side('t'), source=side('s')))
+        return dict(ok=True, rows=result)
+    except psycopg2.Error:
+        app.logger.exception('Gagal membaca Budget Movement')
+        return dict(ok=False, rows=[])
+    finally:
+        if conn is not None: conn.close()
+
+
 # halaman dashboard berdasarkan role
 @app.route("/dashboard")
 def dashboard():
@@ -2580,6 +2716,8 @@ def dashboard():
                     selected_fc, selected_ci
                 )
 
+            budget_movement = get_budget_movement(selected_year, selected_entity, selected_biro, selected_scope, selected_fc, selected_ci) if active_tab == "movement" else None
+
             # Tampilkan dashboard Approval
             return render_template(
                 "dashboard_approval.html",
@@ -2607,6 +2745,7 @@ def dashboard():
                 performance_control=performance_control,
                 executive=executive,
                 approval_monitor=approval_monitor,
+                budget_movement=budget_movement,
                 summary=dashboard_data["summary"],
                 scope_summary=dashboard_data["scope_summary"],
                 visualization_data=dashboard_data["visualization_data"]
