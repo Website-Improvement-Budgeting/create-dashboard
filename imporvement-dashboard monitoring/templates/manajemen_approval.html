@@ -1042,6 +1042,7 @@ body.ma-approval-page.ma-history-page .ma-content{height:auto!important;max-heig
     <a href="{{ url_for('dashboard', tab='planning') }}" class="nav-item"><i class="bi bi-graph-up"></i>Dashboard Budgetting vs PNL</a>
     <a href="{{ url_for('budget_detail_approval') }}" class="nav-item"><i class="bi bi-wallet2"></i>Budget Detail</a>
     <a href="{{ url_for('manajemen_approval') }}" class="nav-item active" aria-current="page"><i class="bi bi-clipboard-check"></i>Manajemen Approval</a>
+    <a href="{{ url_for('refresh_budget') }}" class="nav-item"><i class="bi bi-arrow-repeat"></i>Refresh Data Budget</a>
   </nav>
   <div class="sidebar-bottom"><form method="POST" action="{{ url_for('logout') }}"><button type="submit" class="logout-button"><i class="bi bi-box-arrow-right"></i>Logout</button></form></div>
 </aside>

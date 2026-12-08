@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Refresh Data Budget | SILOG</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<style>
+:root{--silog-red:#ed1c24;--silog-text:#202c40;--silog-border:#dce3eb}
+body.tren-page{margin:0;background:#f5f6f8;color:var(--silog-text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.tren-page *{box-sizing:border-box}
+.tren-page .main-content{min-width:0;flex:1}
+.tren-page .topbar{display:flex;align-items:center;justify-content:flex-end}
+.tren-page .dashboard-content{height:auto!important;overflow:visible!important;padding:12px 18px 14px!important;min-height:calc(100vh - 60px)}
+.tren-shell{width:100%;max-width:1606px;margin:0 auto;height:auto!important;min-height:0!important;max-height:none!important;padding:12px;border:1px solid #dce3eb;border-radius:16px;background:#f5f6f8;box-shadow:0 3px 12px rgba(32,44,64,.04)}
+.tren-header{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,32%);gap:12px;margin-bottom:8px}
+.tren-heading{display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-width:0}
+.tren-heading h1{font-size:clamp(21px,1.35vw,26px);font-weight:750;margin:0;line-height:1.25;color:#202c40}
+.tren-heading h1 i{color:#ed1c24;margin-right:7px}
+.tren-heading p{font-size:12px;color:#8b94a1;margin:5px 0 0;line-height:1.4}
+.tren-tabs{display:flex;justify-content:center;flex-wrap:wrap;gap:3px;width:max-content;max-width:100%;padding:4px;margin:0 auto;background:#fff;border:1px solid #dce3eb;border-radius:10px}
+.tren-tab{display:flex;align-items:center;justify-content:center;gap:6px;flex:1 0 auto;min-height:38px;padding:8px 10px;white-space:nowrap;text-decoration:none;color:#667085;font-size:12px;font-weight:700;border-radius:7px}
+.tren-tab.active,.tren-tab:hover{background:#fff1f2;color:#c91620}
+.tren-filter{background:#fff;border:1px solid #dce3eb;border-radius:11px;padding:8px 11px;min-width:0}
+.tren-filter h2{font-size:13px;font-weight:750;margin:0 0 6px}
+.tren-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px}
+.tren-filter-grid>div{min-width:0}
+.tren-filter label{display:block;font-size:10px;font-weight:700;margin-bottom:3px;color:#344054}
+.tren-filter select{width:100%;height:29px;border:1px solid #dce3eb;border-radius:6px;background-color:#fff;color:#394250;padding:3px 25px 3px 6px;font-size:11px;text-overflow:ellipsis;appearance:none;-webkit-appearance:none;-moz-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2352677d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 7px center;background-size:13px 13px;cursor:pointer}
+.tren-placeholder{background:#fff;border:1px solid #dce3eb;border-radius:12px;min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:32px 20px;text-align:center}
+.tren-placeholder i{font-size:32px;color:#9aa8b8}
+.tren-placeholder h2{margin:0;color:#62738a;font-size:clamp(20px,2vw,30px);font-weight:700}
+.tren-placeholder p{margin:0;color:#8b94a1;font-size:12px}
+.user-dropdown-toggle{display:flex;align-items:center;gap:11px;padding:8px 12px;border:0;background:transparent;border-radius:10px;text-align:left;color:#292e38}
+.user-dropdown-toggle:hover{background:#f5f5f5}.user-info strong,.user-info small{display:block}.user-info strong{font-size:13px}.user-info small{font-size:11px;color:#8b94a1}.dropdown-chevron{font-size:12px;color:#8b94a1}
+.user-dropdown-menu{min-width:215px;padding:8px;border:1px solid #dce3eb;border-radius:12px}.user-dropdown-menu .dropdown-item{font-size:12px;padding:10px;border-radius:8px}
+@media(max-width:1100px){.tren-header{grid-template-columns:1fr}.tren-filter-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:650px){.tren-shell{padding:8px}.tren-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tren-tabs{width:100%}.tren-tab{flex:1 0 auto}}
+.tren-header{align-items:stretch}.tren-heading{justify-content:center}
+
+/* Refresh layout: visual tokens shared with Dashboard Budgetting. */
+.refresh-shell{width:100%;max-width:1606px;margin:0 auto;padding:12px;border:1px solid #dce3eb;border-radius:16px;background:#fff;box-shadow:0 3px 12px rgba(32,44,64,.04);box-sizing:border-box}
+.refresh-shell .refresh-heading{margin:0 0 8px}
+.refresh-shell h1{font-size:clamp(21px,1.35vw,26px);font-weight:750;line-height:1.25;color:#202c40;margin:0}
+.refresh-shell h1 i{color:#ed1c24;margin-right:7px}
+.refresh-shell .refresh-subtitle{font-size:12px;line-height:1.4;margin:5px 0 0;color:#8b94a1}
+.refresh-shell .rb-tabs{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;background:#fff;padding:5px;border:1px solid #e7e8ed;border-radius:12px;width:max-content;max-width:100%;margin:0 auto 8px}
+.refresh-shell .rb-tab{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;max-width:100%;text-align:center;padding:10px 17px;border:0;border-radius:9px;color:#667085;background:transparent;font-size:12px;font-weight:750;line-height:1.4;text-decoration:none;white-space:nowrap}
+.refresh-shell .rb-tab:hover{color:#cf171e;background:#fff4f4;text-decoration:none}
+.refresh-shell .rb-tab.active{background:#fff0f1;color:#cf171e;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.refresh-shell .rb-tab:focus-visible{outline:2px solid #cf171e;outline-offset:2px}
+.refresh-shell .refresh-card{border:1px solid #dce3eb;border-radius:11px;background:#fff;padding:9px 12px;margin:8px 0;min-width:0;min-height:0;height:auto;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;align-content:start;gap:6px}
+.refresh-shell h2{font-size:clamp(14px,.97vw,17px);line-height:1.2;font-weight:750;margin:0 0 3px;color:#202c40}
+.refresh-shell .muted{font-size:11px;line-height:1.4;color:#62738a;margin:0}
+.refresh-shell .rb-kpi{background:#f7f8fa;border:1px solid #dce3eb;border-radius:7px;padding:10px;min-height:75px;min-width:0;height:auto;position:static;width:100%;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.refresh-shell .rb-kpi-label{font-size:12px;font-weight:700;line-height:1.3;color:#111111!important}
+.refresh-shell .rb-kpi-label i{color:#cf173a;font-size:12px}
+.refresh-shell .rb-kpi strong{font-size:clamp(14px,1.45vw,23px);line-height:1.15;font-weight:900!important;letter-spacing:-.025em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;color:#111111!important;display:block}
+.refresh-shell .rb-kpi small{font-size:11px;font-weight:500;color:#111111!important;line-height:1.3}
+.refresh-shell .refresh-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:auto;align-items:stretch;gap:6px;height:auto;min-height:0;width:100%}
+.refresh-shell .summary-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.refresh-shell .summary-year{display:flex;align-items:center;gap:6px}
+.refresh-shell .summary-year select{height:29px;min-width:90px;width:auto;border:1px solid #dce3eb;border-radius:6px;font-size:11px;color:#394250}
+.refresh-shell label,.refresh-shell td,.refresh-shell th{font-size:12px}
+.refresh-shell .form-label{font-weight:700;color:#344054;margin-bottom:4px}
+.refresh-shell .form-control,.refresh-shell .form-select{border:1px solid #dce3eb;border-radius:6px;font-size:12px;color:#394250;min-height:34px}
+.refresh-shell .form-text{font-size:11px;color:#738094}
+.refresh-shell .table td,.refresh-shell .table th{white-space:nowrap}
+.refresh-shell .btn{font-size:12px;font-weight:700;border-radius:7px}
+.refresh-shell .btn-danger{background:#ed1c24;border-color:#ed1c24}
+.refresh-shell .alert{font-size:12px}
+.refresh-shell .refresh-empty{min-height:58px;display:grid;place-items:center;text-align:center;padding:12px;background:#f7f8fa;border:1px dashed #c4ccd7;border-radius:8px;font-size:12px;color:#62738a}
+.refresh-scroll{max-height:290px;overflow:auto}
+@media(max-width:1200px){.refresh-shell .refresh-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.refresh-shell{padding:8px}.refresh-shell .rb-tab{padding:8px 10px;white-space:normal;flex:0 0 auto}.refresh-shell .refresh-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:380px){.refresh-shell .refresh-kpis{grid-template-columns:1fr}}
+</style>
+</head>
+{% set approval_username = username | default('Approval', true) %}
+<body class="tren-page">
+<div class="dashboard-layout">
+
+       <!-- SIDEBAR -->
+
+       <aside class="sidebar">
+
+           <div class="sidebar-brand">
+
+               <div class="brand-icon">S</div>
+
+               <div>
+
+                   <strong>SILOG</strong>
+
+                   <small>Pemantauan Anggaran & Approval</small>
+
+               </div>
+
+           </div>
+
+           <p class="sidebar-label">MENU UTAMA</p>
+
+           <nav class="sidebar-nav">
+
+               <a href="{{ url_for('profil_approval') }}"
+
+                  class="nav-item">
+
+                   <i class="bi bi-person-circle"></i>
+
+                   Profil
+
+               </a>
+
+               <a href="{{ url_for('dashboard', tab='overview') }}" class="nav-item" >
+                   <i class="bi bi-grid-1x2"></i> Dashboard Budgetting
+               </a>
+               <a href="{{ url_for('dashboard', tab='reconciliation') }}" class="nav-item">
+                   <i class="bi bi-graph-up"></i> Dashboard Budgetting vs PNL
+               </a>
+               <a href="{{ url_for('budget_detail_approval') }}" class="nav-item">
+                   <i class="bi bi-wallet2"></i> Budget Detail
+               </a>
+               <a href="{{ url_for('manajemen_approval') }}" class="nav-item">
+                   <i class="bi bi-clipboard-check"></i> Manajemen Approval
+               </a>
+
+                          <a href="{{ url_for('refresh_budget') }}" class="nav-item active" aria-current="page">
+                   <i class="bi bi-arrow-repeat"></i> Refresh Data Budget
+               </a>
+           </nav>
+
+           <div class="sidebar-bottom">
+
+               <form action="{{ url_for('logout') }}" method="POST">
+
+                   <button type="submit" class="logout-button">
+
+                       <i class="bi bi-box-arrow-right"></i>
+
+                       Logout
+
+                   </button>
+
+               </form>
+
+           </div>
+
+       </aside>
+
+       <!-- MAIN CONTENT -->
+
+       <main class="main-content">
+
+           <header class="topbar">
+
+               <div class="dropdown">
+
+                   <button type="button"
+
+                           class="user-profile user-dropdown-toggle"
+
+                           data-bs-toggle="dropdown"
+
+                           aria-expanded="false">
+
+                       <div class="user-avatar">
+
+                           <i class="bi bi-person-fill"></i>
+
+                       </div>
+
+                       <div class="user-info">
+
+                           <strong>{{ approval_username | upper }}</strong>
+
+                           <small>Approval Budget</small>
+
+                       </div>
+
+                       <i class="bi bi-chevron-down dropdown-chevron"></i>
+
+                   </button>
+
+                   <div class="dropdown-menu dropdown-menu-end user-dropdown-menu">
+
+                       <div class="dropdown-header">
+
+                           Akun Approval
+
+                       </div>
+
+                       <a href="{{ url_for('profil_approval') }}"
+
+                          class="dropdown-item">
+
+                           <i class="bi bi-person-circle"></i>
+
+                           Profil
+
+                       </a>
+
+                       <div class="dropdown-divider"></div>
+
+                       <form action="{{ url_for('logout') }}" method="POST">
+
+                           <button type="submit"
+
+                                   class="dropdown-item"
+
+                                   style="color:var(--silog-red);font-weight:650;">
+
+                               <i class="bi bi-box-arrow-right"></i>
+
+                               Logout
+
+                           </button>
+
+                       </form>
+
+                   </div>
+
+               </div>
+
+           </header>
+
+           
+<section class="dashboard-content">
+<div class="refresh-shell">
+<div class="refresh-heading"><h1><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Refresh Data Budget</h1>
+<p class="refresh-subtitle">Pembaruan data anggaran dan tren</p></div>
+<nav class="rb-tabs" aria-label="Jenis refresh budget">
+{% for key, label, symbol in [('daily','Refresh Budget Harian','calendar-day'),('snapshot','Refresh Budget Snapshot Bulanan','calendar-month'),('trend','Refresh Data Tren','graph-up')] %}
+<a class="rb-tab {{ 'active' if tab==key else '' }}" href="{{ url_for('refresh_budget',tab=key,year=year) }}" {% if tab==key %}aria-current="page"{% endif %}><i class="bi bi-{{ symbol }}" aria-hidden="true"></i><span>{{ label }}</span></a>
+{% endfor %}
+</nav>
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% for category,message in messages %}<div class="alert alert-{{ category }} mt-3" role="alert">{{ message }}</div>{% endfor %}
+{% endwith %}
+{% if error %}<div class="alert alert-danger mt-3" role="alert">{{ error }}</div>{% endif %}
+{% macro rp(n) %}Rp {{ '{:,.2f}'.format(n).replace(',','_').replace('.',',').replace('_','.') }}{% endmacro %}
+{% macro compact_rp(n) -%}{% if n|abs >= 1000000000 %}Rp{{ "%.2f"|format(n/1000000000)|replace(".",",") }} M{% elif n|abs >= 1000000 %}Rp{{ "%.2f"|format(n/1000000)|replace(".",",") }} Jt{% elif n|abs >= 1000 %}Rp{{ "%.2f"|format(n/1000)|replace(".",",") }} Rb{% else %}{{ rp(n) }}{% endif %}{%- endmacro %}
+{% set labels = [('current_budget','Current Budget'),('consumable_budget','Consumable Budget'),('consumed_budget','Consumed Budget'),('available_amount','Available Amount')] %}
+{% if tab != 'daily' %}
+<div class="tren-placeholder mt-3"><i class="bi bi-hourglass-split"></i><h2>Coming Soon</h2><p>Fitur {{ 'Refresh Budget Snapshot Bulanan' if tab=='snapshot' else 'Refresh Data Tren' }} sedang dipersiapkan.</p></div>
+{% else %}
+<div class="refresh-card">
+<div class="summary-head">
+<div><h2>Posisi Anggaran Saat Ini</h2><p class="muted">Ringkasan posisi anggaran berdasarkan tahun</p></div>
+<form method="GET" action="{{ url_for('refresh_budget') }}" class="summary-year">
+<input type="hidden" name="tab" value="daily"><label for="filterYear">Tahun</label>
+<select id="filterYear" name="year" class="form-select form-select-sm" onchange="this.form.submit()">
+{% for y in years %}<option value="{{ y }}" {% if y==year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select>
+<noscript><button class="btn btn-sm btn-outline-secondary">Tampilkan</button></noscript></form>
+</div>
+{% if summary %}
+<div class="refresh-kpis">
+{% for key,label,icon,desc in [('current_budget','Current Budget','wallet2','Total anggaran'),('consumable_budget','Consumable Budget','file-earmark-check','Anggaran dapat digunakan'),('consumed_budget','Consumed Budget','database','Anggaran terpakai'),('available_amount','Available Amount','wallet','Anggaran tersedia'),('approval_hold','Approval Hold Amount','lock','Anggaran ditahan')] %}
+{% set value = summary.current_budget-summary.consumable_budget if key=='approval_hold' else summary[key] %}
+<div class="rb-kpi"><span class="rb-kpi-label"><i class="bi bi-{{ icon }}" aria-hidden="true"></i> {{ label }}</span><strong title="{{ rp(value) }}" style="color:#111111 !important;">{{ compact_rp(value) }}</strong><small>{{ desc }}</small></div>
+{% endfor %}
+</div>
+<p class="muted">{{ summary.records }} posisi • {{ summary.entities }} Entity • Tahun {{ year }}</p>
+{% else %}<p class="muted">Posisi anggaran belum tersedia.</p>{% endif %}
+{% if last %}<small class="d-block mt-3 text-secondary">Refresh terakhir pada sesi login ini: {{ last.at }} (tahun {{ last.year }})</small>{% endif %}
+</div>
+<div class="refresh-card">
+<h2>1. Upload Data Budget</h2>
+<p class="muted">Upload data anggaran terbaru untuk diproses dan divalidasi. Gunakan workbook lengkap berisi tujuh sheet Entity sesuai format SAP.</p>
+<form method="POST" enctype="multipart/form-data" action="{{ url_for('refresh_budget') }}">
+<input type="hidden" name="action" value="preview"><input type="hidden" name="csrf" value="{{ csrf }}">
+<div class="row g-3">
+<div class="col-md-3"><label class="form-label" for="year">Tahun Anggaran</label><select id="year" name="year" class="form-select" required>{% for y in years %}<option value="{{ y }}" {% if y==year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></div>
+<div class="col-md-4"><label class="form-label" for="cutoff">Tanggal Posisi Data</label><input type="date" id="cutoff" name="cutoff" value="{{ (cutoff or '')[:10] }}" max="{{ today[:10] }}" required class="form-control"><div class="form-text">Pilih sesuai tanggal tarikan data SAP</div></div>
+<div class="col-md-5"><label class="form-label" for="file">File Mentah Budget (.xlsx)</label><input class="form-control" type="file" id="file" name="file" accept=".xlsx" required><div class="form-text">Maks. 20 MB</div></div>
+</div>
+<div class="d-flex justify-content-end mt-3"><button type="submit" class="btn btn-danger" {% if not years %}disabled{% endif %}><i class="bi bi-search"></i> Proses &amp; Preview</button></div>
+</form>
+</div>
+{% if preview %}
+<div class="refresh-card">
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-2"><h2>2. Hasil Validasi &amp; Preview</h2><span class="badge {{ 'text-bg-success' if preview.ready else 'text-bg-danger' }}">{{ 'Validasi berhasil' if preview.ready else 'Refresh diblokir' }}</span></div>
+<p class="muted">{{ filename }} • Tahun {{ year }} • Tanggal posisi data {{ (cutoff or '')[:10] }}</p>
+<div class="row g-2">
+{% for k,label in [('raw','Baris mentah'),('ci','Rincian CI'),('existing','Posisi database'),('matched','Cocok'),('changed','Berubah'),('unchanged','Tidak berubah'),('new','Posisi baru'),('missing','Tidak ditemukan'),('unmapped','Mapping gagal')] %}<div class="col-6 col-md-4 col-xl d-flex"><div class="rb-kpi"><small>{{ label }}</small><strong>{{ preview.counts.get(k,0) }}</strong></div></div>{% endfor %}
+</div>
+{% if preview.errors %}<div class="alert alert-danger mt-3"><strong>{{ preview.errors|length }} masalah ditemukan. Database tidak diperbarui.</strong><ul class="mb-0 refresh-scroll">{% for msg in preview.errors[:50] %}<li>{{ msg }}</li>{% endfor %}{% if preview.errors|length>50 %}<li>Menampilkan 50 masalah pertama.</li>{% endif %}</ul></div>{% endif %}
+{% if preview.notes %}<div class="alert alert-warning mt-3"><strong>Catatan pemeriksaan</strong><ul class="mb-0 refresh-scroll">{% for msg in preview.notes[:50] %}<li>{{ msg }}</li>{% endfor %}{% if preview.notes|length>50 %}<li>Menampilkan 50 catatan pertama.</li>{% endif %}</ul></div>{% endif %}
+<div class="table-responsive mt-3">
+<table class="table table-sm align-middle"><thead><tr><th>Nominal</th><th class="text-end">Database saat ini</th><th class="text-end">{{ 'Setelah refresh' if preview.ready else 'Excel: posisi cocok saja' }}</th>{% if preview.ready %}<th class="text-end">Selisih</th>{% endif %}</tr></thead><tbody>
+{% for k,label in labels %}<tr><td>{{ label }}</td><td class="text-end">{{ rp(preview.before[k]) }}</td><td class="text-end">{{ rp(preview.after[k]) }}</td>{% if preview.ready %}<td class="text-end">{{ rp(preview.after[k]-preview.before[k]) }}</td>{% endif %}</tr>{% endfor %}
+<tr><td>Approval Hold Amount (turunan)</td><td class="text-end">{{ rp(preview.before.current_budget-preview.before.consumable_budget) }}</td><td class="text-end">{{ rp(preview.after.current_budget-preview.after.consumable_budget) }}</td>{% if preview.ready %}<td class="text-end">{{ rp((preview.after.current_budget-preview.after.consumable_budget)-(preview.before.current_budget-preview.before.consumable_budget)) }}</td>{% endif %}</tr>
+</tbody></table></div>
+{% if not preview.ready %}<p class="muted">Total Excel di atas hanya mencakup baris yang berhasil dipasangkan, bukan total anggaran lengkap.</p>{% endif %}
+{% if preview.changes %}
+<details><summary class="fw-semibold">Lihat perubahan per posisi (maks. 50 pertama)</summary><div class="table-responsive refresh-scroll mt-2"><table class="table table-sm"><thead><tr><th>Budget ID / Entity / Biro / CI</th><th>Kolom</th><th class="text-end">Sebelum</th><th class="text-end">Sesudah</th></tr></thead><tbody>
+{% for x in preview.changes[:50] %}{% for k,label in labels %}{% if x.before[k]!=x.after[k] %}<tr><td>{{ x.budget_id }} / {{ x.entity }} / {{ x.biro }} / {{ x.ci }}</td><td>{{ label }}</td><td class="text-end">{{ rp(x.before[k]) }}</td><td class="text-end">{{ rp(x.after[k]) }}</td></tr>{% endif %}{% endfor %}{% endfor %}
+</tbody></table></div></details>
+{% endif %}
+</div>
+<div class="refresh-card">
+<h2>3. Konfirmasi Update Database</h2>
+<p class="muted">Hanya empat kolom nominal pada posisi existing di budget_master yang diperbarui. Identitas dan histori approval tidak dihapus.</p>
+{% if preview.ready and preview_token %}
+<form method="POST" action="{{ url_for('refresh_budget') }}">
+<input type="hidden" name="action" value="confirm"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="preview_token" value="{{ preview_token }}">
+<div class="form-check mb-3"><input id="ack" class="form-check-input" type="checkbox" name="ack" value="yes" required><label for="ack" class="form-check-label">Saya memastikan file merupakan posisi SAP terbaru dan lengkap, seluruh approval SILOG sebelum tanggal posisi data telah tercermin di SAP, dan konvensi tanda '-' adalah nol.</label></div>
+<button type="submit" class="btn btn-danger" {% if not preview.counts.changed %}disabled{% endif %}><i class="bi bi-database-check"></i> Konfirmasi Refresh Budget</button>
+{% if not preview.counts.changed %}<p class="muted mt-2">Tidak ada nominal yang perlu diubah.</p>{% else %}<p class="muted mt-2">Preview berlaku 15 menit. Data divalidasi ulang sebelum update.</p>{% endif %}
+</form>
+{% else %}<button class="btn btn-secondary" disabled>Konfirmasi Refresh Budget</button><p class="muted mt-2">Perbaiki masalah validasi dan upload kembali.</p>{% endif %}
+</div>
+{% else %}
+<div class="refresh-card"><h2>2. Hasil Validasi &amp; Preview</h2><div class="refresh-empty">Hasil validasi akan ditampilkan setelah file diproses.</div></div>
+<div class="refresh-card"><div class="d-flex align-items-center justify-content-between flex-wrap gap-2"><div><h2>3. Konfirmasi Update Database</h2><p class="muted">Update dilakukan setelah seluruh data lolos validasi.</p></div><button type="button" class="btn btn-secondary" disabled>Konfirmasi Refresh Budget</button></div></div>
+{% endif %}
+{% endif %}
+</div>
+</section>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

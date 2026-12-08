@@ -2,8 +2,9 @@ import os
 import hmac
 import hashlib
 import secrets
-import subprocess
-from pathlib import Path
+import threading
+import time
+import refresh_budget_harian as nrm_refresh
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 
@@ -32,9 +33,6 @@ load_dotenv()
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.getenv("FLASK_SECRET_KEY")
-# Lokasi project pipeline refresh budget
-PIPELINE_DIR = Path(r"C:\Users\Lenovo\SILOG Magang\create-data-cleaning")
-REFRESH_SCRIPT = PIPELINE_DIR / "refresh_budget.py"
 
 if not app.config["SECRET_KEY"]:
     raise RuntimeError("FLASK_SECRET_KEY belum diatur di .env")
@@ -8180,79 +8178,127 @@ def export_budget_approval_batch(batch_id):
         return guard
     return _budget_export_file(user_mode=False, batch_id=batch_id)
 
-#Route Baru
-@app.route("/refresh-budget", methods=["POST"])
+# Refresh Data Budget — daily NRM; snapshot and trend remain Coming Soon.
+# Local development: previews expire and are held server-side (not in cookies).
+_REFRESH_PREVIEWS = {}
+_REFRESH_LOCK = threading.Lock()
+_REFRESH_TTL = 15 * 60
+
+def _refresh_preview_store(owner, entry=None, token=None):
+    now = time.monotonic()
+    with _REFRESH_LOCK:
+        for k in list(_REFRESH_PREVIEWS):
+            if _REFRESH_PREVIEWS[k]["expires"] <= now:
+                _REFRESH_PREVIEWS.pop(k, None)
+        if entry is not None:
+            for k in list(_REFRESH_PREVIEWS):
+                if _REFRESH_PREVIEWS[k]["owner"] == owner:
+                    _REFRESH_PREVIEWS.pop(k, None)
+            if len(_REFRESH_PREVIEWS) >= 4:
+                raise nrm_refresh.RefreshError("Terlalu banyak preview aktif. Coba beberapa menit lagi.")
+            token = secrets.token_urlsafe(32)
+            _REFRESH_PREVIEWS[token] = dict(entry, owner=owner, expires=now+_REFRESH_TTL)
+            return token
+        item = _REFRESH_PREVIEWS.get(token)
+        if item is None or item["owner"] != owner:
+            raise nrm_refresh.RefreshError("Preview sudah kedaluwarsa atau tidak ditemukan. Proses ulang file.")
+        return _REFRESH_PREVIEWS.pop(token)
+
+@app.route("/refresh-budget", methods=["GET", "POST"])
 def refresh_budget():
-    # Hanya Approval yang boleh menjalankan refresh
-    if not session.get("user_id"):
-        return jsonify({
-            "success": False,
-            "message": "Silakan login terlebih dahulu."
-        }), 401
-
-    if session.get("role") != "Approval":
-        return jsonify({
-            "success": False,
-            "message": "Anda tidak memiliki akses untuk melakukan refresh data."
-        }), 403
-
-    # Pastikan script pipeline tersedia
-    if not REFRESH_SCRIPT.exists():
-        app.logger.error(
-            "refresh_budget.py tidak ditemukan: %s",
-            REFRESH_SCRIPT
-        )
-
-        return jsonify({
-            "success": False,
-            "message": "File refresh_budget.py tidak ditemukan."
-        }), 500
-
-    try:
-        result = subprocess.run(
-            ["python", str(REFRESH_SCRIPT)],
-            cwd=str(PIPELINE_DIR),
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace"
-        )
-
-        output = result.stdout or ""
-        error_output = result.stderr or ""
-
-        if result.returncode != 0:
-            app.logger.error(
-                "Refresh budget gagal.\nSTDOUT:\n%s\nSTDERR:\n%s",
-                output,
-                error_output
-            )
-
-            return jsonify({
-                "success": False,
-                "message": "Refresh data budget gagal.",
-                "output": output,
-                "error": error_output
-            }), 500
-
-        app.logger.info(
-            "Refresh budget berhasil.\n%s",
-            output
-        )
-
-        return jsonify({
-            "success": True,
-            "message": "Refresh data budget berhasil.",
-            "output": output
-        })
-
-    except Exception as exc:
-        app.logger.exception("Terjadi error saat menjalankan refresh budget.")
-
-        return jsonify({
-            "success": False,
-            "message": f"Terjadi kesalahan: {str(exc)}"
-        }), 500
+    guard = approval_page_guard()
+    if guard is not None:
+        return guard
+    if "refresh_csrf" not in session:
+        session["refresh_csrf"] = secrets.token_urlsafe(32)
+    tab = request.args.get("tab","daily")
+    if tab not in ("daily","snapshot","trend"):
+        tab = "daily"
+    preview, token, error = None, None, None
+    year = request.args.get("year", type=int)
+    cutoff_value = ""
+    filename = ""
+    if request.method == "POST":
+        tab = "daily"
+        if request.content_length is not None and request.content_length > nrm_refresh.MAX_UPLOAD + 1024*1024:
+            flash("File terlalu besar. Maksimum 20 MB.", "danger")
+            return redirect(url_for("refresh_budget"))
+        if not hmac.compare_digest(str(request.form.get("csrf","")), session["refresh_csrf"]):
+            return "Permintaan tidak valid.", 400
+        owner = (str(session["user_id"]),session["refresh_csrf"])
+        action = request.form.get("action")
+        conn = None
+        try:
+            if action == "preview":
+                year = request.form.get("year",type=int)
+                if year is None:
+                    raise nrm_refresh.RefreshError("Pilih tahun anggaran.")
+                cutoff_value = request.form.get("cutoff","")
+                cutoff = nrm_refresh.parse_cutoff(cutoff_value,year)
+                uploaded = request.files.get("file")
+                if not uploaded or not uploaded.filename.lower().endswith(".xlsx"):
+                    raise nrm_refresh.RefreshError("Pilih file .xlsx mentah SAP.")
+                filename = uploaded.filename.rsplit("/",1)[-1].rsplit(chr(92),1)[-1][:200]
+                blob = uploaded.stream.read(nrm_refresh.MAX_UPLOAD+1)
+                conn = get_db_connection()
+                preview = nrm_refresh.prepare(conn,blob,year,cutoff)
+                if preview["ready"]:
+                    token = _refresh_preview_store(owner,dict(blob=blob,year=year,cutoff=cutoff,
+                        fingerprint=preview["fingerprint"],filename=filename))
+            elif action == "confirm":
+                if request.form.get("ack") != "yes":
+                    raise nrm_refresh.RefreshError("Konfirmasi bahwa ekspor SAP terbaru, lengkap, dan seluruh persetujuan sebelumnya sudah tercermin.")
+                item = _refresh_preview_store(owner,token=request.form.get("preview_token"))
+                year = item["year"]
+                previous = session.get("refresh_last",{})
+                if previous.get("year")==year and previous.get("cutoff","")>item["cutoff"].isoformat():
+                    raise nrm_refresh.RefreshError("Cut-off lebih lama dari refresh pada sesi ini.")
+                conn = get_db_connection()
+                # A fresh transaction owns every write; disable autocommit if configured.
+                conn.autocommit = False
+                with conn:
+                    updated = nrm_refresh.apply(conn,item["blob"],year,item["cutoff"],item["fingerprint"])
+                session["refresh_last"] = dict(year=year,cutoff=item["cutoff"].isoformat(),
+                    at=datetime.now(nrm_refresh.JAKARTA).strftime("%d/%m/%Y %H:%M WIB"))
+                flash(f"Refresh berhasil. {updated:,} posisi anggaran diperbarui.", "success")
+                return redirect(url_for("refresh_budget",year=year))
+            else:
+                raise nrm_refresh.RefreshError("Aksi refresh tidak dikenal.")
+        except nrm_refresh.RefreshError as exc:
+            error = str(exc)
+        except Exception:
+            app.logger.exception("Refresh budget gagal.")
+            error = "Proses refresh gagal. Tidak ada pembaruan yang dikonfirmasi. Periksa log server."
+        finally:
+            if conn is not None:
+                conn.close()
+    years, summary = [], None
+    if tab == "daily":
+        conn = None
+        try:
+            conn = get_db_connection()
+            with conn.cursor() as cur:
+                cur.execute("SELECT DISTINCT budget_year FROM public.budget_master WHERE budget_year IS NOT NULL ORDER BY budget_year DESC")
+                years = [r[0] for r in cur.fetchall()]
+                if year not in years:
+                    year = years[0] if years else None
+                if year is not None:
+                    cur.execute("""SELECT COUNT(*),COUNT(DISTINCT entity_id),
+                      COALESCE(SUM(current_budget),0),COALESCE(SUM(consumable_budget),0),
+                      COALESCE(SUM(consumed_budget),0),COALESCE(SUM(available_amount),0)
+                      FROM public.budget_master WHERE budget_year=%s""",(year,))
+                    a = cur.fetchone()
+                    summary = dict(records=a[0],entities=a[1],**dict(zip(nrm_refresh.AMOUNTS,a[2:])))
+        except Exception:
+            app.logger.exception("Gagal membaca ringkasan refresh.")
+            error = error or "Ringkasan data anggaran tidak dapat dimuat."
+        finally:
+            if conn is not None:
+                conn.close()
+    return render_template("refresh_budget.html",username=session.get("username",""),tab=tab,
+        years=years,year=year,summary=summary,preview=preview,preview_token=token,error=error,
+        filename=filename,cutoff=cutoff_value,csrf=session["refresh_csrf"],
+        last=session.get("refresh_last"),today=datetime.now(nrm_refresh.JAKARTA).strftime("%Y-%m-%dT%H:%M"))
 
 
 # menjalankan aplikasi flask lokal
