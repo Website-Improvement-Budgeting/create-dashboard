@@ -2666,6 +2666,91 @@ def get_budget_movement(year, entity_id="all", biro_id="all", scope="all", fc="a
         if conn is not None: conn.close()
 
 
+def get_budget_pnl_comparison(year, entity_id='all', biro_id='all', ci='all'):
+    """Read-only source preview. Comparison requires an explicitly verified NRM cut-off."""
+    from zoneinfo import ZoneInfo
+    from collections import defaultdict
+    now = datetime.now(ZoneInfo('Asia/Jakarta'))
+    cutoff = os.getenv('SILOG_NRM_CUTOFF', '').strip()
+    closed = 12 if year < now.year else now.month - 1 if year == now.year else 0
+    verified = cutoff in [f'{year}-{m:02d}' for m in range(1, closed+1)]
+    end = int(cutoff[-2:]) if verified else closed
+    result = dict(nrm=None, pnl=None, gap=None, pct=None, absolute=None, rows=[], entities=[], cis=[],
+                  comparable=False, period=None, note='', missing=0, error=False)
+    conn = None
+    try:
+        conn = get_db_connection()
+        with conn.cursor() as cur:
+            cur.execute('''SELECT bm.entity_id, bm.commitment_item_id, ue.unit_entity,
+                ci.commitment_item_code, COUNT(*), COUNT(bm.consumed_budget), SUM(bm.consumed_budget)
+                FROM public.budget_master bm
+                LEFT JOIN public.unit_entity ue ON ue.entity_id=bm.entity_id
+                LEFT JOIN public.commitment_item ci ON ci.commitment_item_id=bm.commitment_item_id
+                WHERE bm.budget_year=%s AND (%s='all' OR bm.entity_id::text=%s)
+                AND (%s='all' OR bm.biro_id::text=%s) AND (%s='all' OR bm.commitment_item_id::text=%s)
+                GROUP BY bm.entity_id,bm.commitment_item_id,ue.unit_entity,ci.commitment_item_code''',
+                (year,entity_id,entity_id,biro_id,biro_id,ci,ci))
+            nrm = {(e,c):(name,code, val if count==valid else None) for e,c,name,code,count,valid,val in cur.fetchall()}
+            if nrm and all(v[2] is not None for v in nrm.values()):
+                result['nrm'] = sum(v[2] for v in nrm.values())
+            if biro_id != 'all':
+                result['note']='PNL belum memiliki dimensi Biro. Hanya nominal NRM untuk Biro terpilih ditampilkan.'
+                result['rows']=[dict(entity=v[0],ci=v[1],nrm=v[2],pnl=None,gap=None,pct=None) for v in nrm.values()]
+                return result
+            cur.execute('''WITH import_months AS (
+                SELECT DISTINCT fiscal_year,month,trend_import_id FROM public.budget_trend_monthly WHERE fiscal_year=%s
+                UNION SELECT fiscal_year,month,trend_import_id FROM public.budget_trend_active_period WHERE fiscal_year=%s
+            ), candidates AS (
+                SELECT im.*, ROW_NUMBER() OVER(PARTITION BY im.fiscal_year,im.month
+                  ORDER BY (ap.trend_import_id IS NOT NULL) DESC,ti.version_number DESC,ti.uploaded_at DESC,ti.trend_import_id DESC) rn
+                FROM import_months im JOIN public.budget_trend_import ti ON ti.trend_import_id=im.trend_import_id AND ti.fiscal_year=im.fiscal_year
+                LEFT JOIN public.budget_trend_active_period ap ON ap.fiscal_year=im.fiscal_year AND ap.month=im.month AND ap.trend_import_id=im.trend_import_id
+                WHERE (ti.status='ACTIVE' OR (ti.status='ARCHIVED' AND ap.trend_import_id IS NOT NULL))
+                  AND ti.update_type IN ('BOTH','REALIZATION') AND (ti.update_scope='FULL_YEAR' OR ti.reporting_month=im.month)
+                  AND im.month BETWEEN 1 AND %s
+            ) SELECT c.month,tm.entity_id,tm.commitment_item_id,ue.unit_entity,ci.commitment_item_code,
+                COUNT(*),COUNT(tm.realization_amount),SUM(tm.realization_amount)
+                FROM candidates c JOIN public.budget_trend_monthly tm ON tm.trend_import_id=c.trend_import_id AND tm.fiscal_year=c.fiscal_year AND tm.month=c.month
+                LEFT JOIN public.unit_entity ue ON ue.entity_id=tm.entity_id
+                LEFT JOIN public.commitment_item ci ON ci.commitment_item_id=tm.commitment_item_id
+                WHERE c.rn=1 AND (%s='all' OR tm.entity_id::text=%s) AND (%s='all' OR tm.commitment_item_id::text=%s)
+                GROUP BY c.month,tm.entity_id,tm.commitment_item_id,ue.unit_entity,ci.commitment_item_code''',
+                (year,year,end,entity_id,entity_id,ci,ci))
+            monthly=defaultdict(dict); labels={}
+            for m,e,c,name,code,count,valid,val in cur.fetchall():
+                monthly[e,c][m]=val if count==valid else None
+                labels[e,c]=(name,code)
+        months=set(range(1,end+1))
+        pnl={k:sum(v.values()) if set(v)==months and all(x is not None for x in v.values()) else None for k,v in monthly.items()}
+        if pnl and all(v is not None for v in pnl.values()): result['pnl']=sum(pnl.values())
+        result['period']=f'Jan–{end:02d}/{year}' if end else None
+        keys=set(nrm)|set(pnl)
+        result['missing']=sum(k not in nrm or nrm[k][2] is None or pnl.get(k) is None or None in k for k in keys)
+        result['comparable']=bool(keys and verified and not result['missing'])
+        result['note']=('Cut-off NRM belum terverifikasi. Nominal sumber ditampilkan terpisah; selisih belum dihitung.' if not verified else
+                        'Data pasangan Entity + CI belum lengkap; selisih ditahan.' if result['missing'] else
+                        'Tidak ada data pada cakupan ini.' if not keys else f'Cut-off terkonfirmasi: {cutoff}.')
+        for k in sorted(keys,key=str):
+            name,code,n=nrm.get(k,(*labels.get(k,(None,None)),None)); p=pnl.get(k)
+            g=n-p if result['comparable'] else None
+            result['rows'].append(dict(entity=name or 'Tidak teridentifikasi',ci=code or 'Tidak teridentifikasi',nrm=n,pnl=p,gap=g,pct=g*100/abs(p) if g is not None and p else None))
+        if result['comparable']:
+            g=result['nrm']-result['pnl']; result.update(gap=g,pct=g*100/abs(result['pnl']) if result['pnl'] else None,absolute=sum(abs(r['gap']) for r in result['rows']))
+        for field,out in [('entity','entities'),('ci','cis')]:
+            groups=defaultdict(list)
+            for r in result['rows']: groups[r[field]].append(r)
+            for label,rs in groups.items():
+                def total(k): return sum(r[k] for r in rs) if all(r[k] is not None for r in rs) else None
+                result[out].append(dict(label=label,nrm=total('nrm'),pnl=total('pnl'),gap=total('gap')))
+            result[out].sort(key=lambda r:(-abs(r['gap']) if r['gap'] is not None else 0,r['label']))
+        return result
+    except psycopg2.Error:
+        app.logger.exception('Gagal membaca sumber Budgetting vs PNL')
+        return dict(nrm=None,pnl=None,gap=None,pct=None,absolute=None,rows=[],entities=[],cis=[],comparable=False,period=None,note='Data sumber gagal dimuat.',missing=0,error=True)
+    finally:
+        if conn is not None: conn.close()
+
+
 # halaman dashboard berdasarkan role
 @app.route("/dashboard")
 def dashboard():
@@ -2797,8 +2882,7 @@ def dashboard():
             if active_tab not in ("overview", "performance", "realization", "risk", "approval", "movement", "planning", "reconciliation"):
                 active_tab = "overview"
 
-            # Dashboard Budgetting & Tren: halaman terpisah, masih Coming Soon.
-            # Gunakan filter master yang sudah divalidasi tanpa query analisis.
+            # Budgetting vs PNL; alias planning/realization dipertahankan untuk menu lama.
             if active_tab in ("planning", "realization", "reconciliation"):
                 return render_template(
                     "dashboard_budget_tren.html",
@@ -2811,7 +2895,8 @@ def dashboard():
                     selected_entity=selected_entity,
                     selected_biro=selected_biro,
                     selected_ci=selected_ci,
-                    active_tab=active_tab
+                    active_tab="reconciliation",
+                    comparison=get_budget_pnl_comparison(selected_year, selected_entity, selected_biro, selected_ci)
                 )
 
             # Ambil data dashboard Approval
