@@ -8184,16 +8184,18 @@ _REFRESH_PREVIEWS = {}
 _REFRESH_LOCK = threading.Lock()
 _REFRESH_TTL = 15 * 60
 
-def _refresh_preview_store(owner, entry=None, token=None):
+def _refresh_preview_store(owner, entry=None, token=None, invalidate=False):
     now = time.monotonic()
     with _REFRESH_LOCK:
         for k in list(_REFRESH_PREVIEWS):
             if _REFRESH_PREVIEWS[k]["expires"] <= now:
                 _REFRESH_PREVIEWS.pop(k, None)
-        if entry is not None:
+        if invalidate or entry is not None:
             for k in list(_REFRESH_PREVIEWS):
                 if _REFRESH_PREVIEWS[k]["owner"] == owner:
                     _REFRESH_PREVIEWS.pop(k, None)
+            if invalidate:
+                return None
             if len(_REFRESH_PREVIEWS) >= 4:
                 raise nrm_refresh.RefreshError("Terlalu banyak preview aktif. Coba beberapa menit lagi.")
             token = secrets.token_urlsafe(32)
@@ -8228,8 +8230,12 @@ def refresh_budget():
         owner = (str(session["user_id"]),session["refresh_csrf"])
         action = request.form.get("action")
         conn = None
+        committed = False
+        commit_started = False
         try:
             if action == "preview":
+                # A new preview invalidates any older confirmation, even on validation failure.
+                _refresh_preview_store(owner,invalidate=True)
                 year = request.form.get("year",type=int)
                 if year is None:
                     raise nrm_refresh.RefreshError("Pilih tahun anggaran.")
@@ -8242,12 +8248,15 @@ def refresh_budget():
                 blob = uploaded.stream.read(nrm_refresh.MAX_UPLOAD+1)
                 conn = get_db_connection()
                 preview = nrm_refresh.prepare(conn,blob,year,cutoff)
-                if preview["ready"]:
+                conn.rollback()  # End the read transaction before storing preview.
+                if preview["ready"] and preview["counts"]["changed"]:
                     token = _refresh_preview_store(owner,dict(blob=blob,year=year,cutoff=cutoff,
-                        fingerprint=preview["fingerprint"],filename=filename))
+                        fingerprint=preview["fingerprint"],filename=filename,
+                        partial=preview["partial"],counts=preview["counts"],
+                        warning_counts={g["kind"]:g["count"] for g in preview["groups"] if g["severity"]=="warn"}))
             elif action == "confirm":
                 if request.form.get("ack") != "yes":
-                    raise nrm_refresh.RefreshError("Konfirmasi bahwa ekspor SAP terbaru, lengkap, dan seluruh persetujuan sebelumnya sudah tercermin.")
+                    raise nrm_refresh.RefreshError("Konfirmasi bahwa data SAP terbaru, approval sebelumnya tercermin, dan posisi yang dikecualikan tetap menggunakan data lama.")
                 item = _refresh_preview_store(owner,token=request.form.get("preview_token"))
                 year = item["year"]
                 previous = session.get("refresh_last",{})
@@ -8255,23 +8264,49 @@ def refresh_budget():
                     raise nrm_refresh.RefreshError("Cut-off lebih lama dari refresh pada sesi ini.")
                 conn = get_db_connection()
                 # A fresh transaction owns every write; disable autocommit if configured.
-                conn.autocommit = False
+                conn.set_session(isolation_level="READ COMMITTED", readonly=False, autocommit=False)
                 with conn:
                     updated = nrm_refresh.apply(conn,item["blob"],year,item["cutoff"],item["fingerprint"])
+                    commit_started = True
+                committed = True
                 session["refresh_last"] = dict(year=year,cutoff=item["cutoff"].isoformat(),
-                    at=datetime.now(nrm_refresh.JAKARTA).strftime("%d/%m/%Y %H:%M WIB"))
-                flash(f"Refresh berhasil. {updated:,} posisi anggaran diperbarui.", "success")
+                    at=datetime.now(nrm_refresh.JAKARTA).strftime("%d/%m/%Y %H:%M WIB"),
+                    updated=updated,partial=item["partial"])
+                app.logger.info("Refresh budget user=%s year=%s cutoff=%s updated=%s partial=%s counts=%s warnings=%s",
+                                owner[0],year,item["cutoff"].isoformat(),updated,item["partial"],item["counts"],item["warning_counts"])
+                if item["partial"]:
+                    flash(f"Refresh berhasil sebagian. {updated:,} posisi anggaran diperbarui; posisi lain tetap menggunakan data sebelumnya.", "warning")
+                else:
+                    flash(f"Refresh berhasil. {updated:,} posisi anggaran diperbarui.", "success")
                 return redirect(url_for("refresh_budget",year=year))
             else:
                 raise nrm_refresh.RefreshError("Aksi refresh tidak dikenal.")
         except nrm_refresh.RefreshError as exc:
             error = str(exc)
+        except psycopg2.errors.LockNotAvailable:
+            app.logger.exception("Refresh budget gagal memperoleh lock.")
+            error = "Database sedang digunakan transaksi lain. Proses ulang preview setelah transaksi tersebut selesai."
+        except psycopg2.errors.QueryCanceled:
+            app.logger.exception("Refresh budget dibatalkan atau melewati batas waktu statement.")
+            error = ("Status commit belum terkonfirmasi. Periksa database sebelum mencoba ulang."
+                     if commit_started else "Proses refresh dibatalkan atau melewati batas waktu. Proses ulang preview.")
         except Exception:
             app.logger.exception("Refresh budget gagal.")
-            error = "Proses refresh gagal. Tidak ada pembaruan yang dikonfirmasi. Periksa log server."
+            if committed:
+                error = "Database telah diperbarui, tetapi respons akhir gagal. Periksa ringkasan sebelum mencoba ulang."
+            elif commit_started:
+                error = "Status commit belum terkonfirmasi. Periksa database sebelum mencoba ulang."
+            else:
+                error = "Proses refresh gagal sebelum commit. Periksa log server."
         finally:
             if conn is not None:
-                conn.close()
+                try:
+                    if not committed and not conn.closed:
+                        conn.rollback()
+                except Exception:
+                    app.logger.exception("Rollback refresh gagal; koneksi akan ditutup.")
+                finally:
+                    conn.close()
     years, summary = [], None
     if tab == "daily":
         conn = None

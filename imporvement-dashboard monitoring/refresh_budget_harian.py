@@ -1,5 +1,5 @@
 """SILOG daily NRM refresh. No writes on import or preview.
-Only existing budget_master rows are updated; exceptions block the entire refresh.
+Only valid, matched existing budget_master rows are updated; excluded rows retain old values.
 """
 from collections import Counter
 from datetime import datetime, timezone
@@ -18,6 +18,40 @@ KEYS = ("budget_year", "entity_id", "biro_id", "funds_center_id", "commitment_it
 MAX_UPLOAD = 20 * 1024 * 1024
 MAX_ROWS = 200000
 ZERO = Decimal("0.00")
+DETAIL_LIMIT = 50
+# Structural, mathematical, duplicate and approval errors are blocking.
+# Negative nominal, unresolved mapping, new or absent positions are warnings.
+FINDING_TYPES = {
+    "over_current": ("Consumable Budget melebihi Current Budget", "block"),
+    "inconsistent": ("Available Amount tidak konsisten", "block"),
+    "invalid": ("Format data tidak valid", "block"),
+    "duplicate": ("Duplikasi posisi anggaran", "block"),
+    "approval": ("Konflik dengan approval / realokasi", "block"),
+    "empty": ("Tidak ada posisi valid untuk diperbarui", "block"),
+    "negative": ("Nominal Negatif", "warn"),
+    "mapping": ("Mapping Tidak Lengkap", "warn"),
+    "new": ("Posisi Anggaran Baru", "warn"),
+    "missing": ("Posisi Database Tidak Tercakup", "warn"),
+    "sheets": ("Sheet Entity tidak disertakan", "warn"),
+}
+
+def finding(kind, message, row=None, **extra):
+    row = row or {}
+    return dict(kind=kind, message=message,
+                entity=row.get("entity"), line=row.get("line"),
+                biro=row.get("biro"), fc=row.get("fc"), ci=row.get("ci"),
+                budget_id=row.get("budget_id"), **extra)
+
+def summarize_findings(findings):
+    groups = []
+    for kind, (title, severity) in FINDING_TYPES.items():
+        items = [x for x in findings if x["kind"] == kind]
+        if items:
+            groups.append(dict(kind=kind,title=title,severity=severity,
+                               count=len(items),details=items[:DETAIL_LIMIT],
+                               truncated=len(items)>DETAIL_LIMIT))
+    return groups
+
 
 class RefreshError(ValueError):
     pass
@@ -92,8 +126,8 @@ def read_excel(blob):
         raise RefreshError("File bukan workbook .xlsx yang valid.") from e
     rows, issues, notes = [], [], []
     counters = Counter()
-    def issue(sheet, row, msg):
-        issues.append(f"{sheet} baris {row}: {msg}")
+    def issue(sheet, row, msg, kind="invalid", **identity):
+        issues.append(finding(kind,msg,dict(entity=sheet,line=row,**identity)))
     try:
         sheets = {}
         for ws in wb.worksheets:
@@ -101,15 +135,26 @@ def read_excel(blob):
             if name in sheets:
                 raise RefreshError("Nama sheet Entity duplikat.")
             sheets[name] = ws
-        if set(sheets) != set(ENTITIES):
-            raise RefreshError("Workbook harus berisi tepat tujuh sheet Entity SILOG. Kurang: " +
-                               ", ".join(sorted(set(ENTITIES)-set(sheets))) +
-                               "; tambahan: " + ", ".join(sorted(set(sheets)-set(ENTITIES))))
+        unknown = set(sheets)-set(ENTITIES)
+        if unknown or not sheets:
+            raise RefreshError("Nama sheet tidak sesuai Entity SILOG: " + ", ".join(sorted(unknown)))
         for name in ENTITIES:
+            if name not in sheets:
+                issues.append(finding("sheets","Sheet tidak diunggah. Anggaran existing tetap.",dict(entity=name)))
+                continue
             ws = sheets[name]
-            if ws.max_row > MAX_ROWS or ws.max_column > 9:
+            if ((ws.max_row is not None and ws.max_row > MAX_ROWS)
+                    or (ws.max_column is not None and ws.max_column > 9)):
                 raise RefreshError(f"{name}: dimensi sheet tidak sesuai format 8–9 kolom.")
-            it = ws.iter_rows(min_col=1,max_col=9,values_only=True)
+            # Stream actual rows even when the XLSX dimension is absent or understated.
+            # Do not force an unbounded pre-scan or silently truncate extra columns.
+            ws.reset_dimensions()
+            def bounded_rows():
+                for index, values in enumerate(ws.iter_rows(values_only=True), 1):
+                    if index > MAX_ROWS or len(values) > 9:
+                        raise RefreshError(f"{name}: dimensi sheet tidak sesuai format 8–9 kolom.")
+                    yield tuple(values) + (None,) * (9-len(values))
+            it = bounded_rows()
             h = next(it, ())
             next(it, ())
             expected = ("FUNDS CENTER/COMMITMENT ITEM","CONSUMABLE BUDGET","CONSUMED BUDGET","AVAILABLE AMOUNT","CURRENT BUDGET","COMMITMENT/ACTUALS")
@@ -147,12 +192,18 @@ def read_excel(blob):
                     values = dict(zip(AMOUNTS, (money(r[i]) for i in (6,3,4,5))))
                     if any(isinstance(r[i],str) and r[i].strip()=="-" for i in (6,3,4,5)):
                         counters["dash_rows"] += 1
-                    if min(values.values()) < ZERO:
-                        raise RefreshError("Nominal negatif; perlu keputusan bisnis, tidak diubah menjadi nol.")
+                    # The hard business check takes precedence, even on a negative row.
                     if values["consumable_budget"] > values["current_budget"]:
-                        raise RefreshError("Consumable melebihi Current Budget.")
-                    if values["available_amount"] != values["consumable_budget"] - values["consumed_budget"]:
-                        raise RefreshError("Available tidak sama dengan Consumable - Consumed.")
+                        issue(name,n,"Consumable melebihi Current Budget: " +
+                              f"{values['consumable_budget']:,.2f} > {values['current_budget']:,.2f}.",
+                              "over_current",biro=b,fc=fc,ci=c)
+                        continue
+                    negative = min(values.values()) < ZERO
+                    # A negative row is excluded, never written to the database.
+                    if not negative and values["available_amount"] != values["consumable_budget"] - values["consumed_budget"]:
+                        issue(name,n,"Available tidak sama dengan Consumable - Consumed.",
+                              "inconsistent",biro=b,fc=fc,ci=c)
+                        continue
                     if r[8] is not None and str(r[8]).strip():
                         try:
                             if money(r[8]) != values["current_budget"]-values["consumable_budget"]:
@@ -160,13 +211,13 @@ def read_excel(blob):
                         except RefreshError:
                             notes.append(f"{name} baris {n}: SISA tidak terbaca (kolom pendukung).")
                 except RefreshError as exc:
-                    issue(name,n,f"CI {c}: {exc}")
+                    issue(name,n,str(exc),biro=b,fc=fc,ci=c)
                     continue
-                rows.append(dict(entity=name,biro=b,fc=fc,ci=c,line=n,**values))
+                rows.append(dict(entity=name,biro=b,fc=fc,ci=c,line=n,excluded_negative=negative,**values))
         if not rows:
-            issues.append("Tidak ada rincian anggaran valid.")
+            issues.append(finding("empty","Tidak ada rincian anggaran yang dapat diperiksa."))
         if counters["dash_rows"]:
-            notes.append(f"{counters['dash_rows']} rincian memiliki tanda '-' yang diperlakukan sebagai nol; pastikan sesuai konvensi SAP.")
+            notes.append(f"{counters['dash_rows']} rincian memiliki tanda '-' yang diperlakukan sebagai 0.")
         return rows,issues,notes,dict(counters)
     finally:
         wb.close()
@@ -203,64 +254,95 @@ def budget_key(r):
 
 def compare(rows,issues,notes,counts,master,year):
     ents,biros,fcs,cis,ranges,old=master
-    errors=list(issues)
+    findings=list(issues)
     old_by={}
     for r in old:
         key=budget_key(r)
         if key in old_by:
-            errors.append(f"Business key duplikat pada database: Budget ID {old_by[key]['budget_id']} dan {r['budget_id']}.")
+            findings.append(finding("duplicate",f"Business key database duplikat: Budget ID {old_by[key]['budget_id']} dan {r['budget_id']}.",r))
         old_by[key]=r
     mapped={}
-    new_count=0
-    unmapped=0
+    seen_keys=set()
+    seen_raw=set()
+    excluded_existing=set()
+    unmapped=new_count=negative_count=0
     for r in rows:
+        raw=(r["entity"],r["biro"],r["fc"],r["ci"])
+        if raw in seen_raw:
+            findings.append(finding("duplicate","Posisi yang sama muncul lebih dari sekali di Excel.",r))
+            continue
+        seen_raw.add(raw)
         e=ents.get(r["entity"])
         b=biros.get((e,r["biro"]))
         f=fcs.get(r["fc"]) if r["fc"] else None
         c=cis.get(r["ci"])
+        ci_ambiguous=False
         if c is None:
             candidates={t for lo,hi,t in ranges if lo<=int(r["ci"])<=hi}
             if len(candidates)==1:
                 c=next(iter(candidates))
             elif len(candidates)>1:
-                errors.append(f"{r['entity']} baris {r['line']}: mapping CI ambigu.")
-        if e is None or b is None or c is None or (r["fc"] and f is None):
+                ci_ambiguous=True
+        missing_fields=[]
+        if e is None: missing_fields.append("Entity tidak ditemukan")
+        elif b is None: missing_fields.append("Biro tidak ditemukan pada Entity ini")
+        if r["fc"] and f is None: missing_fields.append("Funds Center tidak ditemukan")
+        if c is None: missing_fields.append("Mapping CI ambigu" if ci_ambiguous else "Commitment Item tidak ditemukan")
+        negative=r.get("excluded_negative",False)
+        if negative:
+            negative_count+=1
+            fields=", ".join(col.replace("_"," ").title() for col in AMOUNTS if r[col]<ZERO)
+            findings.append(finding("negative",f"{fields} bernilai negatif. Baris dikecualikan.",r))
+        if missing_fields:
             unmapped+=1
-            errors.append(f"{r['entity']} baris {r['line']}: mapping tidak lengkap (Biro {r['biro']}, FC {r['fc'] or '-'}, CI {r['ci']}).")
+            findings.append(finding("mapping",". ".join(missing_fields)+". Baris dikecualikan.",r))
             continue
         key=(year,e,b,f,c,"FC_CI" if r["fc"] else "CI_ONLY")
-        if key in mapped:
-            errors.append(f"{r['entity']} baris {r['line']}: business key duplikat setelah mapping.")
+        if key in seen_keys:
+            findings.append(finding("duplicate","Business key duplikat setelah mapping.",r))
             continue
-        mapped[key]=r
+        seen_keys.add(key)
         if key not in old_by:
             new_count+=1
-            errors.append(f"{r['entity']} baris {r['line']}: pos anggaran belum ada di budget_master.")
-    missing=set(old_by)-set(mapped)
-    if missing:
-        errors.append(f"{len(missing)} posisi database tidak ditemukan dalam data valid Excel. Contoh ID: "+
-                      ", ".join(str(old_by[k]["budget_id"]) for k in sorted(missing,key=str)[:10]))
-    if not old:
-        errors.append("Tahun anggaran belum memiliki posisi existing.")
-    changes=[]
-    matched=0
-    for key,r in mapped.items():
-        old_r=old_by.get(key)
-        if not old_r:
+            findings.append(finding("new","Kombinasi posisi anggaran belum ada di budget_master. Tidak dibuat otomatis.",r))
             continue
-        matched+=1
+        if negative:
+            excluded_existing.add(key)
+            continue
+        mapped[key]=r
+    # Known negative positions are covered, but excluded. Missing means no
+    # identifiable input row for an existing DB key, not a request to delete it.
+    missing=set(old_by)-set(mapped)-excluded_existing
+    for key in sorted(missing,key=str):
+        entry=old_by[key]
+        findings.append(finding("missing","Posisi tidak tercakup. Nilai database dipertahankan.",entry))
+    if not old or not mapped:
+        findings.append(finding("empty","Tidak ada posisi existing yang valid dan cocok. Tidak ada data yang dapat dipublikasikan."))
+    changes=[]
+    matched=len(mapped)
+    for key,r in mapped.items():
+        old_r=old_by[key]
         before={col:Decimal(str(old_r[col])) for col in AMOUNTS}
         after={col:r[col] for col in AMOUNTS}
         if before!=after:
             changes.append(dict(budget_id=old_r["budget_id"],key=key,before=before,after=after,
                                 entity=r["entity"],biro=r["biro"],ci=r["ci"]))
     totals_before={c:sum((Decimal(str(r[c])) for r in old),ZERO) for c in AMOUNTS}
-    # Only comparable matched rows; cannot claim totals for incomplete workbook.
-    totals_after={c:sum((r[c] for k,r in mapped.items() if k in old_by),ZERO) for c in AMOUNTS}
-    full = not errors and len(old)==matched
-    return dict(ready=full,errors=errors,notes=notes,counts=dict(counts,existing=len(old),matched=matched,
-                changed=len(changes),unchanged=matched-len(changes),new=new_count,missing=len(missing),unmapped=unmapped),
+    # Projected totals include unchanged and excluded existing rows.
+    totals_after={c:sum((mapped[k][c] if k in mapped else Decimal(str(r[c]))
+                         for k,r in old_by.items()),ZERO) for c in AMOUNTS}
+    result=dict(findings=findings,notes=notes,counts=dict(counts,existing=len(old),matched=matched,
+                changed=len(changes),unchanged=matched-len(changes),new=new_count,missing=len(missing),
+                unmapped=unmapped,negative=negative_count,excluded_existing=len(excluded_existing)),
                 before=totals_before,after=totals_after,changes=changes)
+    return finalize(result)
+
+def finalize(result):
+    result["groups"]=summarize_findings(result["findings"])
+    result["errors"]=[x["message"] for x in result["findings"] if FINDING_TYPES[x["kind"]][1]=="block"]
+    result["partial"]=any(g["severity"]=="warn" for g in result["groups"])
+    result["ready"]=not result["errors"] and result["counts"]["matched"]>0
+    return result
 
 def fingerprint(result):
     """Detect changed preview, including identities and values."""
@@ -273,6 +355,8 @@ def prepare(conn,blob,year,cutoff,lock=False):
         if lock:
             # Conflicts with approval's SELECT FOR UPDATE and any writes; ordinary reads allowed.
             cur.execute("SET LOCAL lock_timeout = '10s'")
+            cur.execute("SET LOCAL statement_timeout = '120s'")
+            cur.execute("SET LOCAL idle_in_transaction_session_timeout = '60s'")
             cur.execute("LOCK TABLE public.budget_master IN EXCLUSIVE MODE")
             cur.execute("LOCK TABLE public.unit_entity,public.biro,public.funds_center,public.commitment_item,public.master_ci IN SHARE MODE")
         master=load_master(cur,year)
@@ -285,22 +369,39 @@ def prepare(conn,blob,year,cutoff,lock=False):
               AND ad.decision_date>=%s""",(year,cutoff))
         late=cur.fetchone()[0]
         if late:
-            result["errors"].append(f"{late} keputusan approval pada/setelah batas posisi data. Karena jam penarikan tidak diketahui, refresh tanggal yang sama diblokir; gunakan data SAP terverifikasi dengan tanggal posisi yang lebih baru.")
-            result["ready"]=False
-        result["fingerprint"]=sha256(repr((tuple(sorted(m.items(),key=str) for m in master[:4]), sorted(master[4]), master[5], result["changes"], late)).encode()).hexdigest()
+            result["findings"].append(finding("approval",f"{late} keputusan approval pada/setelah batas posisi data. Karena jam penarikan tidak diketahui, refresh tanggal yang sama diblokir. Gunakan data SAP terverifikasi dengan tanggal posisi yang lebih baru."))
+            finalize(result)
+        result["fingerprint"]=sha256(repr((tuple(sorted(m.items(),key=str) for m in master[:4]), sorted(master[4]), master[5], result["changes"], result["findings"], sha256(blob).hexdigest(), late)).encode()).hexdigest()
         return result
 
 def apply(conn,blob,year,cutoff,expected):
     """Caller must use transaction and commit only after success."""
+    if conn.autocommit:
+        raise RefreshError("Bulk refresh memerlukan transaksi database aktif.")
     result=prepare(conn,blob,year,cutoff,lock=True)
     if not result["ready"] or fingerprint(result)!=expected:
         raise RefreshError("Data database/mapping berubah atau validasi gagal. Proses ulang file sebelum konfirmasi.")
+    changes = result["changes"]
+    if not changes:
+        return 0
+    ids = [row["budget_id"] for row in changes]
+    if len(set(ids)) != len(ids):
+        raise RefreshError("Budget ID duplikat. Seluruh update dibatalkan.")
+    # One set-based UPDATE, with bound arrays and exact Decimal amounts.
+    # No commit here: the caller owns the transaction, including all locks.
+    arrays = tuple([row["after"][col] for row in changes] for col in AMOUNTS)
     with conn.cursor() as cur:
-        for row in result["changes"]:
-            cur.execute("""UPDATE public.budget_master
-                SET current_budget=%s,consumable_budget=%s,consumed_budget=%s,available_amount=%s
-                WHERE budget_id=%s AND budget_year=%s""",
-                tuple(row["after"][c] for c in AMOUNTS)+(row["budget_id"],year))
-            if cur.rowcount != 1:
-                raise RefreshError("Posisi anggaran berubah. Seluruh update dibatalkan.")
-    return len(result["changes"])
+        cur.execute("""UPDATE public.budget_master AS bm
+            SET current_budget = v.current_budget,
+                consumable_budget = v.consumable_budget,
+                consumed_budget = v.consumed_budget,
+                available_amount = v.available_amount
+            FROM unnest(%s::bigint[], %s::numeric[], %s::numeric[],
+                        %s::numeric[], %s::numeric[])
+                AS v(budget_id,current_budget,consumable_budget,consumed_budget,available_amount)
+            WHERE bm.budget_id = v.budget_id AND bm.budget_year = %s
+            RETURNING bm.budget_id""", (ids, *arrays, year))
+        updated_ids = [row[0] for row in cur.fetchall()]
+        if Counter(updated_ids) != Counter(ids):
+            raise RefreshError("Posisi anggaran berubah. Seluruh update dibatalkan.")
+    return len(updated_ids)
