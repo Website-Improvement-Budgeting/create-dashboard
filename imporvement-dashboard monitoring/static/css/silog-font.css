@@ -1,0 +1,5 @@
+/* Font seragam SILOG: Inter. Hanya mengubah jenis huruf, tidak mengubah ukuran atau tata letak. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+:root{--silog-font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--bs-body-font-family:var(--silog-font)}
+html body,html body button,html body input,html body select,html body textarea,
+html body table,html body .btn,html body .form-control,html body .form-select{font-family:var(--silog-font)!important}

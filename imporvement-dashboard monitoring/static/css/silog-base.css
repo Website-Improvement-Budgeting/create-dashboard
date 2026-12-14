@@ -1,0 +1,428 @@
+/* Dasar tampilan SILOG untuk semua halaman: font Inter dan logo sidebar.
+   Hanya tampilan; ukuran, warna, dan tata letak bawaan tidak diubah. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+:root{--silog-font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--bs-body-font-family:var(--silog-font)}
+html body,html body button,html body input,html body select,html body textarea,
+html body table,html body .btn,html body .form-control,html body .form-select{font-family:var(--silog-font)!important}
+
+/* Logo SILOG di kotak merah sidebar (menggantikan huruf S) */
+.brand-icon img{width:66%;height:66%;object-fit:contain;display:block}
+
+/* Sidebar merah dengan watermark logo, senada dengan halaman login */
+html body .sidebar{
+  background:url("../images/login-pattern.png") 0 0/160px 160px repeat,#ed1c24!important;
+  border:0!important;
+}
+html body .sidebar .brand-icon{background:#fff!important}
+html body .sidebar .brand-icon img{content:url("../images/logo-silog.png")}
+html body .sidebar-brand strong{color:#fff!important}
+html body .sidebar-brand small{color:rgba(255,255,255,.8)!important}
+html body .sidebar-label{color:rgba(255,255,255,.7)!important}
+html body .sidebar .nav-item{color:rgba(255,255,255,.92)!important;background:transparent!important;border-color:transparent!important}
+html body .sidebar .nav-item i{color:rgba(255,255,255,.85)!important}
+html body .sidebar a.nav-item:hover:not(.active){background:rgba(0,0,0,.12)!important;color:#fff!important}
+html body .sidebar .nav-item.active{background:#fff!important;color:#c8161e!important;border-color:#fff!important}
+html body .sidebar .nav-item.active i{color:#ed1c24!important}
+html body .sidebar-bottom{border-top-color:rgba(255,255,255,.25)!important}
+html body .sidebar .logout-button{color:#fff!important;background:transparent!important}
+html body .sidebar .logout-button i{color:#fff!important}
+html body .sidebar .logout-button:hover{background:rgba(0,0,0,.12)!important}
+
+/* Halaman Profil: kotak pembungkus dihapus agar judul dan kartu menyatu dengan latar halaman */
+html body .profile-shell{background:transparent!important;border:0!important;border-radius:0!important;padding:8px 6px!important;box-shadow:none!important}
+html body .profile-heading h1{font-size:28px!important;letter-spacing:-.01em}
+html body .profile-heading .profile-title-icon{font-size:26px!important}
+
+/* Header: tanpa pita putih, akun pengguna berupa kapsul merah di kanan atas */
+html body .topbar{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;min-height:0!important;height:auto!important;padding-top:16px!important;padding-bottom:4px!important}
+html body .topbar .user-dropdown-toggle{
+  background:#ed1c24!important;border:0!important;border-radius:999px!important;
+  padding:5px 16px 5px 5px!important;box-shadow:0 4px 12px rgba(237,28,36,.25)!important;
+  transition:background .15s ease;
+}
+html body .topbar .user-dropdown-toggle:hover,html body .topbar .user-dropdown-toggle[aria-expanded="true"]{background:#c8161e!important}
+html body .topbar .user-avatar{background:#fff!important;color:#ed1c24!important;border-radius:50%!important}
+html body .topbar .user-info strong{color:#fff!important}
+html body .topbar .user-info small{color:rgba(255,255,255,.85)!important}
+html body .topbar .dropdown-chevron{color:#fff!important}
+
+/* Menu sidebar lebih besar dan mudah dibaca */
+html body .sidebar .nav-item,html body .sidebar .logout-button{font-size:15px!important;font-weight:500}
+html body .sidebar .nav-item.active{font-weight:600}
+html body .sidebar .nav-item i,html body .sidebar .logout-button i{font-size:19px!important}
+html body .sidebar-label{font-size:11.5px!important;letter-spacing:.08em}
+
+/* Dashboard Pengusul: judul sebesar judul Profil, bingkai pembungkus dihapus */
+html body.pengusul-dashboard-page .dashboard-inner{background:transparent!important;border:0!important;border-radius:0!important;padding:8px 6px!important;box-shadow:none!important}
+html body.pengusul-dashboard-page h1.section-title{font-size:28px!important;letter-spacing:-.01em}
+html body.pengusul-dashboard-page h1.section-title i{font-size:26px!important}
+html body .topbar .user-info strong{font-size:13px!important;font-weight:600!important}
+html body .topbar .user-info small{font-size:11px!important}
+
+/* Budget Detail Pengusul: sama dengan Profil dan Dashboard */
+html body .budget-detail-shell{background:transparent!important;border:0!important;border-radius:0!important;padding:8px 6px!important;box-shadow:none!important}
+html body.budget-detail-page .detail-page-header h1.section-title{font-size:28px!important;letter-spacing:-.01em}
+html body.budget-detail-page .detail-page-header h1.section-title i{font-size:26px!important}
+/* Budget Detail: filter dipindah ke kanan judul, sama seperti Dashboard */
+html body.budget-detail-page .silog-header-row{display:flex!important;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+html body.budget-detail-page .silog-header-row .detail-filters{
+  display:flex!important;align-items:flex-end!important;gap:11px!important;margin:0!important;
+  padding:12px 14px!important;background:#fff!important;border:1px solid #dce3eb!important;border-radius:12px!important;
+  box-shadow:0 3px 12px rgba(32,44,64,.024)!important;width:auto!important;flex:0 0 auto}
+html body.budget-detail-page .silog-header-row .detail-filter-group{display:flex!important;flex-direction:column!important;gap:6px!important}
+html body.budget-detail-page .silog-header-row .detail-filter-group label{font-size:10px!important;font-weight:700!important;color:#858f9c!important;margin:0!important}
+html body.budget-detail-page .silog-header-row .detail-filter-group select{height:36px!important;font-size:11px!important;border-radius:8px!important}
+html body.budget-detail-page .silog-header-row .btn-apply-filter{height:36px!important;font-size:11px!important;border-radius:8px!important;padding:0 15px!important}
+html body.budget-detail-page .detail-toolbar .detail-search{flex:1 1 auto;max-width:none}
+html body .profile-heading h1{font-weight:750!important}
+
+/* Pengajuan Budget: sama dengan halaman Pengusul lainnya */
+html body.pengajuan-page .page-shell{background:transparent!important;border:0!important;border-radius:0!important;padding:8px 6px!important;box-shadow:none!important}
+html body.pengajuan-page .page-header h1.page-title{font-size:28px!important;font-weight:750!important;letter-spacing:-.01em}
+html body.pengajuan-page .page-header h1.page-title i{font-size:26px!important}
+/* Pilihan Input Manual / Import Excel: kotak merah, pilihan aktif putih (senada sidebar). Ukuran tetap. */
+html body.pengajuan-page .entry-mode{background:#ed1c24!important;border-color:#ed1c24!important;box-shadow:0 4px 12px rgba(237,28,36,.2)!important}
+html body.pengajuan-page .entry-mode button{color:rgba(255,255,255,.92)!important;background:transparent!important}
+html body.pengajuan-page .entry-mode button:hover:not(.active){background:rgba(0,0,0,.12)!important;color:#fff!important}
+html body.pengajuan-page .entry-mode button.active{background:#fff!important;color:#c8161e!important}
+
+/* Riwayat Pengajuan: sama dengan halaman Pengusul lainnya */
+html body .history-shell{background:transparent!important;border:0!important;border-radius:0!important;padding:8px 6px!important;box-shadow:none!important}
+html body .history-shell .page-header h1.page-title{font-size:28px!important;font-weight:750!important;letter-spacing:-.01em}
+html body .history-shell .page-header h1.page-title i{font-size:26px!important}
+/* Judul di halaman yang punya kotak filter sejajar di atas, sama dengan halaman lain */
+html body.pengusul-dashboard-page .summary-header{align-items:flex-start!important}
+html body.budget-detail-page .silog-header-row{align-items:flex-start!important}
+
+/* Keterangan kecil di bawah angka kartu KPI dan di bawah judul Profil */
+html body .silog-kpi-note{display:block;margin-top:4px;font-size:11.5px;line-height:1.35;color:#8b94a1;font-weight:400}
+html body .silog-page-caption{margin:6px 0 0;font-size:12px;color:#8b94a1}
+
+/* ===== Sentuhan akhir: warna bermakna di kartu KPI, efek hover, watermark banner ===== */
+html body .budget-kpi-card,html body .summary-card{position:relative;overflow:hidden;transition:transform .18s ease,box-shadow .18s ease}
+html body .budget-kpi-card::before,html body .summary-card::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--silog-tone,#98a2b3)}
+html body .budget-kpi-card:hover,html body .summary-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(32,44,64,.10)!important}
+
+/* Dashboard: Consumable abu, Consumed merah, Available hijau */
+html body .budget-kpi-grid>.budget-kpi-card:nth-child(1){--silog-tone:#667085}
+html body .budget-kpi-grid>.budget-kpi-card:nth-child(2){--silog-tone:#ed1c24}
+html body .budget-kpi-grid>.budget-kpi-card:nth-child(3){--silog-tone:#16a34a}
+html body .budget-kpi-grid>.budget-kpi-card .kpi-icon{color:var(--silog-tone)!important;background:color-mix(in srgb,var(--silog-tone) 10%,#fff)!important}
+
+/* Riwayat: Total abu, Menunggu kuning, Disetujui hijau, Ditolak merah */
+html body .summary-grid>.summary-card:nth-child(1){--silog-tone:#667085}
+html body .summary-grid>.summary-card:nth-child(2){--silog-tone:#f59e0b}
+html body .summary-grid>.summary-card:nth-child(3){--silog-tone:#16a34a}
+html body .summary-grid>.summary-card:nth-child(4){--silog-tone:#ed1c24}
+html body .summary-grid>.summary-card .summary-icon{color:var(--silog-tone)!important;background:color-mix(in srgb,var(--silog-tone) 10%,#fff)!important}
+html body .summary-grid>.summary-card .summary-icon i{color:var(--silog-tone)!important}
+
+/* Banner Selamat Datang: watermark logo samar seperti sidebar dan login */
+html body .profile-welcome{position:relative;overflow:hidden}
+html body .profile-welcome::after{content:"";position:absolute;inset:0;background:url("../images/login-pattern.png") 0 0/160px 160px repeat;pointer-events:none}
+html body .profile-welcome>*{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){html body .budget-kpi-card,html body .summary-card{transition:none}html body .budget-kpi-card:hover,html body .summary-card:hover{transform:none}}
+
+/* Dashboard Pengusul: tombol cepat Ajukan Budget dan penanda CI hampir habis */
+html body .silog-title-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+html body .silog-quick-action{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:999px;
+  background:#ed1c24;color:#fff!important;font-size:12.5px;font-weight:600;text-decoration:none;box-shadow:0 4px 12px rgba(237,28,36,.22);transition:background .15s ease,transform .15s ease}
+html body .silog-quick-action:hover{background:#c8161e;transform:translateY(-1px)}
+html body.pengusul-dashboard-page .top5-row{grid-template-columns:minmax(100px,145px) minmax(0,1fr) 175px!important}
+html body .silog-amount-cell{display:flex;align-items:center;justify-content:flex-end;gap:6px;white-space:nowrap;min-width:0}
+html body .silog-ci-sep{color:#b0b7c3;font-size:10px}
+html body .silog-ci-badge{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;
+  background:#f1f3f6;color:#667085;font-size:9.5px;font-weight:700;line-height:1.5}
+html body .silog-ci-badge.is-warn{background:#fff4e5;color:#b45309}
+html body .silog-ci-badge.is-empty{background:#fdeced;color:#c8161e}
+
+/* Waktu data terakhir di dashboard pengusul */
+html body .silog-data-asof{margin:4px 0 0;font-size:12px;color:#8b94a1;display:flex;align-items:center;gap:6px}
+html body .silog-data-asof i{font-size:12px}
+
+/* Warna notifikasi seragam: berhasil hijau, gagal merah, peringatan kuning */
+html body .alert-success{background-color:#ecfdf3 !important;color:#166534 !important;border:1px solid #a7e3bf !important}
+html body .alert-danger,html body .alert-error{background-color:#fff0f0 !important;color:#b4232c !important;border:1px solid #f2b8bd !important}
+html body .alert-warning{background-color:#fff8e6 !important;color:#8a5a00 !important;border:1px solid #f3d58a !important}
+
+/* Dashboard Budgeting Approval: judul dan batas konten sama dengan halaman lain (ukuran tab tidak diubah) */
+html body.approval-dashboard .dashboard-inner{background:transparent!important;border:0!important;border-radius:0!important;padding:8px 6px!important;box-shadow:none!important}
+html body.approval-dashboard .silog-box-header h1.section-title{font-size:28px!important;letter-spacing:-.01em}
+html body.approval-dashboard .silog-box-header h1.section-title i.section-title-icon{font-size:26px!important}
+
+/* Dashboard Budgeting Approval: tiap tab muat satu layar desktop (tinggi dihitung silog-ui.js) */
+@media (min-width:1101px){
+html body.approval-dashboard.silog-fit .dashboard-content{min-height:0!important}
+html body.approval-dashboard.silog-fit .dashboard-inner > :is(#budgetOverview,#approvalMonitoring,#budgetMovement){height:var(--silog-fit-h)!important;min-height:0!important;display:flex!important;flex-direction:column!important;gap:10px!important}
+html body.approval-dashboard.silog-fit #budgetOverview > *{flex:0 0 auto;min-height:0}
+html body.approval-dashboard.silog-fit #budgetOverview > .bo-entity-grid{flex:1 1 0!important;min-height:0!important;grid-template-rows:minmax(0,1fr)!important}
+html body.approval-dashboard.silog-fit #budgetOverview .bo-entity-chart-card{min-height:0!important;overflow:hidden;display:flex;flex-direction:column}
+html body.approval-dashboard.silog-fit #budgetOverview .bo-entity-rows{flex:1 1 0!important;min-height:0!important;overflow:auto;scrollbar-width:thin;padding-right:4px}
+html body.approval-dashboard.silog-fit #budgetOverview .bo-entity-right{min-height:0!important;grid-template-rows:minmax(0,1fr) auto!important}
+html body.approval-dashboard.silog-fit #budgetOverview .bo-entity-table-card{min-height:0!important;overflow:hidden;display:flex!important;flex-direction:column}
+html body.approval-dashboard.silog-fit #budgetOverview .bo-table-scroll{flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:thin}
+html body.approval-dashboard.silog-fit #budgetOverview .bo-table-scroll thead th{position:sticky;top:0;z-index:1;background:#f3f5f8}
+html body.approval-dashboard.silog-fit #approvalMonitoring > .am-grid,html body.approval-dashboard.silog-fit #budgetMovement > .bm-grid{flex:1 1 0!important;min-height:0!important;grid-template-rows:minmax(0,1fr) minmax(0,1fr)!important}
+html body.approval-dashboard.silog-fit #approvalMonitoring > .am-summary,html body.approval-dashboard.silog-fit #budgetMovement > .bm-summary{flex:0 0 auto}
+html body.approval-dashboard.silog-fit :is(#approvalMonitoring .am-card,#budgetMovement .bm-card){min-height:0!important;overflow:hidden}
+html body.approval-dashboard.silog-fit :is(#amPriorityList,#bmBars,#bmFlow,#bmChangeList,#approvalMonitoring .am-buckets){flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:thin}
+}
+html body .silog-data-asof-inline{white-space:nowrap}
+html body .silog-data-asof-inline i{font-size:11px;margin-right:2px}
+
+/* Budget Detail Approval: tanpa bingkai, batas sama dengan Profil, tabel muat tanpa geser */
+html body.budget-detail-page .detail-shell{background:transparent!important;border:0!important;border-radius:0!important;padding:8px 6px!important;box-shadow:none!important;display:flex!important;flex-direction:column;min-height:744px!important}
+html body.budget-detail-page .detail-shell > .detail-card{flex:1 1 auto}
+html body.budget-detail-page .detail-shell .detail-page-header h1.section-title{font-size:28px!important;letter-spacing:-.01em}
+html body.budget-detail-page .detail-shell .detail-page-header h1.section-title i{font-size:26px!important}
+html body.budget-detail-page .detail-shell .budget-table{min-width:0!important;width:100%!important;table-layout:fixed!important}
+html body.budget-detail-page .detail-shell .budget-table th,html body.budget-detail-page .detail-shell .budget-table td{padding-left:6px!important;padding-right:6px!important}
+html body.budget-detail-page .detail-shell .budget-table th:nth-child(1),html body.budget-detail-page .detail-shell .budget-table td:nth-child(1){width:6%!important}
+html body.budget-detail-page .detail-shell .budget-table th:nth-child(2),html body.budget-detail-page .detail-shell .budget-table td:nth-child(2){width:9.5%!important}
+html body.budget-detail-page .detail-shell .budget-table th:nth-child(3),html body.budget-detail-page .detail-shell .budget-table td:nth-child(3){width:8%!important}
+html body.budget-detail-page .detail-shell .budget-table th:nth-child(4),html body.budget-detail-page .detail-shell .budget-table td:nth-child(4){width:13.5%!important}
+html body.budget-detail-page .detail-shell .budget-table th:nth-child(n+5):nth-child(-n+9),html body.budget-detail-page .detail-shell .budget-table td:nth-child(n+5):nth-child(-n+9){width:10%!important}
+html body.budget-detail-page .detail-shell .budget-table th:nth-child(n+10),html body.budget-detail-page .detail-shell .budget-table td:nth-child(n+10){width:6.5%!important}
+
+/* Budgeting vs PNL: tanpa bingkai, judul dan batas sama dengan halaman lain */
+html body.tren-page .tren-shell{background:transparent!important;border:0!important;border-radius:0!important;padding:8px 6px!important;box-shadow:none!important;display:flex!important;flex-direction:column;min-height:744px!important}
+html body.tren-page .tren-shell > .tren-placeholder{flex:1 1 auto}
+html body.tren-page .tren-header{align-items:start!important}
+html body.tren-page .tren-heading{align-items:flex-start!important;align-self:start!important}
+html body.tren-page .tren-heading h1{font-size:28px!important;font-weight:750!important;letter-spacing:-.01em;line-height:1.25!important;margin:0!important}
+html body.tren-page .tren-heading h1 i{font-size:26px!important}
+html body.tren-page .tren-heading p{font-size:12px!important;margin-top:6px!important}
+
+/* Manajemen Approval: tanpa bingkai, judul dan batas sama dengan halaman lain */
+html body.ma-approval-page .ma-shell{background:transparent!important;border:0!important;border-radius:0!important;padding:8px 6px!important;box-shadow:none!important;display:flex!important;flex-direction:column;min-height:744px!important}
+html body.ma-approval-page .ma-shell > .ma-panel{flex:1 1 auto}
+html body.ma-approval-page .ma-shell .ma-heading h1{font-size:28px!important;font-weight:750!important;letter-spacing:-.01em;line-height:1.25!important}
+html body.ma-approval-page .ma-shell .ma-heading h1 > i{font-size:26px!important}
+
+/* Manajemen Approval: tab merah seperti Pengajuan Budget, tombol Refresh disembunyikan */
+html body.ma-approval-page .ma-shell .ma-mode-tabs{background:#ed1c24!important;border-color:#ed1c24!important;box-shadow:0 4px 12px rgba(237,28,36,.2)!important}
+html body.ma-approval-page .ma-shell .ma-mode-tab{color:rgba(255,255,255,.92)!important;background:transparent!important;box-shadow:none!important}
+html body.ma-approval-page .ma-shell .ma-mode-tab:hover:not(.active){background:rgba(0,0,0,.12)!important;color:#fff!important}
+html body.ma-approval-page .ma-shell .ma-mode-tab.active{background:#fff!important;color:#c8161e!important}
+html body.ma-approval-page .ma-refresh{display:none!important}
+
+/* Refresh Data Budget: tanpa bingkai, judul sama dengan halaman lain, tab merah */
+html body .dashboard-content > .refresh-shell{background:transparent!important;border:0!important;border-radius:0!important;padding:8px 6px!important;box-shadow:none!important;min-height:744px}
+html body .refresh-shell .refresh-heading h1{font-size:28px!important;font-weight:750!important;letter-spacing:-.01em;line-height:1.25!important}
+html body .refresh-shell .refresh-heading h1 > i{font-size:26px!important}
+html body .refresh-shell .rb-tabs{background:#ed1c24!important;border-color:#ed1c24!important;box-shadow:0 4px 12px rgba(237,28,36,.2)!important}
+html body .refresh-shell .rb-tab{color:rgba(255,255,255,.92)!important;background:transparent!important;box-shadow:none!important}
+html body .refresh-shell .rb-tab:hover:not(.active){background:rgba(0,0,0,.12)!important;color:#fff!important}
+html body .refresh-shell .rb-tab.active{background:#fff!important;color:#c8161e!important}
+
+/* Refresh Data Budget: ukuran huruf kartu sama dengan Budget Detail dan Manajemen Approval */
+html body .refresh-shell .refresh-card h2{font-size:22px!important;font-weight:700!important;color:#31333b!important;letter-spacing:normal}
+html body .refresh-shell .refresh-card input:not([type=checkbox]),html body .refresh-shell .refresh-card select,html body .refresh-shell .refresh-card .form-control,html body .refresh-shell .refresh-card .form-select{font-size:12px!important}
+
+/* Refresh Data Budget: penanda langkah, kartu menunggu ringkas, KPI berwarna, area unggah */
+html body .refresh-shell .rb-stepper{display:flex;align-items:center;list-style:none;margin:12px 0 0;padding:12px 18px;background:#fff;border:1px solid #dce3eb;border-radius:12px;box-shadow:0 3px 12px rgba(32,44,64,.024)}
+html body .refresh-shell .rb-stepper li{flex:1 1 0;display:flex;align-items:center;gap:10px;color:#8b94a1;font-size:12px;font-weight:700;white-space:nowrap}
+html body .refresh-shell .rb-stepper li:last-child{flex:0 0 auto}
+html body .refresh-shell .rb-stepper li:not(:last-child)::after{content:"";flex:1 1 auto;height:2px;border-radius:2px;background:#e4e7ec;margin:0 14px}
+html body .refresh-shell .rb-stepper li.is-done::after{background:#ed1c24}
+html body .refresh-shell .rb-step-icon{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#f2f4f7;color:#8b94a1;font-size:14px;flex:none}
+html body .refresh-shell .rb-stepper li.is-active{color:#202c40}
+html body .refresh-shell .rb-stepper li.is-active .rb-step-icon{background:#ed1c24;color:#fff;box-shadow:0 0 0 4px rgba(237,28,36,.14)}
+html body .refresh-shell .rb-stepper li.is-done{color:#c8161e}
+html body .refresh-shell .rb-stepper li.is-done .rb-step-icon{background:#fff0f1;color:#ed1c24}
+html body .refresh-shell .rb-card-waiting{padding-top:14px!important;padding-bottom:14px!important}
+html body .refresh-shell .rb-card-waiting h2{margin-bottom:2px!important}
+html body .refresh-shell .rb-card-waiting p.muted{margin:0!important}
+html body .refresh-shell .rb-waiting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+html body .refresh-shell .rb-waiting-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#fff8e6;color:#8a5a00;border:1px solid #f3d58a;font-size:11px;font-weight:700}
+html body .refresh-shell .refresh-kpis .rb-kpi{--tone:#667085;border-top:3px solid var(--tone)!important;transition:transform .15s ease,box-shadow .15s ease}
+html body .refresh-shell .refresh-kpis .rb-kpi:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(32,44,64,.08)}
+html body .refresh-shell .refresh-kpis .rb-kpi:nth-child(1){--tone:#344054}
+html body .refresh-shell .refresh-kpis .rb-kpi:nth-child(2){--tone:#667085}
+html body .refresh-shell .refresh-kpis .rb-kpi:nth-child(3){--tone:#ed1c24}
+html body .refresh-shell .refresh-kpis .rb-kpi:nth-child(4){--tone:#16a34a}
+html body .refresh-shell .refresh-kpis .rb-kpi:nth-child(5){--tone:#f59e0b}
+html body .refresh-shell .refresh-kpis .rb-kpi-label i{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;color:var(--tone)!important;background:color-mix(in srgb,var(--tone) 12%,#fff);font-size:12px;margin-right:2px}
+html body .refresh-shell .rb-file-input{border:1.5px dashed #f2a3a7!important;background:#fff7f7!important;cursor:pointer}
+html body .refresh-shell .rb-file-input::file-selector-button{background:#ed1c24;color:#fff;border:0;font-weight:700}
+html body .refresh-shell .rb-file-input:hover::file-selector-button{background:#c8161e!important;color:#fff!important}
+html body .refresh-shell .rb-submit-col .btn{white-space:nowrap}
+
+/* Budgeting (Approval): versi ramping. Kartu dobel disembunyikan, data dan logika tidak berubah */
+html body.approval-dashboard #performanceControl .pc-adjustment{display:none!important}
+html body.approval-dashboard #performanceControl .pc-kpis{grid-template-columns:1fr!important}
+html body.approval-dashboard .dashboard-inner > #budgetOverview{grid-template-rows:auto auto 1fr!important}
+
+/* Budgeting (Approval): panel Perlu Perhatian di atas Ringkasan Anggaran */
+html body.approval-dashboard .bo-attention-panel{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #dce3eb;border-radius:12px;padding:8px 12px;box-shadow:0 3px 12px rgba(32,44,64,.024);min-width:0}
+html body.approval-dashboard .bo-attention-title{flex:none;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#202c40;white-space:nowrap}
+html body.approval-dashboard .bo-attention-title i{color:#ed1c24;font-size:14px}
+html body.approval-dashboard .bo-attention-items{flex:1 1 auto;display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+html body.approval-dashboard .bo-att-item{--att:#667085;flex:1 1 220px;display:flex;align-items:center;gap:8px;min-width:0;padding:7px 10px;border-radius:9px;border:1px solid color-mix(in srgb,var(--att) 28%,#fff);background:color-mix(in srgb,var(--att) 7%,#fff);color:#344054;font-size:11.5px;line-height:1.35;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease}
+html body.approval-dashboard a.bo-att-item:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(32,44,64,.08);color:#202c40}
+html body.approval-dashboard .bo-att-item > i:first-child{color:var(--att);font-size:14px;flex:none}
+html body.approval-dashboard .bo-att-item strong{color:var(--att);font-weight:800}
+html body.approval-dashboard .bo-att-item .bo-att-go{margin-left:auto;color:var(--att);font-size:11px;flex:none}
+html body.approval-dashboard .bo-att-item.is-red{--att:#cf173a}
+html body.approval-dashboard .bo-att-item.is-amber{--att:#a86e0d}
+html body.approval-dashboard .bo-att-item.is-blue{--att:#2764bb}
+html body.approval-dashboard .bo-att-item.is-green{--att:#16a34a}
+/* Panel Kondisi Aman (tidak ada hal urgent) */
+html body.approval-dashboard .bo-attention-title.is-safe{color:#16a34a}
+html body.approval-dashboard .bo-attention-title.is-safe i{color:#16a34a}
+html body.approval-dashboard .bo-att-item.is-green > i:first-child{color:#16a34a}
+html body.approval-dashboard .bo-att-note{flex:0 1 auto;display:inline-flex;align-items:center;gap:6px;min-width:0;padding:7px 4px;color:#667085;font-size:11.5px;line-height:1.35;text-decoration:none}
+html body.approval-dashboard .bo-att-note:hover{color:#344054}
+html body.approval-dashboard .bo-att-note strong{color:#475467;font-weight:700}
+html body.approval-dashboard .bo-att-note-label{font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#98a2b3;padding:2px 6px;border-radius:5px;background:#f2f4f7}
+/* ===== Efek muncul halus saat discroll (dipicu silog-ui.js, satu kali, tidak tertahan di tengah) ===== */
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:no-preference){
+  html body .silog-pending{opacity:0;translate:0 16px}
+  html body .silog-pending.silog-in{opacity:1;translate:0 0;transition:opacity .5s ease,translate .5s cubic-bezier(.2,.7,.2,1)}
+}
+
+/* 13 Des: Filter lebih ringkas */
+html body.approval-dashboard .silog-box-header{grid-template-columns:minmax(0,1fr) 300px!important;align-items:stretch!important}
+html body.approval-dashboard .silog-filter-box{padding:7px 10px!important;border-radius:10px!important}
+html body.approval-dashboard .silog-filter-box h2{font-size:11.5px!important;margin:0 0 5px!important;color:#475467!important}
+html body.approval-dashboard .silog-filter-box .exec-filter-grid{gap:4px 6px!important}
+html body.approval-dashboard .silog-filter-box .exec-filter-grid label{font-size:9.5px!important;margin-bottom:2px!important;color:#667085!important}
+html body.approval-dashboard .silog-filter-box .exec-filter-grid select{height:27px!important;font-size:10.5px!important;padding:2px 24px 2px 8px!important;background-position:right 7px center!important}
+@media(max-width:1100px){
+  html body.approval-dashboard .silog-box-header{grid-template-columns:1fr!important}
+  html body.approval-dashboard .silog-filter-box{display:flex!important;align-items:flex-end;gap:10px;justify-self:start;max-width:100%}
+  html body.approval-dashboard .silog-filter-box h2{margin:0 0 6px!important;white-space:nowrap}
+  html body.approval-dashboard .silog-filter-box .exec-filter-grid{grid-template-columns:repeat(4,minmax(0,150px))!important}
+}
+@media(max-width:650px){
+  html body.approval-dashboard .silog-filter-box{display:block!important;justify-self:stretch}
+  html body.approval-dashboard .silog-filter-box .exec-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+
+/* 13 Des: Penanda filter aktif */
+html body.approval-dashboard .silog-active-filter{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px;font-size:10.5px;color:#667085}
+html body.approval-dashboard .silog-active-filter .saf-label{font-weight:600;display:inline-flex;align-items:center;gap:4px}
+html body.approval-dashboard .silog-active-filter .saf-chip{padding:2px 8px;border-radius:999px;background:#eef1f5;color:#475467;font-weight:600;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body.approval-dashboard .silog-active-filter .saf-chip.is-on{background:#fdecee;color:#c8161e}
+html body.approval-dashboard .silog-active-filter .saf-reset{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;border:1px solid #f2a3a7;color:#c8161e;font-weight:700;text-decoration:none;background:#fff}
+html body.approval-dashboard .silog-active-filter .saf-reset:hover{background:#ed1c24;color:#fff;border-color:#ed1c24}
+
+/* 13 Des: Pesan hasil filter kosong */
+html body.approval-dashboard .silog-filter-empty{display:flex;align-items:center;gap:12px;margin:8px 0 0;padding:12px 16px;background:#fff;border:1px dashed #c9d2de;border-radius:12px;color:#475467}
+html body.approval-dashboard .silog-filter-empty > i{font-size:22px;color:#98a2b3}
+html body.approval-dashboard .silog-filter-empty strong{display:block;font-size:13px;color:#202c40}
+html body.approval-dashboard .silog-filter-empty span{font-size:11.5px}
+html body.approval-dashboard .silog-filter-empty a{color:#c8161e;font-weight:700}
+html body.approval-dashboard .silog-filter-empty ~ #performanceControl .pc-empty{display:none!important}
+
+/* 13 Des: Kartu KPI seragam di semua tab */
+html body.approval-dashboard .am-kpi,html body.approval-dashboard .bm-kpi,html body.approval-dashboard #performanceControl .pc-kpi{background:#f8f9fb!important;border:1px solid #e1e6ed!important;border-radius:9px!important;padding:8px 10px!important;gap:3px!important;min-height:76px!important;justify-content:center!important}
+html body.approval-dashboard .am-kpi > span,html body.approval-dashboard .bm-kpi > span,html body.approval-dashboard #performanceControl .pc-kpi .pc-kpi-label{font-size:11px!important;font-weight:700!important;color:#667085!important;line-height:1.3!important}
+html body.approval-dashboard .am-kpi > span i,html body.approval-dashboard .bm-kpi > span i,html body.approval-dashboard #performanceControl .pc-kpi .pc-kpi-label i{font-size:12px!important}
+html body.approval-dashboard .am-kpi > strong,html body.approval-dashboard .bm-kpi > strong,html body.approval-dashboard #performanceControl .pc-kpi strong{font-size:clamp(15px,1.25vw,19px)!important;font-weight:800!important;line-height:1.2!important;letter-spacing:-.015em!important}
+html body.approval-dashboard .am-kpi > small,html body.approval-dashboard .bm-kpi > small,html body.approval-dashboard #performanceControl .pc-kpi small{font-size:10px!important;color:#7a8698!important;line-height:1.3!important}
+html body.approval-dashboard .silog-filter-box{display:flex;flex-direction:column;justify-content:center}
+html body.approval-dashboard #budgetOverview .bo-kpi .bo-kpi-desc{display:block;font-size:10.5px;color:#7a8698;line-height:1.3;margin-top:2px;font-weight:500}
+@media(max-width:1100px){html body.approval-dashboard .silog-filter-box{flex-direction:row;justify-content:flex-start}}
+
+/* 13 Des: Huruf kapital di awal kata (nama Unit Entity & Biro sudah huruf besar, tidak berubah) */
+html body.approval-dashboard .dashboard-inner :is(h1,h2,h3),html body .budget-kpi-card :is(h1,h2,h3),html body .budget-chart-card :is(h1,h2,h3){text-transform:capitalize}
+html body.approval-dashboard .dashboard-inner :is(input,select,option,textarea){text-transform:none}
+
+/* 13 Des: Teks di KPI card selalu satu baris */
+html body :is(.bo-kpi,.am-kpi,.bm-kpi,.pc-kpi,.budget-kpi-card) :is(span,strong,small,.bo-label,.bo-kpi-desc,.pc-kpi-label,.kpi-label,.kpi-value,.silog-kpi-note){white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html body :is(.bo-kpi,.am-kpi,.bm-kpi,.pc-kpi) > *{min-width:0;max-width:100%}
+html body.approval-dashboard .bo-kpi-value span,html body .pc-kpi strong span{overflow:visible}
+@media (min-width:1101px){
+html body.approval-dashboard.silog-fit #approvalMonitoring > .am-grid{grid-template-rows:minmax(0,.92fr) minmax(0,1.08fr)!important}
+html body.approval-dashboard.silog-fit #approvalMonitoring .am-aging .am-bucket{flex:0 0 26px!important;min-height:26px!important}
+html body.approval-dashboard.silog-fit #approvalMonitoring .am-aging .am-stats{margin-bottom:3px!important}
+}
+@media (min-width:1101px){
+html body.approval-dashboard #performanceControl.pc-fit>.pc-grid{grid-template-rows:minmax(0,.85fr) minmax(0,1.1fr) minmax(0,1.15fr)!important}
+html body.approval-dashboard #performanceControl.pc-fit .pc-concentration-rows{min-height:0!important}
+}
+html body.pengusul-dashboard-page .dashboard-inner :is(h1,h2,h3){text-transform:capitalize}
+html body.pengusul-dashboard-page .dashboard-inner :is(input,select,option,textarea){text-transform:none}
+html body.approval-dashboard .silog-filter-box h2{justify-content:flex-start}
+
+/* 13 Des: Skala ukuran teks seragam (judul kartu 15, angka KPI 20, isi 12, keterangan 11) */
+html body:is(.approval-dashboard,.pengusul-dashboard-page) .dashboard-inner :is(.bo-card,.am-card,.pc-card,.bm-card,.budget-chart-card) > h2,
+html body:is(.approval-dashboard,.pengusul-dashboard-page) .dashboard-inner :is(.bo-card,.am-card,.pc-card,.bm-card,.budget-chart-card) :is(.am-title,.pc-panel-title,.bm-title,.bm-head > div:first-child) > h2,
+html body:is(.approval-dashboard,.pengusul-dashboard-page) .dashboard-inner .budget-chart-card :is(h2,h3,.chart-title){font-size:15px!important;line-height:1.25!important}
+html body:is(.approval-dashboard,.pengusul-dashboard-page) .dashboard-inner :is(.bo-subtitle,.am-caption,.pc-caption,.bm-caption,.bo-kpi-desc,.am-notice,.pc-mode-note,.am-mode-note){font-size:11px!important}
+html body.approval-dashboard .dashboard-inner :is(.bo-kpi-value,.am-kpi > strong,.bm-kpi > strong,.pc-kpi strong){font-size:20px!important}
+html body.approval-dashboard .dashboard-inner .pc-kpi strong .pc-kpi-pct{font-size:12px!important}
+html body.approval-dashboard .dashboard-inner :is(.bo-kpi .bo-label,.am-kpi > span,.bm-kpi > span,.pc-kpi .pc-kpi-label){font-size:12px!important}
+html body.approval-dashboard .dashboard-inner :is(.am-kpi > small,.bm-kpi > small,.pc-kpi small){font-size:11px!important}
+html body:is(.approval-dashboard,.pengusul-dashboard-page) .dashboard-inner :is(table td){font-size:12px}
+html body:is(.approval-dashboard,.pengusul-dashboard-page) .dashboard-inner :is(table th){font-size:11px}
+html body.approval-dashboard .silog-filter-box h2{font-size:12px!important}
+html body.approval-dashboard .silog-filter-box .exec-filter-grid label{font-size:11px!important}
+html body.approval-dashboard .silog-filter-box .exec-filter-grid select{font-size:11px!important}
+html body.approval-dashboard #budgetOverview .bo-segment{font-size:12px!important}
+html body.approval-dashboard #budgetOverview .bo-composition-card strong{font-size:20px!important}
+html body.approval-dashboard #budgetOverview .bo-insight-value,html body.approval-dashboard #budgetOverview .bo-control-card strong{font-size:15px!important}
+html body.approval-dashboard #performanceControl .pc-kpi strong{font-size:20px!important}
+html body.approval-dashboard #performanceControl .pc-kpi small{font-size:11px!important}
+html body.approval-dashboard #performanceControl .pc-kpi .pc-kpi-label{font-size:12px!important}
+html body.approval-dashboard :is(#approvalMonitoring .am-kpi > strong,#budgetMovement .bm-kpi > strong){font-size:20px!important}
+html body.approval-dashboard :is(#approvalMonitoring .am-kpi > small,#budgetMovement .bm-kpi > small){font-size:11px!important}
+html body.approval-dashboard :is(#approvalMonitoring .am-kpi > span,#budgetMovement .bm-kpi > span){font-size:12px!important}
+html body.approval-dashboard #budgetOverview .bo-kpi-value{font-size:20px!important}
+@media (min-width:1101px){html body.approval-dashboard.silog-fit #approvalMonitoring > .am-grid{grid-template-rows:minmax(0,1.05fr) minmax(0,.95fr)!important}}
+@media (min-width:1101px){
+html body.approval-dashboard.silog-fit #approvalMonitoring .am-aging .am-bucket{flex:0 0 22px!important;min-height:22px!important}
+html body.approval-dashboard.silog-fit #approvalMonitoring .am-aging .am-buckets{gap:2px!important}
+html body.approval-dashboard.silog-fit #approvalMonitoring .am-aging .am-stats .am-kpi{min-height:0!important;padding:4px 8px!important}
+}
+/* Pesan kosong polos, sama dengan Pergerakan Anggaran */
+html body.approval-dashboard #approvalMonitoring .am-cloud-empty.is-plain{gap:0;font-size:11px!important;font-weight:400;color:#62738a}
+/* Legenda Posisi Anggaran Setiap Unit Entity di bawah */
+html body.approval-dashboard #budgetOverview .bo-entity-chart-card .bo-entity-legend{order:3;margin:8px 0 0!important;padding-top:6px;border-top:1px solid #e4e8ee}
+html body.approval-dashboard #budgetOverview .bo-entity-chart-card .bo-entity-rows{order:2}
+/* Pesan kosong tabel Analisis Perubahan Anggaran di tengah */
+html body.approval-dashboard #bmChangeList td.bm-empty{text-align:center!important;vertical-align:middle!important;height:130px}
+/* Budget Detail: tombol jumlah data, sama seperti "5 Teratas" di Budgeting */
+html body .page-size-buttons{display:inline-flex;gap:4px;flex-wrap:wrap}
+html body .page-size-btn{border:1px solid #dce3eb;border-radius:6px;background:#fff;color:#667085;font-size:11px;font-weight:700;padding:6px 10px;cursor:pointer;white-space:nowrap;line-height:1.2}
+html body .page-size-btn:hover{border-color:#f4c3ce;color:#cf173a}
+html body .page-size-btn.active{background:#fce9ed;border-color:#f4c3ce;color:#cf173a}
+html body .btn-reset-filter[hidden],html body .page-size-control[hidden]{display:none!important}
+/* Budgeting vs PNL: kotak filter sama dengan Budgeting */
+html body.tren-page .tren-header{grid-template-columns:minmax(0,1fr) 300px!important;align-items:stretch!important}
+html body.tren-page .tren-filter{padding:7px 10px!important;border-radius:10px!important;display:flex;flex-direction:column;justify-content:center}
+html body.tren-page .tren-filter h2{font-size:12px!important;margin:0 0 5px!important;color:#475467!important}
+html body.tren-page .tren-filter-grid{gap:4px 6px!important}
+html body.tren-page .tren-filter label{font-size:11px!important;margin-bottom:2px!important;color:#667085!important}
+html body.tren-page .tren-filter select{height:27px!important;font-size:11px!important;padding:2px 24px 2px 8px!important}
+@media(max-width:1100px){
+  html body.tren-page .tren-header{grid-template-columns:1fr!important}
+  html body.tren-page .tren-filter{flex-direction:row;align-items:flex-end;gap:10px;justify-self:start;max-width:100%}
+  html body.tren-page .tren-filter h2{margin:0 0 6px!important;white-space:nowrap}
+  html body.tren-page .tren-filter-grid{grid-template-columns:repeat(4,minmax(0,150px))!important}
+}
+@media(max-width:650px){
+  html body.tren-page .tren-filter{display:block;justify-self:stretch}
+  html body.tren-page .tren-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+
+/* 13 Des: Pesan grafik/tabel kosong seragam — kapital, di tengah, abu-abu */
+html body .silog-chart-empty{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;text-align:center;background:#fff;color:#62738a;font-size:11px;font-weight:400;padding:8px}
+html body .silog-chart-empty[hidden]{display:none!important}
+html body.approval-dashboard :is(.bm-empty,.am-empty,.pc-empty,.bo-empty,.am-cloud-empty.is-plain){color:#62738a!important;font-size:11px!important;font-weight:400!important;text-align:center!important}
+html body.approval-dashboard .silog-empty-center{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:60px;border:0!important;background:transparent!important}
+html body.approval-dashboard #performanceControl .pc-no-demand{color:#62738a;font-weight:400}
+html body.pengusul-dashboard-page .chart-empty-symbol{display:none!important}
+html body.pengusul-dashboard-page .chart-empty-message{margin:0!important;color:#62738a!important;font-size:11px!important}
+html body.pengusul-dashboard-page .donut-empty-wrapper{display:none!important}
+html body.pengusul-dashboard-page .donut-empty-message:not([hidden]){min-height:200px;display:flex;align-items:center;justify-content:center;margin:0 auto!important;color:#62738a!important;font-size:11px!important}
+html body.approval-dashboard #amPriorityList td.am-empty{height:130px;vertical-align:middle!important}
+html body.approval-dashboard :is(#bmBars,#bmFlow) > .bm-empty{margin:auto;padding:8px}
+/* Alasan Penolakan: word cloud (kata dipecah dari catatan, ukuran = frekuensi) */
+html body.approval-dashboard #approvalMonitoring .am-cloud.is-wc{position:relative;display:block;min-height:150px;padding:0;overflow:hidden}
+html body.approval-dashboard #approvalMonitoring .am-cloud.is-wc > .am-cloud-word{display:none}
+html body.approval-dashboard #approvalMonitoring .silog-wc-word{position:absolute;left:0;top:0;white-space:nowrap;line-height:1;font-weight:500;letter-spacing:-.01em;cursor:pointer;background:none;border:0;padding:0;transition:opacity .15s}
+html body.approval-dashboard #approvalMonitoring .silog-wc-word:hover{opacity:.7}
+html body.approval-dashboard #approvalMonitoring .silog-wc-word:focus-visible{outline:2px solid #2764bb;outline-offset:2px;border-radius:3px}

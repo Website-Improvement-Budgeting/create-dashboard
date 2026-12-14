@@ -554,6 +554,8 @@
         }
     </style>
 
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/silog-base.css') }}">
+    <script src="{{ url_for('static', filename='js/silog-ui.js') }}" defer></script>
 </head>
 
 
@@ -566,9 +568,9 @@
 
            <div class="sidebar-brand">
 
-               <div class="brand-icon">S</div>
+               <div class="brand-icon"><img src="{{ url_for('static', filename='images/logo-silog-white.png') }}" alt="PT Semen Indonesia Logistik"></div>
 
-               <div><strong>SILOG</strong><small>Pemantauan Anggaran &amp; Approval</small></div>
+               <div><strong>SILOG</strong><small>Budget Monitoring &amp; Approval</small></div>
 
            </div>
 
@@ -581,10 +583,10 @@
                 <i class="bi bi-person-circle"></i> Profil
             </a>
             <a href="{{ url_for('dashboard', tab='overview') }}" class="nav-item">
-                <i class="bi bi-grid-1x2"></i> Dashboard Budgetting
+                <i class="bi bi-grid-1x2"></i> Budgeting
             </a>
             <a href="{{ url_for('dashboard', tab='planning') }}" class="nav-item">
-                <i class="bi bi-graph-up"></i> Dashboard Budgetting vs PNL
+                <i class="bi bi-graph-up"></i> Budgeting vs PNL
             </a>
             <a href="{{ url_for('budget_detail_approval') }}" class="nav-item active" aria-current="page">
                 <i class="bi bi-wallet2"></i> Budget Detail
@@ -631,7 +633,7 @@
 
                            <strong>{{ username | default('Approval') | upper }}</strong>
 
-                           <small>Approval</small>
+                           <small>Approval Budget</small>
 
                        </div>
 
@@ -718,11 +720,18 @@
 
                            </label>
                            <div class="detail-toolbar-actions">
-                               <label class="page-size-control" for="pageSizeSelect">
+                               <div class="page-size-buttons" role="group" aria-label="Jumlah data per halaman">
+                                   <button type="button" class="page-size-btn active" data-size="5" aria-pressed="true">5 Data</button>
+                                   <button type="button" class="page-size-btn" data-size="10" aria-pressed="false">10 Data</button>
+                                   <button type="button" class="page-size-btn" data-size="15" aria-pressed="false">15 Data</button>
+                                   <button type="button" class="page-size-btn" data-size="20" aria-pressed="false">20 Data</button>
+                               </div>
+                               <label class="page-size-control" for="pageSizeSelect" hidden>
                                    <span>Tampilkan</span>
                                    <select id="pageSizeSelect" aria-label="Jumlah data per halaman">
                                        <option value="5" selected>5</option>
                                        <option value="10">10</option>
+                                       <option value="15">15</option>
                                        <option value="20">20</option>
                                        <option value="30">30</option>
                                        <option value="40">40</option>
@@ -730,7 +739,7 @@
                                    </select>
                                    <span>Data</span>
                                </label>
-                               <button type="button" class="btn-reset-filter" id="resetFilters">
+                               <button type="button" class="btn-reset-filter" id="resetFilters" hidden>
                                    <i class="bi bi-arrow-counterclockwise"></i> Reset Filter
                                </button>
                            </div>
@@ -845,117 +854,49 @@
 
                            <tbody id="approvalBudgetBody">
 
-                               {% for item in budget_details %}
-
-                               {% set entity_value = item.entity | default('—', true) %}
-
-                               {% set biro_code = item.biro_code | default('—', true) %}
-
-                               {% set biro_name = item.biro_name | default('', true) %}
-
-                               {% set fc_code = item.funds_center | default('—', true) %}
-
-                               {% set fc_name = '' %}
-
-                               {% set ci_code = item.commitment_item | default('—', true) %}
-
-                               {% set ci_name = item.commitment_name | default('', true) %}
-
-                               {% set current_value = item.current | default(0, true) | float %}
-
-                               {% set consumable_value = item.consumable | default(0, true) | float %}
-
-                               {% set consumed_value = item.consumed | default(0, true) | float %}
-
-                               {% set available_value = item.available | default(0, true) | float %}
-
-                               {% set approval_hold_value = current_value - consumable_value %}
-
-                               {# Utilization mengukur penyerapan dari anggaran yang sudah dibuka. #}
-
-                               {% set utilization_value = (consumed_value / consumable_value * 100 if consumable_value > 0 else 0) %}
-
-                               {# Budget Release Rate mengukur bagian Current Budget yang sudah dibuka. #}
-
-                               {% set release_rate_value = (consumable_value / current_value * 100 if current_value > 0 else 0) %}
-
-                               <tr class="budget-data-row"
-
-                                   data-entity="{{ entity_value }}"
-
-                                   data-biro="{{ biro_code }} {{ biro_name }}"
-
-                                   data-funds="{{ fc_code }} {{ fc_name }}"
-
-                                   data-ci="{{ ci_code }} {{ ci_name }}"
-
-                                   data-current="{{ current_value }}"
-
-                                   data-consumable="{{ consumable_value }}"
-
-                                   data-consumed="{{ consumed_value }}"
-
-                                   data-available="{{ available_value }}"
-
-                                   data-approval-hold="{{ approval_hold_value }}"
-
-                                   data-utilization="{{ utilization_value }}"
-
-                                   data-release-rate="{{ release_rate_value }}">
-
-                                   <td><span class="entity-name">{{ entity_value }}</span></td>
-
-                                   <td><span class="code-value">{{ biro_code }}</span><span class="name-value">{{ biro_name if biro_name else '—' }}</span></td>
-
-                                   <td><span class="code-value">{{ fc_code }}</span>{% if fc_name %}<span class="name-value">{{ fc_name }}</span>{% endif %}</td>
-
-                                   <td><span class="code-value">{{ ci_code }}</span><span class="name-value">{{ ci_name if ci_name else '—' }}</span></td>
-
-                                   <td class="text-right"><span class="amount-value">Rp{{ "{:,.0f}".format(current_value).replace(",", ".") }}</span></td>
-
-                                   <td class="text-right"><span class="amount-value">Rp{{ "{:,.0f}".format(consumable_value).replace(",", ".") }}</span></td>
-
-                                   <td class="text-right"><span class="amount-value">Rp{{ "{:,.0f}".format(consumed_value).replace(",", ".") }}</span></td>
-
-                                   <td class="text-right"><span class="amount-value available-value {% if available_value <= 0 %}zero{% endif %} {% if available_value < 0 %}negative{% endif %}">Rp{{ "{:,.0f}".format(available_value).replace(",", ".") }}</span></td>
-
-                                   <td class="text-right">
-                                       <span class="amount-value {% if approval_hold_value <= 0 %}available-value zero{% endif %}">
-                                           Rp{{ "{:,.0f}".format(approval_hold_value).replace(",", ".") }}
-                                       </span>
-                                   </td>
-
-                                   <td>
-
-                                       {% set bar_width = [0, [100, utilization_value] | min] | max %}
-
-                                       <div class="utilization-wrapper">
-
-                                           <div class="utilization-progress" role="progressbar" aria-label="Utilization {{ ci_code }}" aria-valuenow="{{ bar_width }}" aria-valuemin="0" aria-valuemax="100">
-
-                                               <span class="utilization-fill {% if utilization_value > 100 %}over-budget{% endif %}" style="width:{{ bar_width }}%"></span>
-
-                                           </div>
-
-                                           <span class="utilization-value {% if utilization_value > 100 %}over-budget{% endif %}">{{ "{:,.2f}".format(utilization_value).replace(",", "X").replace(".", ",").replace("X", ".") }}%</span>
-
-                                       </div>
-
-                                   </td>
-
-                                   <td>
-                                       {% set release_bar_width = [0, [100, release_rate_value] | min] | max %}
-                                       <div class="utilization-wrapper">
-                                           <div class="utilization-progress" role="progressbar" aria-label="Budget Release Rate {{ ci_code }}" aria-valuenow="{{ release_bar_width }}" aria-valuemin="0" aria-valuemax="100">
-                                               <span class="utilization-fill" style="width:{{ release_bar_width }}%"></span>
-                                           </div>
-                                           <span class="utilization-value">{{ "{:,.2f}".format(release_rate_value).replace(",", "X").replace(".", ",").replace("X", ".") }}%</span>
-                                       </div>
-                                   </td>
-
-                               </tr>
-
-                               {% endfor %}
+                               {%- for item in budget_details -%}{%- set entity_value = item.entity | default('—', true) -%}{%- set biro_code = item.biro_code | default('—', true) -%}{%- set biro_name = item.biro_name | default('', true) -%}{%- set fc_code = item.funds_center | default('—', true) -%}{%- set fc_name = '' -%}{%- set ci_code = item.commitment_item | default('—', true) -%}{%- set ci_name = item.commitment_name | default('', true) -%}{%- set current_value = item.current | default(0, true) | float -%}{%- set consumable_value = item.consumable | default(0, true) | float -%}{%- set consumed_value = item.consumed | default(0, true) | float -%}{%- set available_value = item.available | default(0, true) | float -%}{%- set approval_hold_value = current_value - consumable_value -%}{#- Utilization mengukur penyerapan dari anggaran yang sudah dibuka. -#}{%- set utilization_value = (consumed_value / consumable_value * 100 if consumable_value > 0 else 0) -%}{#- Budget Release Rate mengukur bagian Current Budget yang sudah dibuka. -#}{%- set release_rate_value = (consumable_value / current_value * 100 if current_value > 0 else 0) -%}<tr class="budget-data-row"
+data-entity="{{ entity_value }}"
+data-biro="{{ biro_code }} {{ biro_name }}"
+data-funds="{{ fc_code }} {{ fc_name }}"
+data-ci="{{ ci_code }} {{ ci_name }}"
+data-current="{{ current_value }}"
+data-consumable="{{ consumable_value }}"
+data-consumed="{{ consumed_value }}"
+data-available="{{ available_value }}"
+data-approval-hold="{{ approval_hold_value }}"
+data-utilization="{{ utilization_value }}"
+data-release-rate="{{ release_rate_value }}">
+<td><span class="entity-name">{{ entity_value }}</span></td>
+<td><span class="code-value">{{ biro_code }}</span><span class="name-value">{{ biro_name if biro_name else '—' }}</span></td>
+<td><span class="code-value">{{ fc_code }}</span>{% if fc_name %}<span class="name-value">{{ fc_name }}</span>{% endif %}</td>
+<td><span class="code-value">{{ ci_code }}</span><span class="name-value">{{ ci_name if ci_name else '—' }}</span></td>
+<td class="text-right"><span class="amount-value">Rp{{ "{:,.0f}".format(current_value).replace(",", ".") }}</span></td>
+<td class="text-right"><span class="amount-value">Rp{{ "{:,.0f}".format(consumable_value).replace(",", ".") }}</span></td>
+<td class="text-right"><span class="amount-value">Rp{{ "{:,.0f}".format(consumed_value).replace(",", ".") }}</span></td>
+<td class="text-right"><span class="amount-value available-value {% if available_value <= 0 %}zero{% endif %} {% if available_value < 0 %}negative{% endif %}">Rp{{ "{:,.0f}".format(available_value).replace(",", ".") }}</span></td>
+<td class="text-right">
+<span class="amount-value {% if approval_hold_value <= 0 %}available-value zero{% endif %}">
+Rp{{ "{:,.0f}".format(approval_hold_value).replace(",", ".") }}
+</span>
+</td>
+<td>
+{%- set bar_width = [0, [100, utilization_value] | min] | max -%}<div class="utilization-wrapper">
+<div class="utilization-progress" role="progressbar" aria-label="Utilization {{ ci_code }}" aria-valuenow="{{ bar_width }}" aria-valuemin="0" aria-valuemax="100">
+<span class="utilization-fill {% if utilization_value > 100 %}over-budget{% endif %}" style="width:{{ bar_width }}%"></span>
+</div>
+<span class="utilization-value {% if utilization_value > 100 %}over-budget{% endif %}">{{ "{:,.2f}".format(utilization_value).replace(",", "X").replace(".", ",").replace("X", ".") }}%</span>
+</div>
+</td>
+<td>
+{%- set release_bar_width = [0, [100, release_rate_value] | min] | max -%}<div class="utilization-wrapper">
+<div class="utilization-progress" role="progressbar" aria-label="Budget Release Rate {{ ci_code }}" aria-valuenow="{{ release_bar_width }}" aria-valuemin="0" aria-valuemax="100">
+<span class="utilization-fill" style="width:{{ release_bar_width }}%"></span>
+</div>
+<span class="utilization-value">{{ "{:,.2f}".format(release_rate_value).replace(",", "X").replace(".", ",").replace("X", ".") }}%</span>
+</div>
+</td>
+</tr>
+{%- endfor -%}
 
                                <tr id="emptyTableRow" class="empty-table-row" hidden>
 
@@ -967,7 +908,7 @@
 
                                            <strong id="emptyTableTitle">Data tidak ditemukan</strong>
 
-                                           <span id="emptyTableMessage">Coba ubah kata kunci atau pilihan filter.</span>
+                                           <span id="emptyTableMessage">Coba ubah kata kunci atau pilihan filter</span>
 
                                        </div>
 
@@ -1380,6 +1321,12 @@ pageSizeSelect.addEventListener("change", () => {
     currentPage = 1;
     renderTable();
 });
+// Tombol 5/10/15/20 Data: hanya mengganti nilai pilihan di atas (logika tabel tetap sama).
+document.querySelectorAll(".page-size-btn").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll(".page-size-btn").forEach(b => { const on = b === btn; b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on)); });
+    pageSizeSelect.value = btn.dataset.size;
+    pageSizeSelect.dispatchEvent(new Event("change"));
+}));
 
 
 

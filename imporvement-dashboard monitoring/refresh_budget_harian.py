@@ -12,7 +12,10 @@ from zoneinfo import ZoneInfo
 from openpyxl import load_workbook
 
 JAKARTA = ZoneInfo("Asia/Jakarta")
+# ENTITIES retains legacy parser compatibility; daily NRM accepts only active entities.
+DAILY_VALIDATION_MODE = "NRM_DIRECT_CI_DAILY_EXCLUDE"
 ENTITIES = ("KANTOR PUSAT SILOG", "LOGISTIK", "BUBI", "IKN", "VUBA", "VUDS", "VULS")
+ACTIVE_ENTITIES = tuple(e for e in ENTITIES if e != "VUDS")
 AMOUNTS = ("current_budget", "consumable_budget", "consumed_budget", "available_amount")
 KEYS = ("budget_year", "entity_id", "biro_id", "funds_center_id", "commitment_item_id", "budget_scope")
 MAX_UPLOAD = 20 * 1024 * 1024
@@ -20,9 +23,9 @@ MAX_ROWS = 200000
 ZERO = Decimal("0.00")
 DETAIL_LIMIT = 50
 # Structural, mathematical, duplicate and approval errors are blocking.
-# Negative nominal, unresolved mapping, new or absent positions are warnings.
+# Negative nominal, Over Current, unresolved mapping, new or absent positions are warnings.
 FINDING_TYPES = {
-    "over_current": ("Consumable Budget melebihi Current Budget", "block"),
+    "over_current": ("Consumable Budget melebihi Current Budget", "warn"),
     "inconsistent": ("Available Amount tidak konsisten", "block"),
     "invalid": ("Format data tidak valid", "block"),
     "duplicate": ("Duplikasi posisi anggaran", "block"),
@@ -112,7 +115,8 @@ def parse_cutoff(value, year):
     except (TypeError, ValueError) as e:
         raise RefreshError("Tanggal posisi data harus valid, tidak di masa depan, dan sesuai tahun anggaran.") from e
 
-def read_excel(blob):
+def read_excel(blob, *, daily=False):
+    """Legacy default retained for initial_budget_import; daily prepare opts in."""
     if not blob or len(blob) > MAX_UPLOAD:
         raise RefreshError("File kosong atau melebihi batas 20 MB.")
     try:
@@ -138,7 +142,7 @@ def read_excel(blob):
         unknown = set(sheets)-set(ENTITIES)
         if unknown or not sheets:
             raise RefreshError("Nama sheet tidak sesuai Entity SILOG: " + ", ".join(sorted(unknown)))
-        for name in ENTITIES:
+        for name in (ACTIVE_ENTITIES if daily else ENTITIES):
             if name not in sheets:
                 issues.append(finding("sheets","Sheet tidak diunggah. Anggaran existing tetap.",dict(entity=name)))
                 continue
@@ -192,15 +196,16 @@ def read_excel(blob):
                     values = dict(zip(AMOUNTS, (money(r[i]) for i in (6,3,4,5))))
                     if any(isinstance(r[i],str) and r[i].strip()=="-" for i in (6,3,4,5)):
                         counters["dash_rows"] += 1
-                    # The hard business check takes precedence, even on a negative row.
-                    if values["consumable_budget"] > values["current_budget"]:
+                    negative = min(values.values()) < ZERO
+                    over_current = values["consumable_budget"] > values["current_budget"]
+                    # Legacy initial-import parser recovers these rows separately.
+                    if not daily and over_current:
                         issue(name,n,"Consumable melebihi Current Budget: " +
                               f"{values['consumable_budget']:,.2f} > {values['current_budget']:,.2f}.",
                               "over_current",biro=b,fc=fc,ci=c)
                         continue
-                    negative = min(values.values()) < ZERO
-                    # A negative row is excluded, never written to the database.
-                    if not negative and values["available_amount"] != values["consumable_budget"] - values["consumed_budget"]:
+                    # Excluded rows stay identifiable for duplicate/coverage checks.
+                    if not negative and not (daily and over_current) and values["available_amount"] != values["consumable_budget"] - values["consumed_budget"]:
                         issue(name,n,"Available tidak sama dengan Consumable - Consumed.",
                               "inconsistent",biro=b,fc=fc,ci=c)
                         continue
@@ -213,7 +218,10 @@ def read_excel(blob):
                 except RefreshError as exc:
                     issue(name,n,str(exc),biro=b,fc=fc,ci=c)
                     continue
-                rows.append(dict(entity=name,biro=b,fc=fc,ci=c,line=n,excluded_negative=negative,**values))
+                row = dict(entity=name,biro=b,fc=fc,ci=c,line=n,excluded_negative=negative,**values)
+                if daily:
+                    row["excluded_over_current"] = over_current and not negative
+                rows.append(row)
         if not rows:
             issues.append(finding("empty","Tidak ada rincian anggaran yang dapat diperiksa."))
         if counters["dash_rows"]:
@@ -265,8 +273,10 @@ def compare(rows,issues,notes,counts,master,year):
     seen_keys=set()
     seen_raw=set()
     excluded_existing=set()
-    unmapped=new_count=negative_count=0
+    unmapped=new_count=negative_count=over_current_count=0
     for r in rows:
+        if r["entity"] == "VUDS":
+            continue
         raw=(r["entity"],r["biro"],r["fc"],r["ci"])
         if raw in seen_raw:
             findings.append(finding("duplicate","Posisi yang sama muncul lebih dari sekali di Excel.",r))
@@ -276,23 +286,22 @@ def compare(rows,issues,notes,counts,master,year):
         b=biros.get((e,r["biro"]))
         f=fcs.get(r["fc"]) if r["fc"] else None
         c=cis.get(r["ci"])
-        ci_ambiguous=False
-        if c is None:
-            candidates={t for lo,hi,t in ranges if lo<=int(r["ci"])<=hi}
-            if len(candidates)==1:
-                c=next(iter(candidates))
-            elif len(candidates)>1:
-                ci_ambiguous=True
+        # SAP NRM already supplies CI codes; never map these as GL accounts.
         missing_fields=[]
         if e is None: missing_fields.append("Entity tidak ditemukan")
         elif b is None: missing_fields.append("Biro tidak ditemukan pada Entity ini")
         if r["fc"] and f is None: missing_fields.append("Funds Center tidak ditemukan")
-        if c is None: missing_fields.append("Mapping CI ambigu" if ci_ambiguous else "Commitment Item tidak ditemukan")
+        if c is None: missing_fields.append("Commitment Item tidak ditemukan")
         negative=r.get("excluded_negative",False)
         if negative:
             negative_count+=1
             fields=", ".join(col.replace("_"," ").title() for col in AMOUNTS if r[col]<ZERO)
             findings.append(finding("negative",f"{fields} bernilai negatif. Baris dikecualikan.",r))
+        over_current = not negative and r["consumable_budget"] > r["current_budget"]
+        if over_current:
+            over_current_count += 1
+            findings.append(finding("over_current",
+                f"Consumable melebihi Current Budget: {r['consumable_budget']:,.2f} > {r['current_budget']:,.2f}. Baris dikecualikan.", r))
         if missing_fields:
             unmapped+=1
             findings.append(finding("mapping",". ".join(missing_fields)+". Baris dikecualikan.",r))
@@ -302,15 +311,16 @@ def compare(rows,issues,notes,counts,master,year):
             findings.append(finding("duplicate","Business key duplikat setelah mapping.",r))
             continue
         seen_keys.add(key)
+        if negative or over_current:
+            if key in old_by:
+                excluded_existing.add(key)
+            continue
         if key not in old_by:
             new_count+=1
             findings.append(finding("new","Kombinasi posisi anggaran belum ada di budget_master. Tidak dibuat otomatis.",r))
             continue
-        if negative:
-            excluded_existing.add(key)
-            continue
         mapped[key]=r
-    # Known negative positions are covered, but excluded. Missing means no
+    # Known excluded positions are covered, but retain their old amounts. Missing means no
     # identifiable input row for an existing DB key, not a request to delete it.
     missing=set(old_by)-set(mapped)-excluded_existing
     for key in sorted(missing,key=str):
@@ -333,7 +343,7 @@ def compare(rows,issues,notes,counts,master,year):
                          for k,r in old_by.items()),ZERO) for c in AMOUNTS}
     result=dict(findings=findings,notes=notes,counts=dict(counts,existing=len(old),matched=matched,
                 changed=len(changes),unchanged=matched-len(changes),new=new_count,missing=len(missing),
-                unmapped=unmapped,negative=negative_count,excluded_existing=len(excluded_existing)),
+                unmapped=unmapped,negative=negative_count,over_current=over_current_count,excluded_existing=len(excluded_existing)),
                 before=totals_before,after=totals_after,changes=changes)
     return finalize(result)
 
@@ -350,7 +360,7 @@ def fingerprint(result):
     return result["fingerprint"]
 
 def prepare(conn,blob,year,cutoff,lock=False):
-    rows,issues,notes,counts=read_excel(blob)
+    rows,issues,notes,counts=read_excel(blob,daily=True)
     with conn.cursor() as cur:
         if lock:
             # Conflicts with approval's SELECT FOR UPDATE and any writes; ordinary reads allowed.
@@ -360,6 +370,10 @@ def prepare(conn,blob,year,cutoff,lock=False):
             cur.execute("LOCK TABLE public.budget_master IN EXCLUSIVE MODE")
             cur.execute("LOCK TABLE public.unit_entity,public.biro,public.funds_center,public.commitment_item,public.master_ci IN SHARE MODE")
         master=load_master(cur,year)
+        if set(master[0]) != set(ACTIVE_ENTITIES):
+            raise RefreshError("Target refresh harus memiliki enam Entity aktif SILOG-CLEAN.")
+        if any(row["entity_id"] not in master[0].values() for row in master[5]):
+            raise RefreshError("Terdapat posisi anggaran dengan Entity di luar master aktif.")
         result=compare(rows,issues,notes,counts,master,year)
         # A newer SILOG approval may not be contained in this SAP export.
         cur.execute("""SELECT COUNT(*) FROM public.approval_decision ad
@@ -371,7 +385,7 @@ def prepare(conn,blob,year,cutoff,lock=False):
         if late:
             result["findings"].append(finding("approval",f"{late} keputusan approval pada/setelah batas posisi data. Karena jam penarikan tidak diketahui, refresh tanggal yang sama diblokir. Gunakan data SAP terverifikasi dengan tanggal posisi yang lebih baru."))
             finalize(result)
-        result["fingerprint"]=sha256(repr((tuple(sorted(m.items(),key=str) for m in master[:4]), sorted(master[4]), master[5], result["changes"], result["findings"], sha256(blob).hexdigest(), late)).encode()).hexdigest()
+        result["fingerprint"]=sha256(repr((DAILY_VALIDATION_MODE, tuple(sorted(m.items(),key=str) for m in master[:4]), sorted(master[4]), master[5], result["changes"], result["findings"], sha256(blob).hexdigest(), late)).encode()).hexdigest()
         return result
 
 def apply(conn,blob,year,cutoff,expected):

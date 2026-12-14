@@ -1,0 +1,309 @@
+/* =====================================================================
+   SILOG THEME v3 — merah SILOG, putih, abu netral.
+   Dimuat paling akhir di <head>. Hanya mengubah tampilan (warna, font,
+   jarak, sudut, garis). Tidak mengubah HTML, JavaScript, form, maupun data.
+   Untuk kembali ke tampilan bawaan: hapus baris <link> silog-theme.css.
+   ===================================================================== */
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap");
+
+:root{
+  --st-font:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  /* Merah korporat SILOG */
+  --st-red:#ed1c24;
+  --st-red-strong:#d7141b;   /* sidebar, tombol utama */
+  --st-red-hover:#b81118;
+  --st-red-soft:#fdeeee;
+  --st-red-line:#f5c7c9;
+  /* Netral */
+  --st-ink:#1f2328;
+  --st-ink-2:#3d434b;
+  --st-muted:#656d76;
+  --st-line:#dfe2e6;
+  --st-line-soft:#eceef1;
+  --st-bg:#f4f5f7;
+  --st-surface:#ffffff;
+  --st-head:#f7f8f9;
+  --st-hover:#f3f4f6;
+  /* Warna data */
+  --st-green:#1e7a4e;
+  --st-amber:#b7791f;
+  --st-steel:#4b5563;
+  --st-hold:#b9bfc7;
+  --st-radius:10px;
+  --st-radius-sm:6px;
+  --st-focus:0 0 0 3px rgba(237,28,36,.15);
+  /* Bootstrap 5.3 */
+  --bs-body-font-family:var(--st-font);
+  --bs-body-color:var(--st-ink);
+  --bs-body-bg:var(--st-bg);
+  --bs-primary:#d7141b;--bs-primary-rgb:215,20,27;
+  --bs-border-color:var(--st-line);
+  --bs-link-color:#d7141b;--bs-link-hover-color:#b81118;
+}
+
+/* ---------- Tipografi ---------- */
+html body,
+html body button,html body input,html body select,html body textarea,
+html body table,html body .btn,html body .form-control,html body .form-select,
+html body .dropdown-menu,html body .modal{font-family:var(--st-font)!important}
+html body{
+  background:var(--st-bg);color:var(--st-ink);
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+}
+html body table,html body [class*="kpi"],html body [class*="money"],
+html body [class*="amount"],html body [class*="value"],html body .num{font-variant-numeric:tabular-nums}
+html body h1,html body h2,html body h3,html body h4{letter-spacing:-.01em}
+html body ::selection{background:#f9cfd1}
+html body .main-content,html body .dashboard-content,html body .ma-main,
+html body .ma-layout,html body .dashboard-layout{background:transparent!important}
+
+/* ---------- Sidebar merah ---------- */
+html body .sidebar{
+  background:var(--st-red-strong)!important;
+  border:0!important;box-shadow:none!important;
+  padding:20px 14px;
+}
+html body .sidebar-brand{
+  padding:0 8px 18px!important;margin-bottom:16px;gap:11px;
+  border-bottom:1px solid rgba(255,255,255,.18);
+}
+html body .sidebar-brand .brand-icon,html body .brand-icon{
+  width:38px;height:38px;border-radius:0;padding:0;
+  background:transparent!important;box-shadow:none!important;
+  display:grid;place-items:center;overflow:hidden;
+}
+html body .brand-icon img{width:100%;height:100%;object-fit:contain;display:block}
+html body .sidebar-brand strong{font-size:17px;font-weight:700;letter-spacing:.02em;color:#fff!important}
+html body .sidebar-brand small{font-size:11px;color:rgba(255,255,255,.78)!important}
+html body .sidebar-label{
+  font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  color:rgba(255,255,255,.62)!important;padding:0 12px;margin-bottom:6px;
+}
+html body .sidebar-nav{gap:2px}
+html body .sidebar-nav .nav-item,html body .sidebar .nav-item{
+  position:relative;padding:9px 12px;border:0!important;border-radius:var(--st-radius-sm);
+  font-size:13.5px;font-weight:500;color:rgba(255,255,255,.9)!important;background:transparent;
+  transition:background .12s ease;
+}
+html body .sidebar-nav .nav-item i{font-size:16px;color:rgba(255,255,255,.8)!important}
+html body .sidebar-nav a.nav-item:hover:not(.active){background:rgba(0,0,0,.12)!important;color:#fff!important}
+html body .sidebar-nav .nav-item.active{
+  background:#fff!important;color:var(--st-red-hover)!important;font-weight:600;box-shadow:none!important;
+}
+html body .sidebar-nav .nav-item.active i{color:var(--st-red-strong)!important}
+html body .sidebar-nav .nav-item.active::before{display:none}
+html body .sidebar-bottom{border-top:1px solid rgba(255,255,255,.18)!important;padding-top:12px}
+html body .logout-button{
+  padding:9px 12px;border-radius:var(--st-radius-sm);font-size:13.5px;font-weight:500;
+  color:rgba(255,255,255,.9)!important;
+}
+html body .logout-button i{color:rgba(255,255,255,.8)!important}
+html body .logout-button:hover{background:rgba(0,0,0,.12)!important;color:#fff!important}
+html body .logout-button:hover i{color:#fff!important}
+
+/* ---------- Topbar ---------- */
+html body .topbar,html body .ma-topbar{
+  background:#fff!important;backdrop-filter:none;
+  border-bottom:1px solid var(--st-line)!important;box-shadow:none!important;
+}
+html body .user-avatar,html body .ma-avatar{background:var(--st-red-strong)!important;color:#fff!important}
+html body .user-info strong{color:var(--st-ink);font-weight:600}
+html body .user-info small,html body .ma-user small{color:var(--st-muted)}
+html body .topbar .user-dropdown-toggle,html body .ma-topbar .user-dropdown-toggle{
+  background:var(--st-red-soft)!important;border:1px solid var(--st-red-line)!important;
+  border-radius:8px!important;padding:5px 12px 5px 5px!important;
+}
+html body .topbar .user-dropdown-toggle:hover,html body .ma-topbar .user-dropdown-toggle:hover,
+html body .topbar .user-dropdown-toggle[aria-expanded="true"]{background:#fbe2e3!important;box-shadow:none}
+html body .topbar .user-dropdown-toggle .user-avatar{width:32px;height:32px;border-radius:6px}
+html body .topbar .user-dropdown-toggle .user-info strong{color:#8f0d13!important}
+html body .topbar .user-dropdown-toggle .user-info small,
+html body .topbar .user-dropdown-toggle .dropdown-chevron{color:#a23a3f!important}
+html body .dropdown-menu{
+  background:#fff!important;border:1px solid var(--st-line);border-radius:8px;
+  box-shadow:0 8px 24px rgba(16,24,40,.10);padding:4px;
+}
+html body .dropdown-item{border-radius:4px;font-size:13px;color:var(--st-ink-2)}
+html body .dropdown-item:hover,html body .dropdown-item:focus{background:var(--st-hover);color:var(--st-ink)}
+
+/* ---------- Judul halaman ---------- */
+html body .page-heading h1,html body .ma-heading h1,
+html body .tren-heading h1,html body .refresh-shell h1{font-weight:700;color:var(--st-ink)}
+html body .page-heading p,html body .ma-heading p,
+html body .tren-heading p,html body .refresh-shell .refresh-subtitle{color:var(--st-muted)}
+
+/* ---------- Panel & kartu: putih, garis tipis, tanpa bayangan berlebih ---------- */
+html body .dashboard-content > *,html body .ma-content > *,
+html body .refresh-shell,html body .tren-shell{
+  background:#fff!important;border:1px solid var(--st-line)!important;
+  border-radius:var(--st-radius)!important;box-shadow:0 1px 2px rgba(16,24,40,.04)!important;
+}
+html body .kpi-card,html body .chart-card,html body .ma-kpi,html body .ma-panel,
+html body .tren-filter,html body .tren-placeholder,html body .refresh-card,
+html body .card,html body .modal-content{
+  background-color:#fff!important;border-color:var(--st-line);box-shadow:none;
+}
+html body .kpi-label,html body .ma-kpi .label,html body .kpi-card p,
+html body .chart-card p,html body .ma-kpi .sub{color:var(--st-muted)}
+html body .kpi-icon{background:var(--st-red-soft);color:var(--st-red-strong)}
+html body .welcome-card,html body .profile-welcome{
+  background:var(--st-red-strong)!important;border-radius:var(--st-radius)!important;
+  box-shadow:none!important;position:relative;overflow:hidden;
+}
+html body .welcome-card::after,html body .profile-welcome::after{content:none!important}
+html body .profile-welcome h2,html body .welcome-card h2{color:#fff}
+
+/* ---------- Tab ---------- */
+html body .tren-tab.active,html body .refresh-shell .rb-tab.active{background:var(--st-red-soft);color:var(--st-red-hover)}
+html body .tren-tab:hover,html body .refresh-shell .rb-tab:hover{color:var(--st-red-hover)}
+
+/* ---------- Tabel ---------- */
+html body .table{--bs-table-bg:#fff;--bs-table-striped-bg:#fafafb;--bs-table-hover-bg:var(--st-hover)}
+html body .main-content table thead th,html body .ma-table th{
+  background:var(--st-head);color:var(--st-muted);font-weight:600;letter-spacing:.03em;
+  border-bottom:1px solid var(--st-line);
+}
+html body .main-content table tbody td{border-color:var(--st-line-soft)}
+html body .main-content table tbody tr:hover>td{background:var(--st-hover)}
+html body .page-link{background:#fff;border-color:var(--st-line);color:var(--st-ink-2)}
+html body .page-item.active .page-link{background:var(--st-red-strong);border-color:var(--st-red-strong);color:#fff}
+
+/* ---------- Form ---------- */
+html body .form-control,html body .form-select,html body .ma-control,
+html body input[type="text"],html body input[type="password"],html body input[type="date"],
+html body input[type="number"],html body select,html body textarea{
+  background-color:#fff!important;border-color:#d4d8dd;color:var(--st-ink);
+}
+html body .form-control:focus,html body .form-select:focus,html body .ma-control:focus,
+html body input:focus-visible,html body select:focus-visible,html body textarea:focus-visible{
+  border-color:#ef6a6f!important;box-shadow:var(--st-focus)!important;outline:none;
+}
+html body .form-label,html body label{color:var(--st-ink-2)}
+html body .form-check-input:checked{background-color:var(--st-red-strong);border-color:var(--st-red-strong)}
+
+/* ---------- Tombol ---------- */
+html body .btn-login,html body .ma-btn,html body .btn-danger,html body .btn-primary{
+  background:var(--st-red-strong)!important;border-color:var(--st-red-strong)!important;
+  font-weight:600;box-shadow:none!important;transition:background .12s ease;
+}
+html body .btn-login:hover,html body .ma-btn:hover,html body .btn-danger:hover,html body .btn-primary:hover{
+  background:var(--st-red-hover)!important;border-color:var(--st-red-hover)!important;transform:none;
+}
+html body .btn-outline-secondary,html body .btn-light,html body .ma-refresh,html body .ma-reset-btn{
+  border-color:#d4d8dd;color:var(--st-ink-2);background:#fff;
+}
+html body .btn-outline-secondary:hover,html body .btn-light:hover,
+html body .ma-refresh:hover,html body .ma-reset-btn:hover{background:var(--st-hover);color:var(--st-ink);border-color:#c4c9cf}
+html body button:disabled,html body .btn:disabled{cursor:not-allowed}
+
+/* ---------- Badge status ---------- */
+html body .ma-pill{font-weight:600}
+html body .p-approved,html body .p-sufficient{background:#e8f3ed;color:#17643f}
+html body .p-pending{background:#fcf3e3;color:#8a5200}
+html body .p-rejected,html body .p-insufficient{background:#fdeeee;color:#a8121a}
+html body .p-review{background:#eef0f2;color:#4b5563}
+
+/* ---------- Modal ---------- */
+html body .modal-content{border-radius:var(--st-radius)}
+html body .modal-header{border-bottom-color:var(--st-line)}
+html body .modal-footer{border-top-color:var(--st-line)}
+
+/* ---------- Scrollbar ---------- */
+html body *::-webkit-scrollbar{width:10px;height:10px}
+html body *::-webkit-scrollbar-thumb{background:#cfd3d8;border-radius:10px;border:2px solid transparent;background-clip:padding-box}
+html body *::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- Palet data (variabel bawaan tiap halaman) ----------
+   Consumed = merah, Available = hijau, Hold = abu. */
+html body *{
+  --silog-red:#d7141b!important;--silog-red-dark:#b81118!important;--silog-red-soft:#fdeeee!important;
+  --silog-text:#1f2328!important;--silog-muted:#656d76!important;--silog-border:#dfe2e6!important;
+  --silog-background:#f4f5f7!important;--silog-surface:#ffffff!important;
+  --bo-red:#d23a3f!important;--bo-blue:#1e7a4e!important;--bo-hold:#b9bfc7!important;--bo-ink:#1f2328!important;--bo-line:#dfe2e6!important;--bo-muted:#656d76!important;
+  --am-red:#d23a3f!important;--am-blue:#1e7a4e!important;--am-amber:#b7791f!important;--am-ink:#1f2328!important;--am-line:#dfe2e6!important;--am-muted:#656d76!important;
+  --bm-red:#d23a3f!important;--bm-blue:#1e7a4e!important;--bm-gold:#b7791f!important;--bm-ink:#1f2328!important;--bm-line:#dfe2e6!important;--bm-muted:#656d76!important;
+  --pc-red:#d23a3f!important;--pc-blue:#1e7a4e!important;--pc-amber:#b7791f!important;--pc-ink:#1f2328!important;--pc-line:#dfe2e6!important;--pc-muted:#656d76!important;
+}
+
+/* =====================================================================
+   LOGIN & REGISTRASI
+   ===================================================================== */
+html body .login-page{
+  position:relative;overflow:hidden;
+  background:url("../images/login-pattern.png") 0 0/220px 220px repeat,var(--st-red-strong)!important;
+}
+html body .login-card{
+  background:#fff!important;border:1px solid var(--st-line)!important;border-radius:12px;
+  box-shadow:0 16px 40px rgba(60,0,4,.25)!important;
+}
+html body .login-left{background:#f4f5f7!important;border-right:1px solid var(--st-line)}
+html body .login-left::before,html body .login-left::after{display:none!important}
+html body .login-right{background:#fff!important;padding:52px 52px}
+html body .login-brand{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+html body .login-brand img{width:40px;height:40px;object-fit:contain}
+html body .login-brand span{display:flex;flex-direction:column;line-height:1.2}
+html body .login-brand strong{font-size:16px;font-weight:700;color:var(--st-ink);letter-spacing:.02em}
+html body .login-brand small{font-size:12px;color:var(--st-muted)}
+html body .login-heading h3{font-size:24px;font-weight:700;color:var(--st-ink);white-space:normal;line-height:1.3}
+html body .login-subtitle{font-size:14px;color:var(--st-muted);margin:8px 0 28px}
+html body .login-page .form-control{height:46px;border-radius:8px;border-color:#d4d8dd}
+html body .btn-login{height:46px;border-radius:8px;letter-spacing:.01em}
+html body .login-footer{
+  position:absolute;left:0;right:0;bottom:16px;text-align:center;
+  color:rgba(255,255,255,.8);font-size:12px;margin:0;
+}
+
+/* =====================================================================
+   DASHBOARD ANGGARAN (Approval)
+   ===================================================================== */
+html body.approval-dashboard .silog-box-header{gap:16px!important;margin-bottom:16px!important;align-items:stretch!important}
+html body.approval-dashboard .silog-box-header .section-title{
+  font-size:24px!important;font-weight:700!important;color:var(--st-ink)!important;display:flex;align-items:center;gap:10px}
+html body.approval-dashboard .silog-box-header .section-title-icon{
+  display:inline-grid;place-items:center;width:36px;height:36px;border-radius:8px;
+  background:var(--st-red-strong);color:#fff!important;font-size:17px}
+html body.approval-dashboard .silog-box-header .section-caption{font-size:13px!important;color:var(--st-muted)!important;margin-top:6px!important}
+html body.approval-dashboard .silog-box-header .bo-subtitle-name{color:var(--st-red-hover)}
+html body.approval-dashboard .silog-filter-box{
+  padding:14px 16px!important;background:var(--st-head)!important;border:1px solid var(--st-line)!important;
+  border-radius:8px!important;box-shadow:none!important}
+html body.approval-dashboard .silog-filter-box h2{margin:0 0 10px!important;font-size:13px!important;font-weight:600!important;color:var(--st-ink)!important}
+html body.approval-dashboard .silog-filter-box h2 i{color:var(--st-red-strong)}
+html body.approval-dashboard .silog-filter-box .exec-filter-grid{gap:8px 10px!important}
+html body.approval-dashboard .silog-filter-box label{font-size:11.5px!important;font-weight:600;color:var(--st-muted)!important;margin-bottom:3px}
+html body.approval-dashboard .silog-filter-box select{height:34px!important;font-size:12.5px!important;border-radius:6px!important}
+html body.approval-dashboard .dashboard-inner h2{font-size:15.5px;font-weight:600;color:var(--st-ink)}
+html body.approval-dashboard [class$="subtitle"],html body.approval-dashboard [class$="caption"]{font-size:12.5px!important;color:var(--st-muted)!important}
+
+/* Baris KPI utama */
+html body .st-kpi-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 16px}
+html body .st-kpi{
+  position:relative;background:#fff;border:1px solid var(--st-line);border-top:3px solid var(--st-tone,#3d434b);
+  border-radius:8px;padding:14px 16px 12px;overflow:hidden;min-width:0}
+html body .st-kpi::before{content:none}
+html body .st-kpi.st-ink{--st-tone:#3d434b}
+html body .st-kpi.st-red{--st-tone:#d23a3f}
+html body .st-kpi.st-green{--st-tone:#1e7a4e}
+html body .st-kpi.st-amber{--st-tone:#8a9099}
+html body .st-kpi-top{display:flex;align-items:center;gap:8px}
+html body .st-kpi-icon{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;font-size:14px;
+  color:var(--st-tone);background:color-mix(in srgb,var(--st-tone) 10%,#fff)}
+html body .st-kpi-label{font-size:12.5px;font-weight:600;color:var(--st-muted)}
+html body .st-kpi-value{font-size:clamp(18px,1.6vw,24px);font-weight:700;color:var(--st-ink);margin:10px 0 10px;white-space:nowrap}
+html body .st-kpi-bar{height:4px;border-radius:2px;background:var(--st-line-soft);overflow:hidden}
+html body .st-kpi-bar span{display:block;height:100%;background:var(--st-tone)}
+html body .st-kpi-foot{font-size:12px;color:var(--st-muted);margin-top:7px}
+@media(max-width:1200px){html body .st-kpi-strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){html body .st-kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Kartu Indikator Pemanfaatan: label kiri, angka kanan */
+html body #budgetOverview .bo-position-card .bo-kpis{grid-template-columns:1fr!important;gap:0!important}
+html body #budgetOverview .bo-position-card .bo-kpi{
+  display:flex!important;flex-direction:row!important;text-align:left!important;
+  justify-content:space-between;align-items:center;gap:12px;
+  background:transparent!important;border:0!important;border-bottom:1px solid var(--st-line-soft)!important;
+  border-radius:0!important;padding:12px 2px!important;min-height:0!important}
+html body #budgetOverview .bo-position-card .bo-kpi:last-child{border-bottom:0!important}
+html body #budgetOverview .bo-position-card .bo-kpi .bo-label{font-size:13px!important;color:var(--st-ink-2)!important;font-weight:500}
+html body #budgetOverview .bo-position-card .bo-kpi-value{font-size:21px!important;margin:0!important;color:var(--st-ink)!important}
+html body #budgetOverview .bo-position-card .bo-kpi-value.bo-red{color:var(--st-red-strong)!important}

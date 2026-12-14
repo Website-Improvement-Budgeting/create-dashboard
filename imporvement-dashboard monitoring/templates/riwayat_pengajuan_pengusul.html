@@ -946,6 +946,8 @@
         .history-content .history-shell { padding: 8px; }
     }
 </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/silog-base.css') }}">
+    <script src="{{ url_for('static', filename='js/silog-ui.js') }}" defer></script>
 </head>
 
 <body>
@@ -957,7 +959,7 @@
     <aside class="sidebar">
 
         <div class="sidebar-brand">
-            <div class="brand-icon">S</div>
+            <div class="brand-icon"><img src="{{ url_for('static', filename='images/logo-silog-white.png') }}" alt="PT Semen Indonesia Logistik"></div>
             <div>
                 <strong>SILOG</strong>
                 <small>Budget Monitoring & Approval</small>
@@ -1092,6 +1094,7 @@
                             <strong class="summary-value">
                                 {{ summary.total or 0 }}
                             </strong>
+                            <small class="silog-kpi-note">Semua pengajuan yang dibuat</small>
                         </div>
 
                         <div class="summary-icon red">
@@ -1108,6 +1111,7 @@
                             <strong class="summary-value">
                                 {{ summary.pending or 0 }}
                             </strong>
+                            <small class="silog-kpi-note">Belum diputuskan Approval</small>
                         </div>
 
                         <div class="summary-icon amber">
@@ -1124,6 +1128,7 @@
                             <strong class="summary-value">
                                 {{ summary.approved or 0 }}
                             </strong>
+                            <small class="silog-kpi-note">Sudah disetujui Approval</small>
                         </div>
 
                         <div class="summary-icon green">
@@ -1140,6 +1145,7 @@
                             <strong class="summary-value">
                                 {{ summary.rejected or 0 }}
                             </strong>
+                            <small class="silog-kpi-note">Tidak disetujui Approval</small>
                         </div>
 
                         <div class="summary-icon">
@@ -1160,7 +1166,7 @@
                         <div class="history-heading-row">
                             <div>
                                 <h2>Daftar Pengajuan Budget</h2>
-                                <p>Pending terlama terlebih dahulu, dilanjutkan Approved dan Rejected terbaru.</p>
+                                <p>Pending terlama terlebih dahulu, dilanjutkan Approved dan Rejected terbaru</p>
                             </div>
 
                             <span class="history-record-count">
@@ -1295,7 +1301,7 @@
                             <strong>Belum Ada Pengajuan</strong>
                             <p>
                                 Belum ditemukan pengajuan sesuai pencarian
-                                atau filter yang dipilih.
+                                atau filter yang dipilih
                             </p>
                         </div>
 
@@ -1580,7 +1586,7 @@
                         </table>
                     </div>
                     {% else %}
-                        <p class="history-note">Belum ada keputusan approval yang tercatat.</p>
+                        <p class="history-note">Belum ada keputusan approval yang tercatat</p>
                     {% endif %}
                     <h4 class="detail-section-title history-subtitle">Data Pengajuan User</h4>
                     <div class="approval-table-wrap">

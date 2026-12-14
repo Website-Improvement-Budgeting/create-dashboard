@@ -482,6 +482,8 @@
             .profile-page .profile-shell { padding: 8px; }
         }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/silog-base.css') }}">
+    <script src="{{ url_for('static', filename='js/silog-ui.js') }}" defer></script>
 </head>
 
 <body class="profile-page">
@@ -491,7 +493,7 @@
     <aside class="sidebar">
 
         <div class="sidebar-brand">
-            <div class="brand-icon">S</div>
+            <div class="brand-icon"><img src="{{ url_for('static', filename='images/logo-silog-white.png') }}" alt="PT Semen Indonesia Logistik"></div>
 
             <div>
                 <strong>SILOG</strong>
@@ -631,6 +633,7 @@
                     <i class="bi bi-person-circle profile-title-icon"></i>
                     Profil Pengusul
                 </h1>
+                <p class="silog-page-caption">Informasi akun dan pengaturan password</p>
             </div>
 
             <!-- notifikasi -->

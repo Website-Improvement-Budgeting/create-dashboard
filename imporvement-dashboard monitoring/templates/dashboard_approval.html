@@ -10,7 +10,7 @@
 
        <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-       <title>Dashboard Budgetting Approval | SILOG</title>
+       <title>Budgeting Approval | SILOG</title>
 
        <!-- Bootstrap -->
 
@@ -3346,6 +3346,8 @@
 @media(max-width:650px){.approval-dashboard .dashboard-inner{padding:8px}.silog-filter-box .exec-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.approval-dashboard .silog-box-header .exec-tab{flex:1 1 45%}}
 </style>
 
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/silog-base.css') }}">
+    <script src="{{ url_for('static', filename='js/silog-ui.js') }}" defer></script>
 </head>
 
 {% set coming_soon_tabs = ('planning','realization','reconciliation') %}
@@ -3362,13 +3364,13 @@
 
            <div class="sidebar-brand">
 
-               <div class="brand-icon">S</div>
+               <div class="brand-icon"><img src="{{ url_for('static', filename='images/logo-silog-white.png') }}" alt="PT Semen Indonesia Logistik"></div>
 
                <div>
 
                    <strong>SILOG</strong>
 
-                   <small>Pemantauan Anggaran & Approval</small>
+                   <small>Budget Monitoring & Approval</small>
 
                </div>
 
@@ -3389,10 +3391,10 @@
                </a>
 
                <a href="{{ url_for('dashboard', tab='overview', year=selected_year, entity_id=selected_entity, biro_id=selected_biro, commitment_item_id=selected_ci) }}" class="nav-item{% if not comparison_page %} active{% endif %}" {% if not comparison_page %}aria-current="page"{% endif %}>
-                   <i class="bi bi-grid-1x2"></i> Dashboard Budgetting
+                   <i class="bi bi-grid-1x2"></i> Budgeting
                </a>
                <a href="{{ url_for('dashboard', tab='planning', year=selected_year, entity_id=selected_entity, biro_id=selected_biro, commitment_item_id=selected_ci) }}" class="nav-item{% if comparison_page %} active{% endif %}" {% if comparison_page %}aria-current="page"{% endif %}>
-                   <i class="bi bi-graph-up"></i> Dashboard Budgetting vs PNL
+                   <i class="bi bi-graph-up"></i> Budgeting vs PNL
                </a>
                <a href="{{ url_for('budget_detail_approval') }}" class="nav-item">
                    <i class="bi bi-wallet2"></i> Budget Detail
@@ -3533,16 +3535,20 @@
 {% macro amount(value) -%}{% if value is none %}—{% else %}<span class="rupiah-value" data-value="{{ value }}">Rp{{ "{:,.0f}".format(value).replace(",", ".") }}</span>{% endif %}{%- endmacro %}
 {% macro status_badge(status) -%}<span class="exec-status {{ status }}">{{ {'critical':'Critical','warning':'Warning','normal':'Normal','no-data':'No Data'}[status] }}</span>{%- endmacro %}
 {% macro percent(value) -%}{% if value is none %}—{% else %}{{ "%.1f"|format(value)|replace(".",",") }}%{% endif %}{%- endmacro %}
+<script>
+window.silogChartEmpty=function(svg,isEmpty,msg){var box=svg&&svg.parentElement;if(!box)return;var m=box.querySelector(':scope > .silog-chart-empty');if(!m){m=document.createElement('div');m.className='silog-chart-empty';box.appendChild(m);}if(getComputedStyle(box).position==='static')box.style.position='relative';m.textContent=msg;m.hidden=!isEmpty;};
+window.silogSeriesEmpty=function(series){return !series||!series.length||series.every(function(r){return Object.keys(r).every(function(k){return k==='month'||k==='day'||k==='label'||k==='period'||!Number(r[k]);});});};
+</script>
 <div class="silog-box-header">
 <div class="silog-heading-tabs">
 <div class="summary-header reference-page-header exec-page-header">
   <div class="summary-heading">
-    <h1 class="section-title"><i class="bi bi-wallet2 section-title-icon"></i> {% if comparison_page %}Dashboard Budgetting vs Tren{% else %}Dashboard Planning &amp; Budgeting{% endif %}</h1>
-    <p class="section-caption">{% if active_tab=='overview' %}<strong class="bo-subtitle-name">Budget Overview</strong> · Kondisi Anggaran Perusahaan{% elif active_tab=='performance' %}<strong class="bo-subtitle-name">Performance &amp; Control</strong> · Kinerja dan Pengendalian Anggaran{% elif active_tab=='approval' %}<strong class="bo-subtitle-name">Approval Monitoring</strong> · Ringkasan dan Monitoring Pengajuan Anggaran{% elif active_tab=='movement' %}<strong class="bo-subtitle-name">Budget Movement</strong> · Pergerakan dan Penyesuaian Anggaran{% else %}<strong class="bo-subtitle-name">{{ {'movement':'Budget Movement','planning':'Cost Trend Analysis','realization':'RKAP Evaluation','reconciliation':'Budgeting vs PNL'}.get(active_tab,'Dashboard Budgeting') }}</strong>{% endif %}</p>
+    <h1 class="section-title"><i class="bi bi-wallet2 section-title-icon"></i> {% if comparison_page %}Dashboard Budgeting vs Tren{% else %}Budgeting{% endif %}</h1>
+    <p class="section-caption">{% if active_tab=='overview' %}<strong class="bo-subtitle-name">Ringkasan Anggaran</strong> · Kondisi anggaran perusahaan{% elif active_tab=='performance' %}<strong class="bo-subtitle-name">Kinerja &amp; Pengendalian</strong> · Kecukupan dan risiko kekurangan anggaran{% elif active_tab=='approval' %}<strong class="bo-subtitle-name">Pemantauan Pengajuan</strong> · Status dan penyelesaian pengajuan anggaran{% elif active_tab=='movement' %}<strong class="bo-subtitle-name">Pergerakan Anggaran</strong> · Pembukaan dan realokasi anggaran{% else %}<strong class="bo-subtitle-name">{{ {'movement':'Pergerakan Anggaran','planning':'Analisis Tren Biaya','realization':'Evaluasi RKAP','reconciliation':'Budgeting vs PNL'}.get(active_tab,'Dashboard Budgeting') }}</strong>{% endif %}{% if data_as_of %}<span class="silog-data-asof-inline"> · <i class="bi bi-clock-history"></i> {{ data_as_of }}</span>{% endif %}</p>
   </div>
 </div>
 <nav class="exec-nav" aria-label="Submenu dashboard">
-{% for tab,label,icon in ([('planning','Cost Trend Analysis','bi-graph-up'),('realization','RKAP Evaluation','bi-bar-chart-line'),('reconciliation','Budgeting vs PNL','bi-intersect')] if comparison_page else [('overview','Budget Overview','bi-speedometer2'),('approval','Approval Monitoring','bi-clipboard-check'),('performance','Performance & Control','bi-shield-check'),('movement','Budget Movement','bi-arrow-left-right')]) %}
+{% for tab,label,icon in ([('planning','Analisis Tren Biaya','bi-graph-up'),('realization','Evaluasi RKAP','bi-bar-chart-line'),('reconciliation','Budgeting vs PNL','bi-intersect')] if comparison_page else [('overview','Ringkasan Anggaran','bi-speedometer2'),('approval','Pemantauan Pengajuan','bi-clipboard-check'),('performance','Kinerja & Pengendalian','bi-shield-check'),('movement','Pergerakan Anggaran','bi-arrow-left-right')]) %}
   <a class="exec-tab {% if active_tab==tab or (active_tab=='risk' and tab=='performance') %}active{% endif %}" href="{{ tab_url(tab) }}" {% if active_tab==tab or (active_tab=='risk' and tab=='performance') %}aria-current="page"{% endif %}><i class="bi {{ icon }}" aria-hidden="true"></i><span>{{ label }}</span></a>
 {% endfor %}
 </nav>
@@ -3555,14 +3561,17 @@
       <input type="hidden" name="funds_center_id" value="all">
       <div class="exec-filter-grid">
         <div><label for="year">Tahun</label><select name="year" id="year">{% for y in budget_years %}<option value="{{ y }}" {% if y == selected_year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></div>
-        <div><label for="entity_id">Entity</label><select name="entity_id" id="entity_id"><option value="all">Semua Entity</option>{% for item in entity_options %}<option value="{{ item.id }}" {% if selected_entity|string == item.id|string %}selected{% endif %}>{{ item.name }}</option>{% endfor %}</select></div>
+        <div><label for="entity_id">Unit Entity</label><select name="entity_id" id="entity_id"><option value="all">Semua Unit Entity</option>{% for item in entity_options %}<option value="{{ item.id }}" {% if selected_entity|string == item.id|string %}selected{% endif %}>{{ item.name }}</option>{% endfor %}</select></div>
         <div ><label for="biro_id">Biro</label><select name="biro_id" id="biro_id"><option value="all">Semua Biro</option>{% for item in biro_options %}<option value="{{ item.id }}" data-entity="{{ item.entity_id }}" {% if selected_biro|string == item.id|string %}selected{% endif %}>{{ item.code }} - {{ item.name }} ({{ item.entity }})</option>{% endfor %}</select></div>
         <div ><label for="commitment_item_id">CI</label><select name="commitment_item_id" id="commitment_item_id"><option value="all">Semua CI</option>{% for item in commitment_item_options %}<option value="{{ item.id }}" {% if selected_ci|string==item.id|string %}selected{% endif %}>{{ item.code }}</option>{% endfor %}</select></div>
       </div>
       <noscript><button type="submit" class="exec-apply">Terapkan</button></noscript>
     </form></aside>
 </div>
-{% if active_tab not in ('overview','performance','approval','movement') and active_tab not in coming_soon_tabs %}<div class="exec-context"><span><i class="bi bi-calendar3"></i> {{ selected_year }}</span><span>{% if selected_entity=='all' %}Semua Entity{% else %}{% for item in entity_options if item.id|string==selected_entity|string %}{{ item.name }}{% endfor %}{% endif %}</span><span>{% if selected_biro=='all' %}Semua Biro{% else %}{% for item in biro_options if item.id|string==selected_biro|string %}{{ item.name }}{% endfor %}{% endif %}</span>{% if selected_scope!='all' or selected_fc!='all' or selected_ci!='all' %}<span>Filter lanjutan aktif</span>{% endif %}{% if executive %}<span class="exec-asof">Posisi data: {{ executive.as_of }}</span>{% endif %}</div>
+{% if active_tab not in ('overview','performance','approval','movement') and active_tab not in coming_soon_tabs %}<div class="exec-context"><span><i class="bi bi-calendar3"></i> {{ selected_year }}</span><span>{% if selected_entity=='all' %}Semua Unit Entity{% else %}{% for item in entity_options if item.id|string==selected_entity|string %}{{ item.name }}{% endfor %}{% endif %}</span><span>{% if selected_biro=='all' %}Semua Biro{% else %}{% for item in biro_options if item.id|string==selected_biro|string %}{{ item.name }}{% endfor %}{% endif %}</span>{% if selected_scope!='all' or selected_fc!='all' or selected_ci!='all' %}<span>Filter lanjutan aktif</span>{% endif %}{% if executive %}<span class="exec-asof">Posisi data: {{ executive.as_of }}</span>{% endif %}</div>
+{% endif %}
+{% if active_tab in ('overview','performance') and summary is defined and summary and not summary.current_budget %}
+<div class="silog-filter-empty"><i class="bi bi-inbox" aria-hidden="true"></i><div><strong>Tidak ada anggaran untuk filter ini</strong><span>Biro/Unit Entity/CI yang dipilih belum memiliki Current Budget pada {{ selected_year }}. Coba ubah filter{% if selected_entity != 'all' or selected_biro != 'all' or selected_ci != 'all' %} atau <a href="{{ url_for('dashboard', tab=active_tab, year=selected_year) }}">Reset filter</a>{% endif %}.</span></div></div>
 {% endif %}
 {% if active_tab=='overview' %}
 {% set current = summary.current_budget %}
@@ -3595,26 +3604,60 @@
   </div>
 {%- endmacro %}
 {% macro overview_amount(value) -%}{{ bo_money(value) if budget_overview.has_data else '—' }}{%- endmacro %}
-<section id="budgetOverview" aria-label="Budget Overview">
+<section id="budgetOverview" aria-label="Ringkasan Anggaran">
+  {# Panel Perlu Perhatian: hanya membaca data yang sudah dihitung, tidak mengubah logika #}
+  {% set att = namespace(n=0, near=[], low=none) %}
+  {% for e in budget_overview.entities %}
+    {% if e.utilization_rate is not none and e.utilization_rate >= 90 %}{% set att.near = att.near + [e] %}{% endif %}
+    {% if e.composition_valid and e.current_budget > 0 %}
+      {% set e_abs = e.consumed_budget / e.current_budget * 100 %}
+      {% if e_abs < 25 and (att.low is none or e_abs < att.low[1]) %}{% set att.low = (e, e_abs) %}{% endif %}
+    {% endif %}
+  {% endfor %}
+  {% set att_near = att.near|sort(reverse=true, attribute='utilization_rate') %}
+  {% set att_urgent = (executive and executive.risk.shortage and executive.risk.shortage > 0) or (executive and executive.approval.pending and executive.approval.pending > 0) or (att_near|length > 0) %}
+  {% if att_urgent %}
+  <div class="bo-attention-panel{% if not att_urgent %} is-safe{% endif %}" aria-label="{{ 'Perlu perhatian' if att_urgent else 'Kondisi aman' }}">
+    {% if att_urgent %}
+    <div class="bo-attention-title"><i class="bi bi-bell" aria-hidden="true"></i> Perlu Perhatian</div>
+    {% else %}
+    <div class="bo-attention-title is-safe"><i class="bi bi-shield-check" aria-hidden="true"></i> Kondisi Aman</div>
+    {% endif %}
+    <div class="bo-attention-items">
+    {% if executive and executive.risk.shortage and executive.risk.shortage > 0 %}{% set att.n = att.n + 1 %}
+      <a class="bo-att-item is-red" href="{{ tab_url('risk') }}"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span><strong>{{ executive.risk.biro_count or 0 }} Biro</strong> berpotensi kekurangan anggaran senilai <strong>{{ bo_money(executive.risk.shortage) }}</strong></span><i class="bi bi-chevron-right bo-att-go" aria-hidden="true"></i></a>
+    {% endif %}
+    {% if executive and executive.approval.pending and executive.approval.pending > 0 %}{% set att.n = att.n + 1 %}
+      <a class="bo-att-item is-amber" href="{{ url_for('manajemen_approval') }}"><i class="bi bi-hourglass-split" aria-hidden="true"></i><span><strong>{{ executive.approval.pending }} pengajuan</strong> menunggu keputusan{% if executive.approval.oldest_days is not none %}, terlama <strong>{{ executive.approval.oldest_days }} hari</strong>{% endif %}</span><i class="bi bi-chevron-right bo-att-go" aria-hidden="true"></i></a>
+    {% endif %}
+    {% if att_near %}{% set att.n = att.n + 1 %}
+      <a class="bo-att-item is-red" href="{{ url_for('budget_detail_approval') }}"><i class="bi bi-speedometer" aria-hidden="true"></i><span>Unit Entity <strong>{{ att_near[0].label }}</strong> sudah memakai <strong>{{ percent(att_near[0].utilization_rate) }}</strong> Consumable Budget{% if att_near|length > 1 %} dan {{ att_near|length - 1 }} Unit Entity lainnya di atas 90%{% endif %}</span><i class="bi bi-chevron-right bo-att-go" aria-hidden="true"></i></a>
+    {% endif %}
+    {% if not att_urgent %}
+      <div class="bo-att-item is-green"><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Tidak ada pengajuan tertunda atau kekurangan anggaran</span></div>
+    {% endif %}
+    </div>
+  </div>
+  {% endif %}
   <div class="bo-grid bo-position-grid">
     <article class="bo-card bo-position-card">
       <h2>Posisi Anggaran</h2>
       <p class="bo-subtitle">Alokasi anggaran dan tingkat pemanfaatannya</p>
       <div class="bo-kpis">
         <div class="bo-kpi">
-          <span class="bo-label">Current Budget</span><strong class="bo-kpi-value">{{ overview_amount(current) }}</strong>
+          <span class="bo-label">Current Budget</span><strong class="bo-kpi-value">{{ overview_amount(current) }}</strong><small class="bo-kpi-desc">Total anggaran tahun ini</small>
         </div>
         <div class="bo-kpi">
-          <span class="bo-label">Consumable Budget</span><strong class="bo-kpi-value">{{ overview_amount(summary.consumable_budget) }}</strong>
+          <span class="bo-label">Consumable Budget</span><strong class="bo-kpi-value">{{ overview_amount(summary.consumable_budget) }}</strong><small class="bo-kpi-desc">Anggaran yang sudah dibuka</small>
         </div>
         <div class="bo-kpi">
-          <span class="bo-label">Budget Absorption</span><strong class="bo-kpi-value bo-red" title="Consumed Budget / Current Budget">{{ percent(budget_overview.absorption) }}</strong>
+          <span class="bo-label">Budget Absorption</span><strong class="bo-kpi-value bo-red" title="Consumed Budget / Current Budget">{{ percent(budget_overview.absorption) }}</strong><small class="bo-kpi-desc">Consumed ÷ Current Budget</small>
         </div>
         <div class="bo-kpi">
-          <span class="bo-label">Budget Utilization</span><strong class="bo-kpi-value bo-blue" title="Consumed Budget / Consumable Budget">{{ percent(budget_overview.utilization) }}</strong>
+          <span class="bo-label">Budget Utilization</span><strong class="bo-kpi-value bo-blue" title="Consumed Budget / Consumable Budget">{{ percent(budget_overview.utilization) }}</strong><small class="bo-kpi-desc">Consumed ÷ Consumable</small>
         </div>
       </div>
-      {% if not budget_overview.has_data %}<p class="bo-empty">Tidak ada data anggaran untuk filter ini.</p>{% endif %}
+      {% if not budget_overview.has_data %}<p class="bo-empty">Belum Ada Data Anggaran</p>{% endif %}
     </article>
     <article class="bo-card bo-composition-card">
       <h2>Komposisi Anggaran</h2>
@@ -3640,8 +3683,8 @@
   </div>
   <div class="bo-grid bo-entity-grid">
     <article class="bo-card bo-entity-chart-card">
-      <h2>Posisi Anggaran Setiap Entity</h2>
-      <p class="bo-subtitle">Komposisi terhadap Current Budget masing-masing Entity</p>
+      <h2>Posisi Anggaran Setiap Unit Entity</h2>
+      <p class="bo-subtitle">Komposisi terhadap Current Budget masing-masing Unit Entity</p>
       <div class="bo-entity-legend" aria-label="Legenda komposisi anggaran">
         <span><i class="bo-swatch consumed" aria-hidden="true"></i>Consumed Budget</span><span><i class="bo-swatch available" aria-hidden="true"></i>Available Budget</span><span><i class="bo-swatch hold" aria-hidden="true"></i>Approval Hold Amount</span>
       </div>
@@ -3667,14 +3710,14 @@
           {% elif row.current_budget==0 and row.consumed_budget==0 and row.available_amount==0 and row.approval_hold==0 %}<div class="bo-empty">Anggaran nol</div>
           {% else %}<div class="bo-empty bo-red">Komposisi perlu validasi</div>{% endif %}
         </div>
-      {% else %}<div class="bo-empty">Tidak ada Entity untuk filter ini.</div>{% endfor %}
+      {% else %}<div class="bo-empty">Belum Ada Data Unit Entity</div>{% endfor %}
       </div>
     </article>
     <div class="bo-entity-right">
     <article class="bo-card bo-entity-table-card">
-      <h2>Anggaran Setiap Entity</h2>
-      <p class="bo-subtitle">Nominal anggaran Satuan Miliar dan utilisasi terhadap Consumable Budget</p>
-      <div class="bo-table-scroll" tabindex="0" role="region" aria-label="Tabel Anggaran Setiap Entity">
+      <h2>Anggaran Setiap Unit Entity</h2>
+      <p class="bo-subtitle">Nominal anggaran dalam Rp miliar dan utilisasi terhadap Consumable Budget</p>
+      <div class="bo-table-scroll" tabindex="0" role="region" aria-label="Tabel Anggaran Setiap Unit Entity">
         <table class="bo-table">
           <thead><tr><th scope="col">Unit<br>Entity</th><th scope="col">Current<br>Budget</th><th scope="col">Consumable<br>Budget</th><th scope="col">Consumed<br>Budget</th><th scope="col">Available<br>Budget</th><th scope="col" title="Consumed Budget / Consumable Budget">Budget<br>Utilization</th></tr></thead>
           <tbody>
@@ -3686,7 +3729,7 @@
               <td>{{ bo_miliar(row.current_budget) }}</td><td>{{ bo_miliar(row.consumable_budget) }}</td><td>{{ bo_miliar(row.consumed_budget) }}</td><td>{{ bo_miliar(row.available_amount) }}</td>
               <td class="bo-blue"><strong>{{ percent(row.utilization_rate) }}</strong></td>
             </tr>
-          {% else %}<tr><td colspan="6" class="bo-empty">Tidak ada Entity untuk filter ini.</td></tr>{% endfor %}
+          {% else %}<tr><td colspan="6" class="bo-empty">Belum Ada Data Unit Entity</td></tr>{% endfor %}
           </tbody>
           {% if budget_overview.has_data %}
           <tfoot><tr><th scope="row">TOTAL</th><td>{{ bo_miliar(summary.current_budget) }}</td><td>{{ bo_miliar(summary.consumable_budget) }}</td><td>{{ bo_miliar(summary.consumed_budget) }}</td><td>{{ bo_miliar(summary.available_amount) }}</td><td class="bo-blue">{{ percent(budget_overview.utilization) }}</td></tr></tfoot>
@@ -3699,30 +3742,30 @@
     <p class="bo-subtitle">Potensi kekurangan, pengajuan tertunda, dan penyesuaian anggaran</p>
     <div class="bo-attention-grid">
       <section class="bo-insight" style="--accent:#cf173a">
-        <h3>Budget Shortage</h3>
+        <h3>Kekurangan Anggaran</h3>
         <div class="bo-insight-metrics">
           <div><strong class="bo-insight-value">{{ bo_money(executive.risk.shortage) }}</strong><small>Potensi Kekurangan</small></div>
           <div><strong class="bo-insight-value">{{ executive.risk.biro_count ~ ' Biro' if executive.risk.biro_count is not none else '—' }}</strong><small>Biro Terdampak</small></div>
         </div>
-        {% if executive.risk.unassigned %}<small>Termasuk {{ bo_money(executive.risk.unassigned) }} pada pos tanpa Biro teridentifikasi.</small>{% endif %}
-        <a href="{{ tab_url('risk') }}" class="bo-insight-link">Performance &amp; Control <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        {% if executive.risk.unassigned %}<small>Termasuk {{ bo_money(executive.risk.unassigned) }} pada pos tanpa Biro teridentifikasi</small>{% endif %}
+        <a href="{{ tab_url('risk') }}" class="bo-insight-link">Kinerja &amp; Pengendalian <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
       </section>
       <section class="bo-insight" style="--accent:#a86e0d">
-        <h3>Approval Backlog</h3>
+        <h3>Antrean Pengajuan</h3>
         <div class="bo-insight-metrics">
           <div><strong class="bo-insight-value">{{ executive.approval.pending ~ ' REQ' if executive.approval.pending is not none else '—' }}</strong><small>Pengajuan Tertunda</small></div>
-          <div><strong class="bo-insight-value">{{ executive.approval.oldest_days ~ ' Hari' if executive.approval.oldest_days is not none else '—' }}</strong><small>Pending Terlama</small></div>
+          <div><strong class="bo-insight-value">{{ executive.approval.oldest_days ~ ' Hari' if executive.approval.oldest_days is not none else '—' }}</strong><small>Tertunda Terlama</small></div>
         </div>
-        <a href="{{ tab_url('approval') }}" class="bo-insight-link">Approval Monitoring <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        <a href="{{ tab_url('approval') }}" class="bo-insight-link">Pemantauan Pengajuan <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
       </section>
       <section class="bo-insight" style="--accent:#2764bb">
-        <h3>Budget Movement</h3>
+        <h3>Pergerakan Anggaran</h3>
         <div class="bo-insight-metrics">
-          <div><strong class="bo-insight-value">{{ bo_money(budget_overview.movement.open_budget_amount) }}</strong><small>Open Budget</small></div>
-          <div><strong class="bo-insight-value">{{ bo_money(budget_overview.movement.reallocation_amount) }}</strong><small>Realokasi Budget</small></div>
+          <div><strong class="bo-insight-value">{{ bo_money(budget_overview.movement.open_budget_amount) }}</strong><small>Pembukaan Anggaran</small></div>
+          <div><strong class="bo-insight-value">{{ bo_money(budget_overview.movement.reallocation_amount) }}</strong><small>Realokasi Anggaran</small></div>
         </div>
-        {% if budget_overview.movement.open_budget_amount is none or budget_overview.movement.reallocation_amount is none %}<small>Data alokasi belum dapat dimuat.</small>{% endif %}
-        <a href="{{ tab_url('movement') }}" class="bo-insight-link">Budget Movement <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        {% if budget_overview.movement.open_budget_amount is none or budget_overview.movement.reallocation_amount is none %}<small>Data alokasi belum dapat dimuat</small>{% endif %}
+        <a href="{{ tab_url('movement') }}" class="bo-insight-link">Pergerakan Anggaran <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
       </section>
     </div>
   </article>
@@ -3787,17 +3830,17 @@
 {% macro pc_full(value) -%}Rp{{ '{:,.2f}'.format(value).replace(',','~').replace('.',',').replace('~','.') }}{%- endmacro %}
 {% macro pc_pct(v) -%}{%- if v is none -%}—{%- elif 0 < v < 0.05 -%}&lt;0,1%{%- else -%}{{ percent(v) }}{%- endif -%}{%- endmacro %}
 {% macro pc_top_buttons(kind) -%}
-<div class="pc-top-controls" role="group" aria-label="Jumlah data {{ kind }}">{% for n in [5,10,15,20] %}<button type="button" class="pc-mode pc-limit" data-list="{{ kind }}" data-limit="{{ n }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">Top {{ n }}</button>{% endfor %}</div>
+<div class="pc-top-controls" role="group" aria-label="Jumlah data {{ kind }}">{% for n in [5,10,15,20] %}<button type="button" class="pc-mode pc-limit" data-list="{{ kind }}" data-limit="{{ n }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ n }} Teratas</button>{% endfor %}</div>
 {%- endmacro %}
-<section id="performanceControl" aria-label="Budget Performance & Control">
+<section id="performanceControl" aria-label="Kinerja & Pengendalian Anggaran">
   <div class="pc-kpis">
     <article class="pc-card pc-kpi-group pc-sufficiency">
-      <h2>Kecukupan Anggaran</h2><p class="pc-caption">Kemampuan pemenuhan kebutuhan pengajuan Pending</p>
+      <h2>Kecukupan Anggaran</h2><p class="pc-caption">Kemampuan pemenuhan kebutuhan pengajuan tertunda</p>
       <div class="pc-kpi-items">
-      {% for label,v,share,desc,icon,color in [('Pending Demand',pc.pending,none,'Nilai Pengajuan Berstatus Pending','inbox',''),('Available Coverage',pc.covered,pc.covered_pct,'Nilai Pengajuan Dapat Dipenuhi','wallet2','pc-blue'),('Potential Shortage',pc.shortage,pc.shortage_pct,'Nilai Potensi Kekurangan Anggaran','exclamation-triangle','pc-red')] %}
+      {% for label,v,share,desc,icon,color in [('Kebutuhan Tertunda',pc.pending,none,'Nilai Pengajuan Berstatus Tertunda','inbox',''),('Cakupan Tersedia',pc.covered,pc.covered_pct,'Nilai Pengajuan Dapat Dipenuhi','wallet2','pc-blue'),('Potensi Kekurangan',pc.shortage,pc.shortage_pct,'Nilai Potensi Kekurangan Anggaran','exclamation-triangle','pc-red')] %}
         <section class="pc-kpi">
           <span class="pc-kpi-label"><i class="bi bi-{{ icon }}" aria-hidden="true"></i> {{ label }}</span>
-          <strong class="{{ color }}">{{ pc_money(v) if pc.has_data else '—' }}{% if not loop.first %} <span class="pc-kpi-pct">({{ pc_pct(share) }})</span>{% endif %}</strong>
+          <strong class="{{ color }}">{{ pc_money(v) if pc.has_data else '—' }}{% if not loop.first and share is not none %} <span class="pc-kpi-pct">({{ pc_pct(share) }})</span>{% endif %}</strong>
           <small>{{ desc }}</small>
         </section>
       {% endfor %}
@@ -3806,7 +3849,7 @@
     <article class="pc-card pc-kpi-group pc-adjustment">
       <h2>Penyesuaian Anggaran</h2><p class="pc-caption">Jumlah Biro penerima pembukaan dan realokasi anggaran</p>
       <div class="pc-kpi-items">
-      {% for key,label,description,icon in [('open','Open Budget','Biro Penerima Open Budget','unlock'),('reallocation','Budget Reallocation','Biro Penerima Realokasi','arrow-left-right')] %}
+      {% for key,label,description,icon in [('open','Pembukaan Anggaran','Biro Penerima Pembukaan Anggaran','unlock'),('reallocation','Realokasi Anggaran','Biro Penerima Realokasi','arrow-left-right')] %}
         <section class="pc-kpi">
           <span class="pc-kpi-label"><i class="bi bi-{{ icon }}" aria-hidden="true"></i> {{ label }}</span>
           {% if pc.movement[key~'_count'] is not none %}
@@ -3822,21 +3865,21 @@
       </div>
     </article>
   </div>
-  {% if not pc.has_data %}<div class="pc-empty">Data anggaran tidak tersedia untuk filter ini.</div>{% endif %}
+  {% if not pc.has_data %}<div class="pc-empty">Data anggaran tidak tersedia untuk filter ini</div>{% endif %}
   <div class="pc-grid">
     <article class="pc-card pc-matrix-card">
       <div class="pc-panel-head">
-        <div class="pc-panel-title"><h2>Budget Performance Matrix</h2><p class="pc-caption">Penggunaan dan risiko kekurangan anggaran setiap Biro/Entity</p></div>
+        <div class="pc-panel-title"><h2>Matriks Kinerja Anggaran</h2><p class="pc-caption">Penggunaan dan risiko kekurangan anggaran setiap Biro/Unit Entity</p></div>
         <div class="pc-panel-options">
           <div class="pc-controls" role="group" aria-label="Mode matriks">
-          {% for mode,label in [('utilization','Utilization'),('absorption','Absorption'),('shortage','Shortage')] %}
+          {% for mode,label in [('utilization','Utilization'),('absorption','Absorption'),('shortage','Kekurangan')] %}
             <button class="pc-mode" type="button" data-mode="{{ mode }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ label }}</button>
           {% endfor %}
           </div>
           <p class="pc-mode-note" id="pcModeNote">Utilization terhadap Consumable Budget</p>
         </div>
       </div>
-      <div class="pc-scroll" tabindex="0" role="region" aria-label="Budget Performance Matrix">
+      <div class="pc-scroll" tabindex="0" role="region" aria-label="Matriks Kinerja Anggaran">
         {% if pc.matrix %}
         <table class="pc-matrix" style="--pc-entity-count:{{ pc.entities|length }}"><colgroup><col class="pc-matrix-bureau">{% for e in pc.entities %}<col class="pc-matrix-entity">{% endfor %}</colgroup><thead><tr><th scope="col" aria-label="Biro"></th>{% for e in pc.entities %}<th scope="col" title="{{ e.label|upper }}">{{ 'KPS' if e.label|upper == 'KANTOR PUSAT SILOG' else e.label|upper }}</th>{% endfor %}</tr></thead>
         <tbody id="pcMatrixBody">{% for r in pc.matrix %}<tr data-bureau="{{ r.label|upper }}"><th scope="row">{{ r.label|upper }}</th>
@@ -3848,19 +3891,19 @@
             data-current="{{ pc_full(cell.current) }}" data-consumable="{{ pc_full(cell.consumable) }}" data-consumed="{{ pc_full(cell.consumed) }}"
             data-available="{{ pc_full(cell.available) }}" data-hold="{{ pc_full(cell.hold) }}" data-pending="{{ pc_full(cell.pending) }}"
             data-shortage-full="{{ pc_full(cell.shortage) }}" data-coverage="{{ percent(cell.covered / cell.pending * 100) if cell.pending > 0 else '—' }}"
-            data-count="{{ cell.count }}" aria-haspopup="dialog">{{ percent(cell.utilization) if cell.utilization is not none else '—' }}</button>
+            data-count="{{ cell.count }}" aria-haspopup="dialog">{{ percent(cell.utilization) if cell.utilization else '—' }}</button>
           {% else %}<span class="pc-na" title="Tidak terdapat rincian anggaran pada kombinasi ini">—</span>{% endif %}
           </td>{% endfor %}</tr>{% endfor %}</tbody></table>
-        {% else %}<div class="pc-empty">Tidak ada kombinasi Biro dan Entity.</div>{% endif %}
+        {% else %}<div class="pc-empty">Belum Ada Data Biro &amp; Unit Entity</div>{% endif %}
       </div>
       <div class="pc-matrix-footer">
         <div class="pc-scale"><span id="pcScaleStart">0%</span>{% for color in ['#f0f5fc','#d9e8fa','#8db5e8','#fff0bf','#ffdbb4','#cf173a'] %}<i data-color-index="{{ loop.index0 }}" style="--scale-color:{{ color }}"></i>{% endfor %}<span id="pcScaleEnd">≥100%</span></div>
-        <span class="pc-unavailable"><i></i> — Tidak tersedia</span>
+        <span class="pc-unavailable"><i></i> — 0% / tidak ada anggaran</span>
       </div>
     </article>
     <article class="pc-card pc-coverage-card">
-      <h2>Analisis Kecukupan Anggaran</h2><p class="pc-caption">Komposisi potensi pemenuhan Pending Demand setiap Entity</p>
-      {% set coverage_fields = [('Available Coverage','covered','#2764bb'),('Potential Open Budget','potential_open','#d5a23a'),('Remaining Shortage','remaining','#cf173a')] %}
+      <h2>Analisis Kecukupan Anggaran</h2><p class="pc-caption">Komposisi potensi pemenuhan Kebutuhan Tertunda setiap Unit Entity</p>
+      {% set coverage_fields = [('Cakupan Tersedia','covered','#2764bb'),('Potensi Pembukaan Anggaran','potential_open','#d5a23a'),('Sisa Kekurangan','remaining','#cf173a')] %}
       <div class="pc-entity-legend">
         {% for label,k,color in coverage_fields %}<span><i class="pc-swatch" style="--c:{{ color }}"></i>{{ label }}</span>{% endfor %}
       </div>
@@ -3873,32 +3916,32 @@
             <div class="pc-bar">
               {% for label,k,color in coverage_fields %}{% if e[k]>0 %}<button type="button" class="pc-segment" style="--c:{{ color }};width:{{ e[k~'_pct'] }}%" data-title="{{ e.label|upper }} — {{ label }}" data-share="{{ pc_pct(e[k~'_pct']) }}" data-amount="{{ pc_full(e[k]) }}" data-demand="{{ pc_full(e.pending) }}" aria-label="{{ label }} {{ pc_pct(e[k~'_pct']) }}, {{ pc_full(e[k]) }}" aria-haspopup="dialog">{% if e[k~'_pct']>=12 %}{{ pc_pct(e[k~'_pct']) }}{% endif %}</button>{% endif %}{% endfor %}
             </div>
-          {% else %}<div class="pc-bar"><span class="pc-no-demand">Tidak Terdapat Pending Demand</span></div>{% endif %}
+          {% else %}<div class="pc-bar"><span class="pc-no-demand">Belum Ada Kebutuhan Tertunda</span></div>{% endif %}
           </div>
           {% if e.pending > 0 %}
-          <button type="button" class="pc-rp-align pc-coverage-summary pc-detail-list" data-title="{{ e.label|upper }} — Komposisi Pending Demand" title="Lihat rincian komposisi Pending Demand" aria-label="Lihat rincian Pending Demand {{ e.label|upper }}" aria-haspopup="dialog"><span>Rp</span><strong>{{ pc_money(e.pending)[2:] }}</strong><span class="pc-detail-data" hidden><span data-label="Pending Demand" data-value="{{ pc_full(e.pending) }}"></span>{% for label,k,color in coverage_fields %}<span data-label="{{ label }}" data-value="{{ pc_full(e[k]) }} ({{ pc_pct(e[k~'_pct']) }})"></span>{% endfor %}</span></button>
+          <button type="button" class="pc-rp-align pc-coverage-summary pc-detail-list" data-title="{{ e.label|upper }} — Komposisi Kebutuhan Tertunda" title="Lihat rincian komposisi Kebutuhan Tertunda" aria-label="Lihat rincian Kebutuhan Tertunda {{ e.label|upper }}" aria-haspopup="dialog"><span>Rp</span><strong>{{ pc_money(e.pending)[2:] }}</strong><span class="pc-detail-data" hidden><span data-label="Kebutuhan Tertunda" data-value="{{ pc_full(e.pending) }}"></span>{% for label,k,color in coverage_fields %}<span data-label="{{ label }}" data-value="{{ pc_full(e[k]) }} ({{ pc_pct(e[k~'_pct']) }})"></span>{% endfor %}</span></button>
           {% else %}<span class="pc-rp-align"><span>Rp</span><strong>{{ pc_money(e.pending)[2:] }}</strong></span>{% endif %}
         </div>
-      {% else %}<div class="pc-empty">Tidak ada Entity untuk filter ini.</div>{% endfor %}
+      {% else %}<div class="pc-empty">Belum Ada Data Unit Entity</div>{% endfor %}
       </div>
     </article>
     <article class="pc-card pc-concentration-card">
-      <div class="pc-panel-head"><div class="pc-panel-title"><h2>Konsentrasi Potential Shortage</h2><p class="pc-caption">Kontribusi setiap Biro terhadap Total Potential Shortage</p></div><div class="pc-panel-options">{{ pc_top_buttons('concentration') }}<p class="pc-mode-note">Urut nominal Potential Shortage tertinggi</p></div></div>
-      <div class="pc-concentration-rows" id="pcConcentrationList" tabindex="0" role="region" aria-label="{{ 'Konsentrasi Potential Shortage' if pc.concentration else 'Tidak ada Potential Shortage' }}">
+      <div class="pc-panel-head"><div class="pc-panel-title"><h2>Konsentrasi Potensi Kekurangan</h2><p class="pc-caption">Kontribusi setiap Biro terhadap Total Potensi Kekurangan</p></div><div class="pc-panel-options">{{ pc_top_buttons('concentration') }}<p class="pc-mode-note">Urut nominal Potensi Kekurangan tertinggi</p></div></div>
+      <div class="pc-concentration-rows" id="pcConcentrationList" tabindex="0" role="region" aria-label="{{ 'Konsentrasi Potensi Kekurangan' if pc.concentration else 'Tidak ada Potensi Kekurangan' }}">
       {% for r in pc.concentration[:20] %}
         <button type="button" class="pc-concentration-item pc-detail-list" data-title="{{ r.entity|upper }} — {{ r.bureau|upper }}" aria-haspopup="dialog" {% if loop.index>5 %}hidden{% endif %}>
           <span class="pc-owner" title="{{ r.bureau|upper }} · {{ r.entity|upper }}"><span>{{ r.bureau|upper }}</span><small>{{ r.entity|upper }}</small></span>
           <span class="pc-risk-track"><span style="width:{{ r.share }}%"></span></span>
           <span class="pc-rp-align pc-nowrap"><span>Rp</span><strong>{{ pc_money(r.shortage)[2:] }} ({{ pc_pct(r.share) }})</strong></span>
-          <span hidden class="pc-detail-data"><span data-label="Total Potential Shortage" data-value="{{ pc_full(r.shortage) }}"></span><span data-label="Kontribusi" data-value="{{ pc_pct(r.share) }}"></span>{% for d in r.details %}<span data-label="{{ d.commitment_item|upper }} — {{ d.commitment_name|upper }} · FC {{ d.funds_center }} · Budget ID {{ d.budget_id }}" data-value="{{ pc_full(d.shortage) }}"></span>{% endfor %}</span>
+          <span hidden class="pc-detail-data"><span data-label="Total Potensi Kekurangan" data-value="{{ pc_full(r.shortage) }}"></span><span data-label="Kontribusi" data-value="{{ pc_pct(r.share) }}"></span>{% for d in r.details %}<span data-label="{{ d.commitment_item|upper }} — {{ d.commitment_name|upper }} · FC {{ d.funds_center }} · Budget ID {{ d.budget_id }}" data-value="{{ pc_full(d.shortage) }}"></span>{% endfor %}</span>
         </button>
       {% endfor %}
-      {% for _ in range(5 - (pc.concentration|length)) %}<div class="pc-concentration-item pc-concentration-placeholder" aria-hidden="true"></div>{% endfor %}
+      {% if not pc.concentration %}<div class="pc-empty silog-empty-center">Belum Ada Potensi Kekurangan Anggaran</div>{% else %}{% for _ in range(5 - (pc.concentration|length)) %}<div class="pc-concentration-item pc-concentration-placeholder" aria-hidden="true"></div>{% endfor %}{% endif %}
       </div>
-      <div class="pc-total-footer"><span>Total Potential Shortage</span><strong>{{ pc_money(pc.shortage) if pc.has_data else '—' }}</strong></div>
+      <div class="pc-total-footer"><span>Total Potensi Kekurangan</span><strong>{{ pc_money(pc.shortage) if pc.has_data else '—' }}</strong></div>
     </article>
     <article class="pc-card pc-ranking-card">
-      <div class="pc-panel-head"><div class="pc-panel-title"><h2>Top Consumed Budget</h2><p class="pc-caption">Kontribusi Commitment Item terhadap Total Consumed Budget</p></div><div class="pc-panel-options">{{ pc_top_buttons('ranking') }}<p class="pc-mode-note">Urut nominal Consumed Budget tertinggi</p></div></div>
+      <div class="pc-panel-head"><div class="pc-panel-title"><h2>Consumed Budget Terbesar</h2><p class="pc-caption">Kontribusi Commitment Item terhadap Total Consumed Budget</p></div><div class="pc-panel-options">{{ pc_top_buttons('ranking') }}<p class="pc-mode-note">Urut nominal Consumed Budget tertinggi</p></div></div>
       <div class="pc-ranked" id="pcRankingList" tabindex="0">
         {% for item in pc.ranking %}
         <button type="button" class="pc-rank-item pc-detail-list" data-title="{{ item.code|upper }} — {{ item.name|upper }}" data-consumed="{{ item.consumed }}" aria-haspopup="dialog" {% if loop.index>5 %}hidden{% endif %}>
@@ -3907,23 +3950,23 @@
           <span class="pc-rp-align pc-nowrap"><span>Rp</span><strong>{{ pc_money(item.consumed)[2:] }} ({{ pc_pct(item.share) }})</strong></span>
           <span hidden class="pc-detail-data"><span data-label="Total Consumed Budget CI" data-value="{{ pc_full(item.consumed) }}"></span><span data-label="Kontribusi" data-value="{{ pc_pct(item.share) }}"></span>{% for d in item.breakdown %}<span data-label="{{ d.entity|upper }} · {{ d.bureau|upper }}" data-value="{{ pc_full(d.consumed) }}"></span>{% endfor %}</span>
         </button>
-        {% else %}<div class="pc-empty">Tidak ada Consumed Budget positif untuk filter ini.</div>{% endfor %}
+        {% else %}<div class="pc-empty silog-empty-center">Belum Ada Consumed Budget</div>{% endfor %}
       </div>
-      <div class="pc-total-footer"><span id="pcTopNote">Kontribusi Top 5 terhadap Total Consumed Budget</span><strong id="pcTopShare">—</strong></div>
+      <div class="pc-total-footer"><span id="pcTopNote">Kontribusi 5 Teratas terhadap Total Consumed Budget</span><strong id="pcTopShare">—</strong></div>
     </article>
     <article class="pc-card pc-priority-card">
-    <div class="pc-panel-head"><div class="pc-panel-title"><h2>Prioritas Pengendalian Anggaran</h2><p class="pc-caption">Rincian dengan Potential Shortage terbesar · Nominal Rp juta</p></div><div class="pc-panel-options">{{ pc_top_buttons('priority') }}<p class="pc-mode-note">Urut nominal Potential Shortage tertinggi</p></div></div>
+    <div class="pc-panel-head"><div class="pc-panel-title"><h2>Prioritas Pengendalian Anggaran</h2><p class="pc-caption">Rincian dengan Potensi Kekurangan terbesar · Nominal Rp juta</p></div><div class="pc-panel-options">{{ pc_top_buttons('priority') }}<p class="pc-mode-note">Urut nominal Potensi Kekurangan tertinggi</p></div></div>
     {% if pc.priority %}
-    <div class="pc-priority-scroll" id="pcPriorityList" tabindex="0"><table class="pc-table"><thead><tr>{% for first,second in [('Biro /','Entity'),('Commitment','Item'),('Available','Budget'),('Pending','Demand'),('Potential','Shortage'),('Potential','Action')] %}<th scope="col">{{ first }}<br>{{ second }}</th>{% endfor %}</tr></thead>
+    <div class="pc-priority-scroll" id="pcPriorityList" tabindex="0"><table class="pc-table"><thead><tr>{% for first,second in [('Biro /','Unit Entity'),('Commitment','Item'),('Available','Budget'),('Kebutuhan','Tertunda'),('Potensi','Kekurangan'),('Usulan','Tindakan')] %}<th scope="col">{{ first }}<br>{{ second }}</th>{% endfor %}</tr></thead>
     <tbody>{% for r in pc.priority[:20] %}<tr class="pc-priority-row" {% if loop.index>5 %}hidden{% endif %} data-requests="{{ r.pending_requests if r.pending_requests is not none else '—' }}"
-      data-title="{{ r.entity|upper }} — {{ r.bureau|upper }}" data-scope="{{ r.budget_scope }}" data-fc="{{ r.funds_center }}" data-ci="{{ r.commitment_item|upper }} — {{ r.commitment_name|upper }}" data-current="{{ pc_full(r.current) }}" data-consumable="{{ pc_full(r.consumable) }}" data-consumed="{{ pc_full(r.consumed) }}" data-available="{{ pc_full(r.available) }}" data-pending="{{ pc_full(r.pending) }}" data-shortage="{{ pc_full(r.shortage) }}" data-hold="{{ pc_full(r.hold) }}" data-open="{{ pc_full(r.potential_open) }}" data-remaining="{{ pc_full(r.remaining_shortage) }}" data-action="{{ r.action }}">
+      data-title="{{ r.entity|upper }} — {{ r.bureau|upper }}" data-scope="{{ r.budget_scope }}" data-fc="{{ r.funds_center }}" data-ci="{{ r.commitment_item|upper }} — {{ r.commitment_name|upper }}" data-current="{{ pc_full(r.current) }}" data-consumable="{{ pc_full(r.consumable) }}" data-consumed="{{ pc_full(r.consumed) }}" data-available="{{ pc_full(r.available) }}" data-pending="{{ pc_full(r.pending) }}" data-shortage="{{ pc_full(r.shortage) }}" data-hold="{{ pc_full(r.hold) }}" data-open="{{ pc_full(r.potential_open) }}" data-remaining="{{ pc_full(r.remaining_shortage) }}" data-action="{{ {'Pembukaan Anggaran':'Pembukaan Anggaran','Realokasi / Review':'Realokasi / Tinjauan'}.get(r.action, r.action) }}">
       <td><button type="button" class="pc-priority-detail" aria-haspopup="dialog"><strong>{{ r.bureau|upper }}</strong><small>{{ r.entity|upper }}</small></button></td>
       <td><strong>{{ r.commitment_item|upper }}</strong><small>{{ r.commitment_name|upper }}</small></td>
       {% for v in [r.available,r.pending,r.shortage] %}<td {% if loop.index==3 %}class="pc-red"{% endif %} title="{{ pc_full(v) }}">{{ '{:,.2f}'.format(v/1000000).replace(',','~').replace('.',',').replace('~','.') }}</td>{% endfor %}
-      <td><span class="pc-action {{ 'open' if r.action=='Open Budget' else 'review' if r.action=='Realokasi / Review' else '' }}">{{ r.action }}</span></td></tr>{% endfor %}</tbody></table></div>
-    {% else %}<div class="pc-empty">Tidak ada potensi kekurangan pada filter ini.</div>{% endif %}
-    {% if pc.unassigned>0 %}<p class="pc-foot">Termasuk {{ pc_money(pc.unassigned) }} tanpa Biro teridentifikasi.</p>{% endif %}
-    {% if pc.preexisting_deficit>0 %}<p class="pc-foot">Available Budget negatif sebesar {{ pc_money(pc.preexisting_deficit) }} ikut dihitung dalam Potential Shortage; grafik kecukupan hanya membagi Pending Demand.</p>{% endif %}
+      <td><span class="pc-action {{ 'open' if r.action=='Open Budget' else 'review' if r.action=='Realokasi / Review' else '' }}">{{ {'Pembukaan Anggaran':'Pembukaan Anggaran','Realokasi / Review':'Realokasi / Tinjauan'}.get(r.action, r.action) }}</span></td></tr>{% endfor %}</tbody></table></div>
+    {% else %}<div class="pc-empty silog-empty-center">Belum Ada Potensi Kekurangan Anggaran</div>{% endif %}
+    {% if pc.unassigned>0 %}<p class="pc-foot">Termasuk {{ pc_money(pc.unassigned) }} tanpa Biro teridentifikasi</p>{% endif %}
+    {% if pc.preexisting_deficit>0 %}<p class="pc-foot">Available Budget negatif sebesar {{ pc_money(pc.preexisting_deficit) }} ikut dihitung dalam Potensi Kekurangan; grafik kecukupan hanya membagi Kebutuhan Tertunda</p>{% endif %}
   </article>
   </div>
   <dialog class="pc-dialog" id="pcDetail"><div class="pc-dialog-head"><h2 id="pcDetailTitle"></h2><button type="button" class="pc-close" id="pcDetailClose" aria-label="Tutup rincian">×</button></div><dl id="pcDetailValues"></dl></dialog>
@@ -3961,9 +4004,9 @@
     const shortage=mode==='shortage', palette=shortage?shortageColors:percentageColors, ink=shortage?shortageText:percentageText;
     modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
     cells.forEach(c=>{
-      const value=c.dataset[mode], n=Number(value), absent=value===''||!Number.isFinite(n);
+      const value=c.dataset[mode], n=Number(value), absent=value===''||!Number.isFinite(n)||n===0;
       const i=band(shortage?(maxShortage?n/maxShortage*100:0):n);
-      c.textContent=absent?'—':shortage?c.dataset.shortageLabel:fmt(value);
+      c.textContent=absent?'—':shortage?c.dataset.shortageLabel:(n>0&&n<0.05?'<0,1%':fmt(value));
       c.style.background=absent?'#e9edf2':palette[i];
       c.style.color=absent?'#8490a0':ink[i];
       c.setAttribute('aria-label',c.dataset.title+': '+c.textContent+'. Buka rincian');
@@ -3971,7 +4014,7 @@
     root.querySelectorAll('.pc-scale i').forEach(i=>i.style.setProperty('--scale-color',palette[Number(i.dataset.colorIndex)]));
     root.querySelector('#pcScaleStart').textContent=shortage?'Rp0':'0%';
     root.querySelector('#pcScaleEnd').textContent=shortage?maxShortageLabel:'≥100%';
-    root.querySelector('#pcModeNote').textContent=shortage?'Urut total shortage Biro terbesar':(mode==='utilization'?'Utilization terhadap Consumable Budget':'Absorption terhadap Current Budget');
+    root.querySelector('#pcModeNote').textContent=shortage?'Urut total kekurangan Biro terbesar':(mode==='utilization'?'Utilization terhadap Consumable Budget':'Absorption terhadap Current Budget');
     renderMatrix();
   }
   modes.forEach(b=>b.addEventListener('click',()=>selectMode(b.dataset.mode)));
@@ -3987,9 +4030,9 @@
   }
   cells.forEach(c=>c.addEventListener('click',()=>{
     const d=c.dataset;
-    show(d.title,[['Current Budget',d.current],['Consumable Budget',d.consumable],['Consumed Budget',d.consumed],['Available Budget',d.available],['Approval Hold Amount',d.hold],['Budget Utilization',fmt(d.utilization)],['Budget Absorption',fmt(d.absorption)],['Pending Demand',d.pending],['Potential Shortage',d.shortageFull],['Demand Coverage',d.coverage]]);
+    show(d.title,[['Current Budget',d.current],['Consumable Budget',d.consumable],['Consumed Budget',d.consumed],['Available Budget',d.available],['Approval Hold Amount',d.hold],['Budget Utilization',fmt(d.utilization)],['Budget Absorption',fmt(d.absorption)],['Kebutuhan Tertunda',d.pending],['Potensi Kekurangan',d.shortageFull],['Cakupan Kebutuhan',d.coverage]]);
   }));
-  root.querySelectorAll('.pc-segment,.pc-coverage-detail').forEach(b=>b.addEventListener('click',()=>show(b.dataset.title,[['Persentase',b.dataset.share],['Nominal',b.dataset.amount],['Total Pending Demand',b.dataset.demand]])));
+  root.querySelectorAll('.pc-segment,.pc-coverage-detail').forEach(b=>b.addEventListener('click',()=>show(b.dataset.title,[['Persentase',b.dataset.share],['Nominal',b.dataset.amount],['Total Kebutuhan Tertunda',b.dataset.demand]])));
   root.querySelectorAll('.pc-kpi-action').forEach(b=>b.addEventListener('click',()=>{
     const items=root.querySelector('#pc-movement-'+b.dataset.kind).querySelectorAll('[data-label]');
     show(b.dataset.title,[...items].map(i=>[i.dataset.label,i.dataset.value]));
@@ -4009,14 +4052,14 @@
     if(list)list.scrollTop=0;
     if(kind==='ranking'){
       const sum=items.slice(0,limit).reduce((a,r)=>a+Number(r.dataset.consumed),0);
-      root.querySelector('#pcTopNote').textContent='Kontribusi Top '+limit+' terhadap Total Consumed Budget';
+      root.querySelector('#pcTopNote').textContent='Kontribusi '+limit+' Teratas terhadap Total Consumed Budget';
       root.querySelector('#pcTopShare').textContent=consumedTotal>0?fmt(String(sum/consumedTotal*100)):'—';
     }
   }
   root.querySelectorAll('.pc-limit').forEach(b=>b.addEventListener('click',()=>selectLimit(b.dataset.list,Number(b.dataset.limit))));
   rows.forEach(r=>r.addEventListener('click',()=>{
     const d=r.dataset;
-    show(d.title,[['Budget Scope',d.scope],['Funds Center',d.fc],['Commitment Item',d.ci],['Pending Requests',d.requests],['Current Budget',d.current],['Consumable Budget',d.consumable],['Consumed Budget',d.consumed],['Available Budget',d.available],['Pending Demand',d.pending],['Potential Shortage',d.shortage],['Approval Hold Amount',d.hold],['Potential Open Budget',d.open],['Remaining Shortage',d.remaining],['Potential Action',d.action]]);
+    show(d.title,[['Budget Scope',d.scope],['Funds Center',d.fc],['Commitment Item',d.ci],['Pengajuan Tertunda',d.requests],['Current Budget',d.current],['Consumable Budget',d.consumable],['Consumed Budget',d.consumed],['Available Budget',d.available],['Kebutuhan Tertunda',d.pending],['Potensi Kekurangan',d.shortage],['Approval Hold Amount',d.hold],['Potensi Pembukaan Anggaran',d.open],['Sisa Kekurangan',d.remaining],['Potential Action',d.action]]);
   }));
   selectLimit('ranking',5);
   selectLimit('priority',5);
@@ -4057,9 +4100,9 @@
 </script>
 {% elif active_tab=='realization' %}
 <section class="exec-card exec-preview"><h2>RKAP Performance &amp; Evaluation</h2><p>Pratinjau data periode aktif. Analisis evaluasi lengkap pada tahap berikutnya.</p><p class="exec-note">{{ executive.trend.note }}</p>
-<div class="exec-preview-scroll"><table class="exec-table"><thead><tr><th>Bulan</th><th>Versi RKAP</th><th>Versi PNL</th><th>RKAP Bulanan</th><th>PNL Bulanan</th><th>Pasangan Bulan Selesai</th></tr></thead><tbody>{% for row in executive.trend.rows %}<tr><td>{{ row.month }}</td><td>{{ row.rkap_source or 'Belum Tersedia' }}</td><td>{{ row.pnl_source or 'Belum Tersedia' }}</td><td>{{ amount(row.rkap) if row.rkap is not none else 'Belum Tersedia' }}</td><td>{{ amount(row.pnl) if row.pnl is not none else 'Belum Tersedia' }}</td><td>{{ 'Ya' if row.paired else 'Tidak' }}</td></tr>{% else %}<tr><td colspan="6">Tidak tersedia untuk filter ini.</td></tr>{% endfor %}</tbody></table></div><p class="exec-note">{{ executive.trend.variance_note }}</p></section>
+<div class="exec-preview-scroll"><table class="exec-table"><thead><tr><th>Bulan</th><th>Versi RKAP</th><th>Versi PNL</th><th>RKAP Bulanan</th><th>PNL Bulanan</th><th>Pasangan Bulan Selesai</th></tr></thead><tbody>{% for row in executive.trend.rows %}<tr><td>{{ row.month }}</td><td>{{ row.rkap_source or 'Belum Tersedia' }}</td><td>{{ row.pnl_source or 'Belum Tersedia' }}</td><td>{{ amount(row.rkap) if row.rkap is not none else 'Belum Tersedia' }}</td><td>{{ amount(row.pnl) if row.pnl is not none else 'Belum Tersedia' }}</td><td>{{ 'Ya' if row.paired else 'Tidak' }}</td></tr>{% else %}<tr><td colspan="6">Tidak tersedia untuk filter ini</td></tr>{% endfor %}</tbody></table></div><p class="exec-note">{{ executive.trend.variance_note }}</p></section>
 {% elif active_tab=='movement' %}
-<section id="budgetMovement" aria-label="Budget Movement">
+<section id="budgetMovement" aria-label="Pergerakan Anggaran">
 <style>
 #budgetMovement{--bm-ink:#202c40;--bm-muted:#62738a;--bm-line:#dce3eb;--bm-blue:#2764bb;--bm-gold:#a67618;--bm-red:#cf173a;display:flex;flex-direction:column;gap:8px;margin-top:8px;min-width:0;color:var(--bm-ink);font-size:11px}
 #budgetMovement *{box-sizing:border-box}
@@ -4167,16 +4210,16 @@
 {% macro bm_modes(group, options) -%}
 <label class="bm-dropdown"><select class="bm-filter" data-group="{{ group }}" aria-label="{{ {'metric':'Jenis nilai tren','period':'Periode tren','dist-dim':'Dimensi konsentrasi','dist-top':'Jumlah penerima ditampilkan','flow-top':'Jumlah perpindahan ditampilkan','change-top':'Jumlah perubahan ditampilkan'}[group] }}">{% for value,label in options %}<option value="{{ value }}"{% if group=='metric' and value=='amount' %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
 {%- endmacro %}
-{% macro bm_dimension(id) -%}<label class="bm-dropdown"><select id="{{ id }}" aria-label="Dimensi analisis"><option value="biro">Biro</option><option value="entity">Entitas</option><option value="fc">Funds Center</option><option value="ci">Commitment Item</option><option value="detail">Rincian Anggaran</option></select></label>{%- endmacro %}
+{% macro bm_dimension(id) -%}<label class="bm-dropdown"><select id="{{ id }}" aria-label="Dimensi analisis"><option value="biro">Biro</option><option value="entity">Unit Entity</option><option value="fc">Funds Center</option><option value="ci">Commitment Item</option><option value="detail">Rincian Anggaran</option></select></label>{%- endmacro %}
 {% if bm.invalid_trend_dates or bm.missing_sides %}
 <div class="bm-warning">{% if bm.invalid_trend_dates %}{{ bm.invalid_trend_dates }} alokasi memiliki tanggal keputusan kosong, tidak valid, di luar tahun terpilih atau di masa depan (tidak masuk tren). {% endif %}{% if bm.missing_sides %}{{ bm.missing_sides }} alokasi memiliki pos anggaran yang tidak teridentifikasi.{% endif %}</div>
 {% endif %}
 <div class="bm-summary">
 {% for kind,title,caption,labels in [
-('open','Pembukaan Anggaran','Jumlah dan nilai pembukaan anggaran',[('amount','Total Open Budget','bi-wallet2','bm-blue'),('requests','Pengajuan Terkait','bi-file-earmark-check',''),('bureaus','Biro Penerima','bi-building','')]),
+('open','Pembukaan Anggaran','Jumlah dan nilai pembukaan anggaran',[('amount','Total Pembukaan','bi-wallet2','bm-blue'),('requests','Pengajuan Terkait','bi-file-earmark-check',''),('bureaus','Biro Penerima','bi-building','')]),
 ('reallocation','Realokasi Anggaran','Jumlah dan nilai realokasi anggaran',[('amount','Total Realokasi','bi-arrow-left-right','bm-gold'),('requests','Pengajuan Terkait','bi-file-earmark-check',''),('bureaus','Biro Terlibat','bi-building','')])] %}
 <article class="bm-card"><div><h2>{{ title }}</h2><p class="bm-caption">{{ caption }}</p></div><div class="bm-kpis">
-{% for key,label,icon,color in labels %}<div class="bm-kpi"><span><i class="bi {{ icon }}" aria-hidden="true"></i> {{ label }}</span><strong id="bm-{{kind}}-{{key}}" class="{{ color }}">—</strong><small>{% if key=='amount' %}{{ 'Nilai Anggaran Dibuka' if kind=='open' else 'Nilai Anggaran Direalokasi' }}{% elif key=='requests' %}{{ 'Pengajuan dengan Open Budget' if kind=='open' else 'Pengajuan dengan Realokasi' }}{% elif kind=='reallocation' %}{{ bm.summary.reallocation.senders }} Pemberi · {{ bm.summary.reallocation.receivers }} Penerima{% else %}Biro Penerima Open Budget{% endif %}</small></div>{% endfor %}
+{% for key,label,icon,color in labels %}<div class="bm-kpi"><span><i class="bi {{ icon }}" aria-hidden="true"></i> {{ label }}</span><strong id="bm-{{kind}}-{{key}}" class="{{ color }}">—</strong><small>{% if key=='amount' %}{{ 'Nilai Anggaran Dibuka' if kind=='open' else 'Nilai Anggaran Direalokasi' }}{% elif key=='requests' %}{{ 'Terkait Pembukaan' if kind=='open' else 'Terkait Realokasi' }}{% elif kind=='reallocation' %}{{ bm.summary.reallocation.senders }} Pemberi · {{ bm.summary.reallocation.receivers }} Penerima{% else %}Biro Penerima Pembukaan{% endif %}</small></div>{% endfor %}
 </div></article>
 {% endfor %}
 </div>
@@ -4184,21 +4227,21 @@
 <article class="bm-card bm-trend">
 <div class="bm-head"><div class="bm-title"><h2>Tren Penyesuaian Anggaran</h2><p class="bm-caption" id="bmTrendCaption">Perkembangan pembukaan dan realokasi anggaran</p></div><div class="bm-options">{{ bm_modes('metric',[('count','Jumlah'),('amount','Nominal')]) }}{{ bm_modes('period',[('month','Bulanan'),('day','Harian')]) }}<span id="bmMonthWrap" class="bm-month-picker" title="Pilih bulan" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><select id="bmMonth" aria-label="Pilih bulan">{% for month in ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'] %}<option value="{{ loop.index }}">{{ month }}</option>{% endfor %}</select></span></div></div>
 <div class="bm-chart"><svg id="bmTrend" viewBox="0 0 600 155" role="img" aria-label="Tren pembukaan dan realokasi anggaran"></svg></div>
-<div class="bm-legend"><span><i style="background:#2764bb"></i>Open Budget</span><span><i style="background:#d5a23a"></i>Realokasi</span></div>
+<div class="bm-legend"><span><i style="background:#2764bb"></i>Pembukaan Anggaran</span><span><i style="background:#d5a23a"></i>Realokasi</span></div>
 
 </article>
 <article class="bm-card bm-dist">
-<div class="bm-head"><div class="bm-title"><h2>Konsentrasi Penyesuaian Anggaran</h2><p class="bm-caption">Kontribusi penerima penyesuaian anggaran</p></div><div class="bm-options">{{ bm_modes('dist-dim',[('entity','Entitas'),('biro','Biro')]) }}{{ bm_modes('dist-top',[('5','Top 5'),('10','Top 10'),('15','Top 15'),('20','Top 20')]) }}</div></div>
+<div class="bm-head"><div class="bm-title"><h2>Konsentrasi Penyesuaian Anggaran</h2><p class="bm-caption">Kontribusi penerima penyesuaian anggaran</p></div><div class="bm-options">{{ bm_modes('dist-dim',[('entity','Unit Entity'),('biro','Biro')]) }}{{ bm_modes('dist-top',[('5','5 Teratas'),('10','10 Teratas'),('15','15 Teratas'),('20','20 Teratas')]) }}</div></div>
 <div class="bm-bars" id="bmBars" tabindex="0" aria-label="Daftar konsentrasi penyesuaian"></div><div class="bm-footer"><span>Total Penyesuaian Masuk</span><strong id="bmDistTotal">—</strong></div>
 </article>
 <article class="bm-card bm-lower">
-<div class="bm-head"><div class="bm-title"><h2>Analisis Perpindahan Anggaran</h2><p class="bm-caption" id="bmFlowCaption">Realokasi keluar dan masuk</p></div><div class="bm-options">{{ bm_dimension('bmFlowDim') }}{{ bm_modes('flow-top',[('5','Top 5'),('10','Top 10'),('15','Top 15'),('20','Top 20')]) }}</div></div>
+<div class="bm-head"><div class="bm-title"><h2>Analisis Perpindahan Anggaran</h2><p class="bm-caption" id="bmFlowCaption">Realokasi keluar dan masuk</p></div><div class="bm-options">{{ bm_dimension('bmFlowDim') }}{{ bm_modes('flow-top',[('5','5 Teratas'),('10','10 Teratas'),('15','15 Teratas'),('20','20 Teratas')]) }}</div></div>
 <div class="bm-legend"><span><i style="background:#cf173a"></i>Realokasi Keluar</span><span><i style="background:#2764bb"></i>Realokasi Masuk</span></div>
 <div id="bmFlow" class="bm-flow" tabindex="0" aria-label="Daftar perpindahan anggaran"></div><div class="bm-footer"><span id="bmFlowCount"></span><div class="bm-flow-totals"><strong class="bm-red" id="bmFlowOut"></strong><strong class="bm-blue" id="bmFlowIn"></strong></div></div>
 </article>
 <article class="bm-card bm-lower">
-<div class="bm-head"><div class="bm-title"><h2>Analisis Perubahan Anggaran</h2><p class="bm-caption" id="bmChangeCaption">Rincian perubahan anggaran · Nominal Rp juta</p></div><div class="bm-options"><div class="bm-selects">{{ bm_dimension('bmChangeDim') }}<label class="bm-dropdown"><select id="bmChangeSort" aria-label="Urutan perubahan"><option value="abs">Perubahan Terbesar</option><option value="change">Kenaikan Terbesar</option><option value="open">Open Budget</option><option value="incoming">Realokasi Masuk</option><option value="outgoing">Realokasi Keluar</option></select></label></div>{{ bm_modes('change-top',[('5','Top 5'),('10','Top 10'),('15','Top 15'),('20','Top 20')]) }}</div></div>
-<div class="bm-table-wrap" id="bmChangeList" tabindex="0" aria-label="Daftar perubahan anggaran"><table><thead><tr><th id="bmColumnLabel" scope="col"><span id="bmColumnFirst">Biro /</span><br><span id="bmColumnSecond">Entitas</span></th><th>Open<br>Budget</th><th>Realokasi<br>Masuk</th><th>Realokasi<br>Keluar</th><th>Perubahan<br>Anggaran</th></tr></thead><tbody id="bmChangeRows"></tbody></table></div>
+<div class="bm-head"><div class="bm-title"><h2>Analisis Perubahan Anggaran</h2><p class="bm-caption" id="bmChangeCaption">Rincian perubahan anggaran · Nominal Rp juta</p></div><div class="bm-options"><div class="bm-selects">{{ bm_dimension('bmChangeDim') }}<label class="bm-dropdown"><select id="bmChangeSort" aria-label="Urutan perubahan"><option value="abs">Perubahan Terbesar</option><option value="change">Kenaikan Terbesar</option><option value="open">Pembukaan Anggaran</option><option value="incoming">Realokasi Masuk</option><option value="outgoing">Realokasi Keluar</option></select></label></div>{{ bm_modes('change-top',[('5','5 Teratas'),('10','10 Teratas'),('15','15 Teratas'),('20','20 Teratas')]) }}</div></div>
+<div class="bm-table-wrap" id="bmChangeList" tabindex="0" aria-label="Daftar perubahan anggaran"><table><thead><tr><th id="bmColumnLabel" scope="col"><span id="bmColumnFirst">Biro /</span><br><span id="bmColumnSecond">Unit Entity</span></th><th>Pembukaan<br>Anggaran</th><th>Realokasi<br>Masuk</th><th>Realokasi<br>Keluar</th><th>Perubahan<br>Anggaran</th></tr></thead><tbody id="bmChangeRows"></tbody></table></div>
 <div class="bm-footer"><span>Total Perubahan Anggaran</span><strong id="bmChangeTotal">—</strong></div>
 </article>
 </div>
@@ -4212,7 +4255,7 @@
 'use strict';
 const root=document.getElementById('budgetMovement'), $=id=>root.querySelector('#'+id), rows={{ budget_movement.rows|tojson }}, data={{ budget_movement.metrics|tojson }}, year={{ selected_year|tojson }};
 const months=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'], fullMonths=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-const dims={biro:'Biro',entity:'Entitas',fc:'Funds Center',ci:'Commitment Item',detail:'Rincian Anggaran'};
+const dims={biro:'Biro',entity:'Unit Entity',fc:'Funds Center',ci:'Commitment Item',detail:'Rincian Anggaran'};
 const state={metric:'amount',period:'month',distDim:'entity',distTop:5,flowTop:5,changeTop:5};
 const n=v=>Number(v)||0, digits=(v,d=0)=>n(v).toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d}), full=v=>'Rp'+digits(v,2);
 function money(v){v=n(v);const a=Math.abs(v), u=a>=1e12?[1e12,' T',2]:a>=1e9?[1e9,' M',2]:a>=1e6?[1e6,' Jt',2]:a>=1e3?[1e3,' Rb',1]:[1,'',0];return (v<0?'−':'')+'Rp'+digits(a/u[0],u[2])+u[1];}
@@ -4237,12 +4280,12 @@ function fitLists(reset=false){
 function owner(g){const e=node('span',undefined,'bm-owner');e.append(node('strong',g.label));if(g.sublabel)e.append(node('small',g.sublabel));return e;}
 function btnOwner(g){const b=node('button',undefined,'bm-owner-button');b.type='button';b.append(owner(g));b.addEventListener('click',()=>detail(g,false));return b;}
 function groupSort(key){return (a,b)=>key(b)-key(a)||a.label.localeCompare(b.label)||a.sublabel.localeCompare(b.sublabel);}
-function side(s){return s.budget_id?[s.biro||'Biro tidak teridentifikasi',s.entity||'Entitas tidak teridentifikasi',s.fc,s.ci].filter(Boolean).join(' · '):'Pos tidak teridentifikasi';}
-function detail(g,flowOnly){const ids=new Set(g.row_ids), body=$('bmDetailRows');body.replaceChildren();set('bmDetailTitle',g.label+(g.sublabel?' · '+g.sublabel:''));rows.filter(r=>ids.has(r.id)&&(!flowOnly||r.kind==='reallocation')).forEach(r=>{const tr=node('tr');const vals=['REQ-'+String(r.request).padStart(6,'0'),r.kind==='open'?'Open Budget':'Realokasi',r.kind==='open'?'Approval Hold':side(r.source),side(r.target),full(r.amount),r.date?r.date.split('-').reverse().join('/'):'—'];vals.forEach(v=>tr.append(node('td',v)));body.append(tr);});if(!$('bmDetail').open)$('bmDetail').showModal();}
+function side(s){return s.budget_id?[s.biro||'Biro tidak teridentifikasi',s.entity||'Unit Entity tidak teridentifikasi',s.fc,s.ci].filter(Boolean).join(' · '):'Pos tidak teridentifikasi';}
+function detail(g,flowOnly){const ids=new Set(g.row_ids), body=$('bmDetailRows');body.replaceChildren();set('bmDetailTitle',g.label+(g.sublabel?' · '+g.sublabel:''));rows.filter(r=>ids.has(r.id)&&(!flowOnly||r.kind==='reallocation')).forEach(r=>{const tr=node('tr');const vals=['REQ-'+String(r.request).padStart(6,'0'),r.kind==='open'?'Pembukaan Anggaran':'Realokasi',r.kind==='open'?'Approval Hold':side(r.source),side(r.target),full(r.amount),r.date?r.date.split('-').reverse().join('/'):'—'];vals.forEach(v=>tr.append(node('td',v)));body.append(tr);});if(!$('bmDetail').open)$('bmDetail').showModal();}
 $('bmDetailClose').addEventListener('click',()=>$('bmDetail').close());$('bmDetail').addEventListener('click',e=>{if(e.target===$('bmDetail'))$('bmDetail').close();});
 for(const kind of ['open','reallocation']){const s=data.summary[kind];set('bm-'+kind+'-amount',money(s.amount));set('bm-'+kind+'-requests',digits(s.requests)+' Pengajuan');set('bm-'+kind+'-bureaus',digits(s.bureaus)+' Biro');$('bm-'+kind+'-amount').title=full(s.amount);}
 $('bmMonth').value=String(year===Number(data.as_of.slice(0,4))?Number(data.as_of.slice(5,7)):1);
-function trend(){const daily=state.period==='day', m=Number($('bmMonth').value), series=daily?data.daily_trend[m-1]:data.trend, suffix=state.metric==='amount'?'_amount':'_requests', svg=$('bmTrend');
+function trend(){const daily=state.period==='day', m=Number($('bmMonth').value), series=daily?data.daily_trend[m-1]:data.trend, suffix=state.metric==='amount'?'_amount':'_requests', svg=$('bmTrend');window.silogChartEmpty(svg,window.silogSeriesEmpty(series),'Belum Ada Penyesuaian Anggaran');
 $('bmMonthWrap').hidden=!daily;$('bmMonthWrap').title='Pilih bulan: '+fullMonths[m-1];set('bmTrendCaption','Perkembangan pembukaan dan realokasi anggaran'+(daily?' · '+fullMonths[m-1]+' '+year:''));
 svg.replaceChildren();const ns='http://www.w3.org/2000/svg';function el(tag,attrs,text){const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,String(v)));if(text!==undefined)e.textContent=text;svg.append(e);return e;}
 const rect=svg.getBoundingClientRect(), w=Math.max(280,Math.round(rect.width||600)), h=Math.max(100,Math.round(rect.height||155));svg.setAttribute('viewBox','0 0 '+w+' '+h);
@@ -4251,11 +4294,11 @@ const max=Math.max(0,...series.filter(v=>!v.future).flatMap(v=>[n(v['open'+suffi
 const x=i=>l+(r-l)*i/Math.max(1,series.length-1), y=v=>b-(b-t)*v/(4*step);
 for(let i=0;i<=4;i++){const q=step*i;el('line',{x1:l,x2:r,y1:y(q),y2:y(q),stroke:'#e4e8ed','stroke-width':1});el('text',{x:l-5,y:y(q)+3,'text-anchor':'end'},state.metric==='amount'?money(q):digits(q));}
 const stride=Math.max(1,Math.ceil((daily?16:25)*series.length/(r-l)));series.forEach((v,i)=>{if(i%stride===0||i===series.length-1)el('text',{x:x(i),y:h-5,'text-anchor':'middle'},daily?String(v.period):months[i]);});
-for(const [key,color,label] of [['open','#2764bb','Open Budget'],['reallocation','#d5a23a','Realokasi']]){const points=series.map((v,i)=>v.future?null:[x(i),y(n(v[key+suffix]))]).filter(Boolean);if(points.length)el('polyline',{points:points.map(p=>p.join(',')).join(' '),fill:'none',stroke:color,'stroke-width':2.2,'stroke-linejoin':'round'});series.forEach((v,i)=>{if(v.future)return;const val=n(v[key+suffix]), c=el('circle',{cx:x(i),cy:y(val),r:daily?2.3:3,fill:'#fff',stroke:color,'stroke-width':1.7});const title=document.createElementNS(ns,'title');title.textContent=(daily?v.period+' '+fullMonths[m-1]:fullMonths[i])+' '+year+' · '+label+': '+(state.metric==='amount'?full(val):digits(val)+' Pengajuan');c.append(title);});}
+for(const [key,color,label] of [['open','#2764bb','Pembukaan Anggaran'],['reallocation','#d5a23a','Realokasi']]){const points=series.map((v,i)=>v.future?null:[x(i),y(n(v[key+suffix]))]).filter(Boolean);if(points.length)el('polyline',{points:points.map(p=>p.join(',')).join(' '),fill:'none',stroke:color,'stroke-width':2.2,'stroke-linejoin':'round'});series.forEach((v,i)=>{if(v.future)return;const val=n(v[key+suffix]), c=el('circle',{cx:x(i),cy:y(val),r:daily?2.3:3,fill:'#fff',stroke:color,'stroke-width':1.7});const title=document.createElementNS(ns,'title');title.textContent=(daily?v.period+' '+fullMonths[m-1]:fullMonths[i])+' '+year+' · '+label+': '+(state.metric==='amount'?full(val):digits(val)+' Pengajuan');c.append(title);});}
 }
-function dist(){const el=$('bmBars'), total=n(data.totals.received), all=data.groups[state.distDim].filter(g=>n(g.received)>0).sort(groupSort(g=>n(g.received)));el.replaceChildren();set('bmDistTotal',money(total));if(!all.length){empty(el);return;}all.slice(0,state.distTop).forEach(g=>{const r=node('div',undefined,'bm-row'), track=node('div',undefined,'bm-track'), bar=node('span'), pct=total?n(g.received)/total*100:0;bar.style.width=Math.min(100,pct)+'%';track.append(bar);r.title='Open Budget: '+full(g.open)+' · Realokasi Masuk: '+full(g.incoming);r.append(owner(g),track,node('span',money(g.received)+' ('+digits(pct,1)+'%)','bm-value'));el.append(r);});}
+function dist(){const el=$('bmBars'), total=n(data.totals.received), all=data.groups[state.distDim].filter(g=>n(g.received)>0).sort(groupSort(g=>n(g.received)));el.replaceChildren();set('bmDistTotal',money(total));if(!all.length){empty(el);return;}all.slice(0,state.distTop).forEach(g=>{const r=node('div',undefined,'bm-row'), track=node('div',undefined,'bm-track'), bar=node('span'), pct=total?n(g.received)/total*100:0;bar.style.width=Math.min(100,pct)+'%';track.append(bar);r.title='Pembukaan Anggaran: '+full(g.open)+' · Realokasi Masuk: '+full(g.incoming);r.append(owner(g),track,node('span',money(g.received)+' ('+digits(pct,1)+'%)','bm-value'));el.append(r);});}
 function flow(){const d=$('bmFlowDim').value, all=data.groups[d].filter(g=>n(g.incoming)+n(g.outgoing)>0).sort(groupSort(g=>n(g.incoming)+n(g.outgoing))), el=$('bmFlow');el.replaceChildren();set('bmFlowCount','Menampilkan '+Math.min(state.flowTop,all.length)+' dari '+all.length+' pos');set('bmFlowOut','Keluar: '+money(data.totals.outgoing));set('bmFlowIn','Masuk: '+money(data.totals.incoming));$('bmFlowOut').title='Total realokasi keluar seluruh cakupan: '+full(data.totals.outgoing);$('bmFlowIn').title='Total realokasi masuk seluruh cakupan: '+full(data.totals.incoming);if(!all.length){empty(el,'Belum Ada Realokasi Anggaran');return;}const shown=all.slice(0,state.flowTop), max=Math.max(1,...shown.flatMap(g=>[n(g.incoming),n(g.outgoing)]));shown.forEach(g=>{const r=node('button',undefined,'bm-flow-row');r.type='button';r.append(owner(g));for(const [key,cls] of [['outgoing','bm-out'],['incoming','bm-in']]){const half=node('span',undefined,'bm-half '+cls), v=n(g[key]), bar=node('i'), track=node('span',undefined,'bm-flow-track'), label=node('b',money(v));bar.style.width=(v/max*100)+'%';track.append(bar);if(key==='outgoing'){half.append(label,track);r.append(half,node('span',undefined,'bm-center'));}else{half.append(track,label);r.append(half);}}r.title='Realokasi Keluar: '+full(g.outgoing)+' · Realokasi Masuk: '+full(g.incoming);r.addEventListener('click',()=>detail(g,true));el.append(r);});}
-function change(){const d=$('bmChangeDim').value, sort=$('bmChangeSort').value, all=[...data.groups[d]].sort(groupSort(g=>sort==='abs'?Math.abs(n(g.change)):n(g[sort]))), el=$('bmChangeRows');el.replaceChildren();const heading={biro:['Biro /','Entitas'],entity:['Nama','Entitas'],fc:['Funds','Center'],ci:['Commitment','Item'],detail:['Rincian','Anggaran']}[d];set('bmColumnFirst',heading[0]);set('bmColumnSecond',heading[1]);set('bmChangeTotal',signed(data.totals.change));const total=$('bmChangeTotal');total.className=n(data.totals.change)<0?'bm-red':n(data.totals.change)>0?'bm-blue':'';
+function change(){const d=$('bmChangeDim').value, sort=$('bmChangeSort').value, all=[...data.groups[d]].sort(groupSort(g=>sort==='abs'?Math.abs(n(g.change)):n(g[sort]))), el=$('bmChangeRows');el.replaceChildren();const heading={biro:['Biro /','Unit Entity'],entity:['Nama','Unit Entity'],fc:['Funds','Center'],ci:['Commitment','Item'],detail:['Rincian','Anggaran']}[d];set('bmColumnFirst',heading[0]);set('bmColumnSecond',heading[1]);set('bmChangeTotal',signed(data.totals.change));const total=$('bmChangeTotal');total.className=n(data.totals.change)<0?'bm-red':n(data.totals.change)>0?'bm-blue':'';
 if(!all.length){const tr=node('tr'),td=node('td','Belum Ada Perubahan Anggaran','bm-empty');td.colSpan=5;tr.append(td);el.append(tr);return;}
 all.slice(0,state.changeTop).forEach(g=>{const tr=node('tr',undefined,'bm-change-row'), name=node('td');name.append(btnOwner(g));tr.append(name);for(const k of ['open','incoming','outgoing','change']){const v=n(g[k]), td=node('td',(k==='change'&&v>0?'+':'')+million(v),k==='change'?(v<0?'bm-red':v>0?'bm-blue':''):k==='outgoing'&&v?'bm-red':'');td.title=full(v);if(k==='change')td.style.fontWeight='750';tr.append(td);}tr.addEventListener('click',e=>{if(!e.target.closest('button'))detail(g,false);});el.append(tr);});}
 const actions={metric:v=>{state.metric=v;trend();},period:v=>{state.period=v;trend();},'dist-dim':v=>{state.distDim=v;dist();},'dist-top':v=>{state.distTop=Number(v);dist();},'flow-top':v=>{state.flowTop=Number(v);flow();},'change-top':v=>{state.changeTop=Number(v);change();}};
@@ -4271,7 +4314,7 @@ if(typeof ResizeObserver!=='undefined'){new ResizeObserver(trend).observe($('bmT
 </script>
 {% endif %}
 {% elif active_tab in ('planning','reconciliation') %}
-<section class="exec-card exec-preview"><h2>{{ {'movement':'Budget Movement & Optimization','planning':'Cost Trend Analysis','reconciliation':'Budgeting vs PNL'}[active_tab] }}</h2><p>Submenu ini disiapkan untuk tahap pengembangan berikutnya. Belum menampilkan data analisis.</p><a class="exec-detail" href="{{ tab_url('overview') }}">Kembali ke Budget Overview</a></section>
+<section class="exec-card exec-preview"><h2>{{ {'movement':'Pergerakan & Optimasi Anggaran','planning':'Analisis Tren Biaya','reconciliation':'Budgeting vs PNL'}[active_tab] }}</h2><p>Submenu ini disiapkan untuk tahap pengembangan berikutnya. Belum menampilkan data analisis.</p><a class="exec-detail" href="{{ tab_url('overview') }}">Kembali ke Ringkasan Anggaran</a></section>
 {% endif %}
 {% if active_tab=="approval" and active_tab not in coming_soon_tabs %}
 {% set am = approval_monitor %}
@@ -4283,13 +4326,13 @@ if(typeof ResizeObserver!=='undefined'){new ResizeObserver(trend).observe($('bmT
 {% macro am_modes(group, options) -%}
 <div class="am-controls" role="group" aria-label="{{ group }}">{% for value,label in options %}<button type="button" class="am-mode" data-group="{{ group }}" data-value="{{ value }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ label }}</button>{% endfor %}</div>
 {%- endmacro %}
-<section id="approvalMonitoring" aria-label="Approval Monitoring">
+<section id="approvalMonitoring" aria-label="Pemantauan Pengajuan">
   {% set am_resolved = am.approved + am.rejected %}
   {% set am_can_sort_amount = am.priority_amount_supported|default(false) or am.pending_rows|length == am.pending %}
   {% set am_nominal_order = am.pending_rows|sort(attribute='request_amount',reverse=true)|map(attribute='request_id')|list %}
   {% macro am_pct(n,d) -%}{% if d > 0 %}{{ '%.1f'|format(n / d * 100)|replace('.',',') }}%{% else %}—{% endif %}{%- endmacro %}
   {% macro am_summary_kpi(label,value,color,icon,desc) -%}
-    <div class="am-kpi"><span><i class="bi bi-{{ icon }}" aria-hidden="true"></i> {{ label }}</span><strong class="{{ color }}">{{ value }}</strong><small>{{ desc }}</small></div>
+    <div class="am-kpi"><span><i class="bi bi-{{ icon }}" aria-hidden="true"></i> {{ label }}</span><strong class="{{ color }}">{{ value }}</strong><small>{{ desc|replace(' · —','') }}</small></div>
   {%- endmacro %}
   {% macro am_count(v) -%}{{ '{:,}'.format(v).replace(',','.') }} Pengajuan{%- endmacro %}
   {% macro am_daily(v) -%}{% if v is none %}—{% else %}{{ '%.2f'|format(v)|replace('.',',') }} Pengajuan{% endif %}{%- endmacro %}
@@ -4302,16 +4345,15 @@ if(typeof ResizeObserver!=='undefined'){new ResizeObserver(trend).observe($('bmT
         {{ am_summary_kpi('Tertunda',am_count(am.pending),'am-amber','clock-history',am_money(am.pending_amount) ~ ' · ' ~ am_pct(am.pending,am.total)) }}
         {{ am_summary_kpi('Ditolak',am_count(am.rejected),'am-red','x-circle',am_money(am.rejected_amount) ~ ' · ' ~ am_pct(am.rejected,am.total)) }}
       </div>
-      {% if am.unknown_status %}<p class="am-notice">{{ am.unknown_status }} pengajuan dengan status lain tidak termasuk perhitungan.</p>{% endif %}{% if am.duplicate_requests %}<p class="am-notice">{{ am.duplicate_requests }} baris duplikat Request ID diabaikan.</p>{% endif %}
+      {% if am.unknown_status %}<p class="am-notice">{{ am.unknown_status }} pengajuan dengan status lain tidak termasuk perhitungan</p>{% endif %}{% if am.duplicate_requests %}<p class="am-notice">{{ am.duplicate_requests }} baris duplikat ID Pengajuan diabaikan</p>{% endif %}
     </article>
     <article class="am-card am-outcome">
       <h2>Aktivitas Pengajuan Harian</h2>
       <p class="am-caption" title="Hari kalender WIB, termasuk hari tanpa transaksi. Selesai mencakup Approved dan Rejected.">Rata-rata pengajuan dan penyelesaian{% if am.activity.days %} · {{ am.activity.days }} Hari{% endif %}</p>
       <div class="am-kpis">
         {{ am_summary_kpi('Rata-Rata Pengajuan / Hari',am_daily(am.activity.incoming_average),'','graph-up',am_count(am.activity.incoming) ~ ' Masuk') }}
-        {{ am_summary_kpi('Rata-Rata Penyelesaian / Hari',am_daily(am.activity.resolved_average),'','check-circle',am_count(am.activity.resolved) ~ ' Selesai') }}
+        {{ am_summary_kpi('Rata-Rata Selesai / Hari',am_daily(am.activity.resolved_average),'','check-circle',am_count(am.activity.resolved) ~ ' Selesai') }}
       </div>
-      {% if not am.activity.days %}<p class="am-notice">Belum ada hari pengamatan pada tahun ini.</p>{% endif %}
     </article>
   </div>
   <div class="am-grid">
@@ -4330,46 +4372,44 @@ if(typeof ResizeObserver!=='undefined'){new ResizeObserver(trend).observe($('bmT
           <button type="button" class="am-cloud-word" style="--word-size:{{ item.size }}em;--word-color:{{ item.color }}" data-note="{{ item.label }}" data-count="{{ item.count }}" title="{{ item.label }} · {{ item.count }} Pengajuan ({{ am_pct(item.count,am.rejected) }} dari total ditolak)">{{ item.display }}</button>
           {% endfor %}
         </div>
-        <p class="am-notice">Ukuran frasa berdasarkan frekuensi catatan identik; bukan klasifikasi penyebab otomatis. {% if rc.remaining %}{{ rc.remaining }} pengajuan dengan catatan lain tidak ditampilkan (maks. 12 frasa).{% endif %}</p>
       {% elif not am.rejected %}
-        <div class="am-cloud-empty"><i class="bi bi-clipboard-check" aria-hidden="true"></i><strong>Tidak Terdapat Pengajuan Ditolak</strong><span>Alasan penolakan ditampilkan saat catatan tersedia.</span></div>
+        <div class="am-cloud-empty is-plain">Belum Ada Pengajuan Ditolak</div>
       {% else %}
-        <div class="am-cloud-empty"><i class="bi bi-chat-square-text" aria-hidden="true"></i><strong>Catatan Penolakan Belum Tersedia</strong><span>{{ am.rejected }} pengajuan ditolak tanpa catatan yang dapat dianalisis.</span></div>
+        <div class="am-cloud-empty"><i class="bi bi-chat-square-text" aria-hidden="true"></i><strong>Catatan Penolakan Belum Tersedia</strong><span>{{ am.rejected }} pengajuan ditolak tanpa catatan yang dapat dianalisis</span></div>
       {% endif %}
-      {% if am.rejected %}<p class="am-notice">{{ rc.recorded }} dengan catatan · {{ rc.missing }} tanpa catatan · {{ am_pct(rc.recorded,am.rejected) }} cakupan</p>{% endif %}
       <div class="am-footer"><span>Total Pengajuan Ditolak</span><strong>{{ am_count(am.rejected) }}</strong></div>
     </article>
     <article class="am-card am-aging">
       <h2 title="Usia dihitung berdasarkan hari kalender WIB. Kelompok usia bukan SLA resmi.">Analisis Usia Pengajuan Tertunda</h2><p class="am-caption">Lama waktu pengajuan menunggu keputusan</p>
       <div class="am-stats">
-        <div class="am-kpi" title="Kategori pemantauan usia; bukan batas SLA resmi."><span>Menunggu >14 Hari</span><strong class="am-red">{{ am.aging.buckets[-1].count }} Pengajuan</strong><small>{{ am_pct(am.aging.buckets[-1].count,am.aging.count) }}{{ ' dari pengajuan dengan usia valid' if am.missing_pending_date else ' Dari Total Tertunda' }}</small></div>
+        <div class="am-kpi" title="Kategori pemantauan usia; bukan batas SLA resmi."><span>Menunggu >3 Hari</span><strong class="am-red">{{ am.aging.buckets[-1].count }} Pengajuan</strong><small>{{ am_pct(am.aging.buckets[-1].count,am.aging.count) }}{{ ' dari pengajuan dengan usia valid' if am.missing_pending_date else ' Dari Total Tertunda' }}</small></div>
         <div class="am-kpi" title="Rata-rata durasi hari kalender WIB hanya pengajuan disetujui dengan tanggal valid."><span>Rata-Rata Hari Persetujuan</span><strong>{{ am_days(am.approval_duration.average) }}</strong><small>{{ am.approval_duration.count }} Pengajuan {{ 'Disetujui' if am.approval_duration.count == am.approved else 'Terukur' }}</small></div>
       </div>
       <div class="am-buckets">
       {% for b in am.aging.buckets %}
-        <button class="am-bucket" type="button" data-bucket="aging" data-label="{{ b.label }}" data-count="{{ b.count }}" data-total="{{ am.aging.count }}"><strong>{{ b.label }}</strong><span class="am-track"><span class="am-fill" style="--c:{{ ['#8eb0da','#507fb9','#d5a23a','#cf173a'][loop.index0] }};width:{{ b.count/am.aging.count*100 if am.aging.count else 0 }}%"></span></span><strong class="am-bucket-value">{{ b.count }} <small>({{ am_pct(b.count,am.aging.count) }})</small></strong></button>
+        <button class="am-bucket" type="button" data-bucket="aging" data-label="{{ b.label }}" data-count="{{ b.count }}" data-total="{{ am.aging.count }}"><strong>{{ b.label }}</strong><span class="am-track"><span class="am-fill" style="--c:{{ ['#507fb9','#d5a23a','#cf173a'][loop.index0] }};width:{{ b.count/am.aging.count*100 if am.aging.count else 0 }}%"></span></span><strong class="am-bucket-value">{{ b.count }} <small>({{ am_pct(b.count,am.aging.count) }})</small></strong></button>
       {% endfor %}
       </div>
-      {% if am.missing_pending_date %}<p class="am-aging-context">{{ am.missing_pending_date }} pengajuan tidak dapat dihitung usianya karena tanggal tidak valid.</p>{% endif %}
+      {% if am.missing_pending_date %}<p class="am-aging-context">{{ am.missing_pending_date }} pengajuan tidak dapat dihitung usianya karena tanggal tidak valid</p>{% endif %}
       <div class="am-footer"><span>Total Pengajuan Tertunda</span><strong>{{ am.pending }} Pengajuan</strong></div>
     </article>
     <article class="am-card am-priority">
-      <div class="am-head"><div class="am-title"><h2>Prioritas Penyelesaian Pengajuan</h2><p class="am-caption">Klik pengajuan untuk membuka rincian</p></div><div class="am-options">{{ am_modes('limit',[('5','Top 5'),('10','Top 10'),('15','Top 15'),('20','Top 20')]) }}{% if am_can_sort_amount %}{{ am_modes('priority-sort',[('age','Usia Terlama'),('amount','Nominal Terbesar')]) }}{% else %}<p class="am-mode-note">Urut usia pengajuan terlama</p>{% endif %}</div></div>
+      <div class="am-head"><div class="am-title"><h2>Prioritas Penyelesaian Pengajuan</h2><p class="am-caption">Klik pengajuan untuk membuka rincian</p></div><div class="am-options">{{ am_modes('limit',[('5','5 Teratas'),('10','10 Teratas'),('15','15 Teratas'),('20','20 Teratas')]) }}{% if am_can_sort_amount %}{{ am_modes('priority-sort',[('age','Usia Terlama'),('amount','Nominal Terbesar')]) }}{% else %}<p class="am-mode-note">Urut usia pengajuan terlama</p>{% endif %}</div></div>
       <div class="am-table-wrap" id="amPriorityList" tabindex="0">
         <table class="am-table">
           <colgroup><col style="width:18%"><col style="width:31%"><col style="width:17%"><col style="width:12%"><col style="width:22%"></colgroup>
-          <thead><tr><th>Pengajuan</th><th>Biro / Entitas</th><th>Nominal</th><th>Usia</th><th>Kondisi Anggaran</th></tr></thead>
+          <thead><tr><th>Pengajuan</th><th>Biro / Unit Entity</th><th>Nominal</th><th>Usia</th><th>Kondisi Anggaran</th></tr></thead>
           <tbody>
           {% for item in am.pending_rows %}
             <tr class="am-priority-row" data-age-rank="{{ loop.index0 }}" data-amount-rank="{{ am_nominal_order.index(item.request_id) }}" {% if loop.index>5 %}hidden{% endif %}>
               <td><button type="button" class="am-detail-btn am-request-id" title="Lihat rincian pengajuan" data-request="REQ-{{ '%06d'|format(item.request_id|int) }}" data-date="{{ item.request_date.strftime('%d/%m/%Y') if item.request_date else '—' }}" data-biro="{{ item.biro_name }}" data-entity="{{ item.unit_entity }}" data-amount="Rp{{ '{:,.2f}'.format(item.request_amount).replace(',','~').replace('.',',').replace('~','.') }}" data-aging="{{ am_days(item.aging) }}" data-condition="{{ am_conditions.get(item.condition,item.condition) }}">REQ-{{ '%06d'|format(item.request_id|int) }}</button><small class="am-request-date">{{ item.request_date.strftime('%d/%m/%Y') if item.request_date else '—' }}</small></td>
               <td><strong>{{ item.biro_name|upper }}</strong><small>{{ item.unit_entity|upper }}</small></td>
               <td class="am-nominal" title="Rp{{ '{:,.2f}'.format(item.request_amount).replace(',','~').replace('.',',').replace('~','.') }}">{{ am_money(item.request_amount) }}</td>
-              <td class="am-age"><strong class="{{ 'am-red' if item.aging is not none and item.aging>14 else 'am-amber' if item.aging is not none and item.aging>7 else '' }}">{{ am_days(item.aging) }}</strong></td>
+              <td class="am-age"><strong class="{{ 'am-red' if item.aging is not none and item.aging>3 else 'am-amber' if item.aging is not none and item.aging>1 else '' }}">{{ am_days(item.aging) }}</strong></td>
               <td><span class="am-condition {{ item.condition_class }}">{{ am_conditions.get(item.condition,item.condition) }}</span></td>
               
             </tr>
-          {% else %}<tr><td colspan="5" class="am-empty">Tidak ada pengajuan tertunda untuk filter ini.</td></tr>{% endfor %}
+          {% else %}<tr><td colspan="5" class="am-empty">Belum Ada Pengajuan Tertunda</td></tr>{% endfor %}
           </tbody>
         </table>
       </div>
@@ -4432,6 +4472,7 @@ if(typeof ResizeObserver!=='undefined'){new ResizeObserver(trend).observe($('bmT
     id('amMonthPicker').title='Pilih bulan: '+selectedMonth;
     id('amMonth').setAttribute('aria-label','Pilih bulan: '+selectedMonth);
     const series=daily?data.daily_trend[state.month-1]:data.trend;
+    window.silogChartEmpty(svg,window.silogSeriesEmpty(series),'Belum Ada Pengajuan Anggaran');
     const labelAt=m=>daily?String(m.day):monthNames[m.month-1];
     const detailAt=m=>daily?m.day+' '+fullMonths[state.month-1]+' {{ selected_year }}':fullMonths[m.month-1]+' {{ selected_year }}';
     const rect=svg.getBoundingClientRect();
@@ -4506,7 +4547,7 @@ if(typeof ResizeObserver!=='undefined'){new ResizeObserver(trend).observe($('bmT
     const d=button.dataset;detail((d.bucket==='processing'?'Durasi Penyelesaian':'Usia Pengajuan Tertunda')+' — '+d.label,[['Jumlah Pengajuan',digits(d.count)+' pengajuan'],['Persentase',pct(number(d.count),number(d.total))],['Total dengan tanggal valid',digits(d.total)+' Pengajuan']]);
   }));
   root.querySelectorAll('.am-detail-btn').forEach(button=>button.addEventListener('click',()=>{
-    const d=button.dataset;detail(d.request,[['Tanggal Pengajuan',d.date],['Biro Pengusul',d.biro],['Unit Entitas',d.entity],['Nominal Pengajuan',d.amount],['Status','Menunggu Persetujuan'],['Usia Pengajuan',d.aging],['Kondisi Anggaran',d.condition]],true);
+    const d=button.dataset;detail(d.request,[['Tanggal Pengajuan',d.date],['Biro Pengusul',d.biro],['Unit Entity',d.entity],['Nominal Pengajuan',d.amount],['Status','Menunggu Persetujuan'],['Usia Pengajuan',d.aging],['Kondisi Anggaran',d.condition]],true);
   }));
   queue.forEach(row=>row.addEventListener('click',e=>{
     if(!e.target.closest('button,a'))row.querySelector('.am-detail-btn').click();

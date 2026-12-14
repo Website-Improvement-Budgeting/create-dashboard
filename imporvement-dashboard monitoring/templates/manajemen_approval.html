@@ -1030,16 +1030,18 @@ body.ma-approval-page.ma-history-page .ma-content{height:auto!important;max-heig
 }
 </style>
 
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/silog-base.css') }}">
+    <script src="{{ url_for('static', filename='js/silog-ui.js') }}" defer></script>
 </head>
 <body class="ma-approval-page">
 <div class="dashboard-layout">
 <aside class="sidebar">
-  <div class="sidebar-brand"><div class="brand-icon">S</div><div><strong>SILOG</strong><small>Pemantauan Anggaran &amp; Approval</small></div></div>
+  <div class="sidebar-brand"><div class="brand-icon"><img src="{{ url_for('static', filename='images/logo-silog-white.png') }}" alt="PT Semen Indonesia Logistik"></div><div><strong>SILOG</strong><small>Budget Monitoring &amp; Approval</small></div></div>
   <p class="sidebar-label">MENU UTAMA</p>
   <nav class="sidebar-nav">
     <a href="{{ url_for('profil_approval') }}" class="nav-item"><i class="bi bi-person-circle"></i>Profil</a>
-    <a href="{{ url_for('dashboard', tab='overview') }}" class="nav-item"><i class="bi bi-grid-1x2"></i>Dashboard Budgetting</a>
-    <a href="{{ url_for('dashboard', tab='planning') }}" class="nav-item"><i class="bi bi-graph-up"></i>Dashboard Budgetting vs PNL</a>
+    <a href="{{ url_for('dashboard', tab='overview') }}" class="nav-item"><i class="bi bi-grid-1x2"></i>Budgeting</a>
+    <a href="{{ url_for('dashboard', tab='planning') }}" class="nav-item"><i class="bi bi-graph-up"></i>Budgeting vs PNL</a>
     <a href="{{ url_for('budget_detail_approval') }}" class="nav-item"><i class="bi bi-wallet2"></i>Budget Detail</a>
     <a href="{{ url_for('manajemen_approval') }}" class="nav-item active" aria-current="page"><i class="bi bi-clipboard-check"></i>Manajemen Approval</a>
     <a href="{{ url_for('refresh_budget') }}" class="nav-item"><i class="bi bi-arrow-repeat"></i>Refresh Data Budget</a>
@@ -1053,7 +1055,7 @@ body.ma-approval-page.ma-history-page .ma-content{height:auto!important;max-heig
       <div class="user-avatar"><i class="bi bi-person-fill"></i></div>
       <div class="user-info">
         <strong>{{ username|upper }}</strong>
-        <small>Approval</small>
+        <small>Approval Budget</small>
       </div>
       <i class="bi bi-chevron-down dropdown-chevron"></i>
     </button>
@@ -1143,7 +1145,7 @@ body.ma-approval-page.ma-history-page .ma-content{height:auto!important;max-heig
     <div class="ma-table-wrap">
       <table class="ma-table" style="min-width:900px">
         <colgroup><col style="width:16%"><col style="width:21%"><col style="width:15%"><col style="width:15%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:9%"></colgroup>
-        <thead><tr><th scope="col">Kode Batch / Tanggal</th><th scope="col">Pengusul / PIC</th><th scope="col">Nominal Pengajuan</th><th scope="col">Nominal Disetujui</th><th scope="col">Approved</th><th scope="col">Pending</th><th scope="col">Rejected</th><th scope="col">Aksi</th></tr></thead>
+        <thead><tr><th scope="col">Kode Batch / Tanggal</th><th scope="col">Pengusul / PIC</th><th scope="col">Nominal Pengajuan</th><th scope="col">Nominal Disetujui</th><th scope="col">Disetujui</th><th scope="col">Tertunda</th><th scope="col">Ditolak</th><th scope="col">Aksi</th></tr></thead>
         <tbody id="batchRows"><tr><td colspan="8" class="ma-loading">Memuat batch...</td></tr></tbody>
       </table>
     </div>
@@ -1268,7 +1270,7 @@ async function loadBatches(){
   try{
     const response = await fetch('/api/approval/batches');
     const data = await response.json();
-    if(!response.ok) throw Error(data.error || 'Gagal memuat daftar batch.');
+    if(!response.ok) throw Error(data.error || 'Gagal memuat daftar batch');
     batchItemsCache = data.items || [];
     renderBatchListPage();
   }catch(error){
@@ -1328,7 +1330,7 @@ function renderBatchListPage(){
 
   if(!total){
     const filteredActive = Boolean(query) || status !== 'ALL';
-    body.innerHTML = `<tr><td colspan="8" class="ma-empty"><i class="bi bi-inbox fs-2 d-block mb-3"></i>${filteredActive ? 'Tidak ada batch yang sesuai pencarian atau filter.' : 'Belum ada batch Excel yang dikembalikan oleh sistem.'}</td></tr>`;
+    body.innerHTML = `<tr><td colspan="8" class="ma-empty"><i class="bi bi-inbox fs-2 d-block mb-3"></i>${filteredActive ? 'Tidak ada batch yang sesuai pencarian atau filter' : 'Belum ada batch Excel yang dikembalikan oleh sistem'}</td></tr>`;
   }else{
     body.innerHTML = visible.map(x => `<tr>
       <td><div class="ma-id">${esc(x.batch_code || `BATCH-${x.batch_id}`)}</div><div class="ma-muted">${esc(historyDate(x.batch_date))}</div></td>
@@ -1355,12 +1357,14 @@ function renderNumberedPagination(containerId, page, pages, onChange){
   const container = document.getElementById(containerId);
   if(!container) return;
   container.innerHTML = '';
+  // Tampilan: minimal selalu ada halaman 1, sama seperti Approval Satuan.
+  pages = Math.max(1, Number(pages) || 0);
 
   const addButton = (label, target, disabled=false, active=false, aria='') => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'ma-page-btn' + (active ? ' active' : '');
-    button.textContent = label;
+    if(label==='‹'||label==='›'){button.innerHTML='<i class="bi bi-chevron-'+(label==='‹'?'left':'right')+'"></i>';}else{button.textContent = label;}
     button.disabled = disabled;
     if(aria) button.setAttribute('aria-label', aria);
     if(active) button.setAttribute('aria-current','page');
@@ -1417,7 +1421,7 @@ async function openBatchDetail(batchId){
     const response=await fetch(`/api/approval/batches/${activeBatchId}`);
     const data=await response.json();
     if(loadId!==batchDetailLoadId) return;
-    if(!response.ok) throw Error(data.error || 'Gagal memuat detail batch.');
+    if(!response.ok) throw Error(data.error || 'Gagal memuat detail batch');
     const batch=data.batch||{};
     activeBatchRows=sortSingleRequests(data.items||[]);
     batchMassPlan=data.mass_plan||null;
@@ -1484,9 +1488,9 @@ function renderBatchMassPlan(){
     approve:'Selesaikan Approve Massal lebih dahulu. Open Budget dan realokasi adalah estimasi tahap berikutnya.',
     open:'Tidak ada Approve yang tersisa. Konfirmasi pengajuan yang memerlukan Open Budget; saldo Approval Hold akan dibuka sesuai kekurangan.',
     reallocate:'Tidak ada pengajuan yang siap diproses massal. Pilih Detail untuk menentukan donor realokasi.',
-    unavailable:'Periksa data budget atau mapping melalui Detail.',
+    unavailable:'Periksa data budget atau mapping melalui Detail',
   };
-  document.getElementById('batchMassHint').textContent=(hints[next]||'Semua pengajuan telah diputuskan.')+(unavailable&&next!=='unavailable'?` ${unavailable} pengajuan perlu pemeriksaan.`:'');
+  document.getElementById('batchMassHint').textContent=(hints[next]||'Semua pengajuan telah diputuskan')+(unavailable&&next!=='unavailable'?` ${unavailable} pengajuan perlu pemeriksaan.`:'');
   submit.hidden=!['approve','open'].includes(next);
   submit.disabled=batchMassBusy;
   submit.textContent=next==='approve'?`Approve Massal (${stages.approve.count})`:next==='open'?`Open Budget Massal (${stages.open.count})`:'';
@@ -1509,7 +1513,7 @@ async function submitBatchMass(){
       body:JSON.stringify({stage,plans:selected.plans})
     });
     const d=await r.json();
-    if(!r.ok) throw Error(d.error||'Konfirmasi gagal.');
+    if(!r.ok) throw Error(d.error||'Konfirmasi gagal');
     message=`${d.processed} pengajuan berhasil disetujui · ${money(d.total_amount)}.`;
   }catch(e){
     failed=true;
@@ -1569,7 +1573,7 @@ async function loadRequests(){
    const response=await fetch('/api/approval/requests?'+params);
    const data=await response.json();
    if(!response.ok) throw Error(data.error||'Gagal memuat data');
-   if(!Array.isArray(data.items)) throw Error('Format data pengajuan tidak valid.');
+   if(!Array.isArray(data.items)) throw Error('Format data pengajuan tidak valid');
    return data;
  };
  try{
@@ -1592,7 +1596,7 @@ async function loadRequests(){
    if(loadId!==singleRequestsLoadId) return;
    singleRequestsCache=[];
    body.innerHTML=`<tr><td colspan="7" class="ma-empty">${esc(error.message)}</td></tr>`;
-   document.getElementById('pageInfo').textContent='Gagal memuat data.';
+   document.getElementById('pageInfo').textContent='Gagal memuat data';
  }
 }
 function renderSingleRequestsPage(){
@@ -1602,7 +1606,7 @@ function renderSingleRequestsPage(){
  currentPage=Math.min(Math.max(1,currentPage),totalPages);
  const offset=(currentPage-1)*pageSize;
  const items=singleRequestsCache.slice(offset,offset+pageSize);
- if(!items.length){body.innerHTML='<tr><td colspan="7" class="ma-empty"><i class="bi bi-inbox fs-2 d-block mb-3"></i>Belum ditemukan pengajuan sesuai pencarian atau filter yang dipilih.</td></tr>';}
+ if(!items.length){body.innerHTML='<tr><td colspan="7" class="ma-empty"><i class="bi bi-inbox fs-2 d-block mb-3"></i>Belum ditemukan pengajuan sesuai pencarian atau filter yang dipilih</td></tr>';}
  else body.innerHTML=items.map(x=>`<tr>
  <td><div class="ma-id">REQ-${esc(String(x.request_id).padStart(6,'0'))}</div><div class="ma-muted">${esc(historyDate(x.request_date))}</div></td>
  <td><strong>${esc(x.requester_username)}</strong><div class="ma-muted">${esc(x.pic)}</div></td>
@@ -1775,7 +1779,7 @@ function renderApprovalDecisionHistory(data) {
   ];
   const usesOpen = approved.decision==='Open Budget';
   const usesReallocation = approved.decision==='Approve with Reallocation';
-  let fundingNote = 'Pengajuan disetujui menggunakan Available Budget tanpa membuka atau memindahkan anggaran.';
+  let fundingNote = 'Pengajuan disetujui menggunakan Available Budget tanpa membuka atau memindahkan anggaran';
   if (usesOpen || usesReallocation) {
    const opened = openLines.length || (usesReallocation && donorLines.length) ? historyAllocationTotal(openLines) : null;
    const reallocated = usesReallocation ? (donorLines.length ? historyAllocationTotal(donorLines) : null) : 0;
@@ -1790,7 +1794,7 @@ function renderApprovalDecisionHistory(data) {
    }
    fundingNote = usesReallocation
     ? 'Available Budget Awal + Open Budget + Reallocation Budget = Pengajuan Disetujui. Rincian detail nilai realokasi tercatat pada Riwayat Alokasi.'
-    : 'Available Budget Awal + Open Budget = Pengajuan Disetujui.';
+    : 'Available Budget Awal + Open Budget = Pengajuan Disetujui';
    if (availableUsed===null) {
     fundingNote += ' Rincian nominal historis tidak lengkap atau tidak konsisten; nilai yang tidak dapat dipastikan ditampilkan sebagai —.';
    }
@@ -1956,7 +1960,7 @@ async function openDetail(id){
       <div id="approvalActionFeedback" class="ma-action-feedback"></div>
       <div class="d-flex justify-content-end gap-2 mt-3"><button type="button" class="ma-action-cancel" onclick="hideApprovalAction()">Batal</button><button type="button" class="ma-action-submit" id="approvalActionSubmit" onclick="submitApprovalAction()">Konfirmasi Tindakan</button></div>
     </div>
-  </div>` : ''}`;
+  </div>` : ''}${x.request_status === 'Pending' ? renderRejectPanel() : ''}`;
 }
 
 let activeApprovalRequestId = null;
@@ -1965,6 +1969,41 @@ let activeApprovalRequest = null;
 let reallocationSourceItems = [];
 let reallocationBudgetScope = "";
 let reallocationSourceLoadId=0, reallocationSubmitting=false, reallocationConfirmed=false;
+
+function renderRejectPanel(){
+ return `<div class="ma-action-panel ma-reject-panel">
+  <h3><i class="bi bi-x-octagon me-1" style="color:var(--red)"></i>Tolak Pengajuan</h3>
+  <p>Gunakan jika pengajuan tidak dapat disetujui. Saldo anggaran tidak berubah.</p>
+  <div><label class="form-label" for="rejectReason">Alasan Penolakan <span style="color:var(--red)">*</span></label><input id="rejectReason" class="form-control" type="text" maxlength="2000" placeholder="Contoh: Dokumen pendukung belum lengkap"></div>
+  <div class="ma-action-buttons mt-3"><button type="button" class="ma-action-btn secondary" id="rejectSubmit" onclick="submitReject()"><i class="bi bi-x-circle me-1"></i>Tolak</button></div>
+  <div id="rejectFeedback" class="ma-action-feedback"></div>
+ </div>`;
+}
+
+async function submitReject(){
+ const reason=document.getElementById('rejectReason')?.value.trim()||'';
+ const feedback=document.getElementById('rejectFeedback');
+ const button=document.getElementById('rejectSubmit');
+ if(!activeApprovalRequestId) return;
+ feedback.className='ma-action-feedback';feedback.textContent='';
+ if(!reason){feedback.className='ma-action-feedback error';feedback.textContent='Alasan penolakan wajib diisi';document.getElementById('rejectReason')?.focus();return;}
+ if(!confirm('Tolak pengajuan ini? Keputusan tidak dapat dibatalkan.')) return;
+ if(button){button.disabled=true;button.innerHTML='<i class="bi bi-arrow-repeat me-1"></i>Memproses...';}
+ try{
+   const r=await fetch(`/api/approval/requests/${activeApprovalRequestId}/reject`,{
+     method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':csrfToken},
+     body:JSON.stringify({reason})
+   });
+   const d=await r.json();
+   if(!r.ok) throw Error(d.error||'Penolakan gagal diproses');
+   feedback.className='ma-action-feedback success';feedback.textContent=d.message;
+   if(button) button.remove();
+   await Promise.all([loadRequests(), activeBatchId ? openBatchDetail(activeBatchId) : Promise.resolve()]);
+ }catch(e){
+   feedback.className='ma-action-feedback error';feedback.textContent=e.message;
+   if(button){button.disabled=false;button.innerHTML='<i class="bi bi-x-circle me-1"></i>Tolak';}
+ }
+}
 
 async function submitDirectApprove(){
  const instruction=document.getElementById('directApproveInstruction')?.value.trim()||'';
@@ -1980,7 +2019,7 @@ async function submitDirectApprove(){
      body:JSON.stringify({instruction})
    });
    const d=await r.json();
-   if(!r.ok) throw Error(d.error||'Approve gagal diproses.');
+   if(!r.ok) throw Error(d.error||'Approve gagal diproses');
    feedback.className='ma-action-feedback success';
    feedback.textContent=d.message;
    await Promise.all([loadRequests(), activeBatchId ? openBatchDetail(activeBatchId) : Promise.resolve()]);
@@ -2109,7 +2148,7 @@ function addReallocationRow(){
   <td><div class="ma-row-actions"><button type="button" class="ma-row-icon add" title="Tambah donor lain" aria-label="Tambah donor lain"><i class="bi bi-plus-lg"></i></button><button type="button" class="ma-row-icon remove" title="Hapus baris" aria-label="Hapus baris"><i class="bi bi-trash"></i></button></div></td>`;
  const colspan=fcRequired?7:6;
  const statusRow=document.createElement('tr'); statusRow.className='ma-row-status';
- statusRow.innerHTML=`<td colspan="${colspan}"><small data-role="validation" class="text-secondary">Pilih Unit Entity dan Biro donor.</small></td>`;
+ statusRow.innerHTML=`<td colspan="${colspan}"><small data-role="validation" class="text-secondary">Pilih Unit Entity dan Biro donor</small></td>`;
  body.appendChild(row); body.appendChild(statusRow);
  const entity=row.querySelector('[data-role="entity"]'), biro=row.querySelector('[data-role="biro"]');
  const amount=row.querySelector('[data-role="amount"]'),source=row.querySelector('[data-role="source"]');
@@ -2123,7 +2162,7 @@ function addReallocationRow(){
   if(!entity.value||!biro.value){updateReallocationTotals();return;}
   const item=selectDonor(entity.value,biro.value);
   if(!item){
-    row.dataset.donorMessage='Donor tidak tersedia atau mapping Entity/Biro tidak unik.';
+    row.dataset.donorMessage='Donor tidak tersedia atau mapping Entity/Biro tidak unik';
     updateReallocationTotals();return;
   }
   if(getUsedDonors(row).has(String(item.budget_id))){
@@ -2149,7 +2188,7 @@ function addReallocationRow(){
   const item=reallocationSourceItems.find(x=>String(x.budget_id)===source.value);
   if(item&&reallocationCents(amount.value)>donorRemainingForRow(row,item)){
     amount.value=String(donorRemainingForRow(row,item)/100);
-    row.dataset.donorMessage='Nominal dibatasi sesuai maksimum donor dan sisa kebutuhan.';
+    row.dataset.donorMessage='Nominal dibatasi sesuai maksimum donor dan sisa kebutuhan';
   }else row.dataset.donorMessage='';
   updateReallocationTotals();
  });
@@ -2198,7 +2237,7 @@ function updateReallocationTotals(){
       note.className=valid?'text-success':'text-danger';
     }
   }else if(note){
-    note.textContent=row.dataset.donorMessage||'Pilih Unit Entity dan Biro donor.';
+    note.textContent=row.dataset.donorMessage||'Pilih Unit Entity dan Biro donor';
     note.className=row.dataset.donorMessage?'text-danger':'text-secondary';
   }
   // Donor yang dipilih pada baris lain tidak dapat dipilih kembali.
@@ -2214,7 +2253,7 @@ function updateReallocationTotals(){
   row.querySelector('.remove').disabled=entries.length<=1||reallocationSubmitting||reallocationConfirmed;
  }
  const hint=document.getElementById('reallocationDonorHint');
- if(hint)hint.textContent=canConfirm?'Kebutuhan realokasi terpenuhi. Siap dikonfirmasi.':remaining<0?'Total nominal melebihi kebutuhan. Kurangi nominal donor.':entries.length&&!state.allValid?'Lengkapi baris donor dan nominal sesuai batas maksimum.':remaining>0&&!donorAvailableElsewhere()?'Donor lain tidak tersedia. Jika masih ada saldo donor yang belum digunakan, sesuaikan nominal pada barisnya. Realokasi belum dapat dikonfirmasi selama kebutuhan belum terpenuhi.':remaining>0&&entries.length>=50?'Batas 50 donor tercapai; realokasi belum dapat dikonfirmasi.':remaining>0?'Gunakan tombol + untuk menambahkan donor lain jika diperlukan.':'';
+ if(hint)hint.textContent=canConfirm?'Kebutuhan realokasi terpenuhi. Siap dikonfirmasi.':remaining<0?'Total nominal melebihi kebutuhan. Kurangi nominal donor.':entries.length&&!state.allValid?'Lengkapi baris donor dan nominal sesuai batas maksimum':remaining>0&&!donorAvailableElsewhere()?'Donor lain tidak tersedia. Jika masih ada saldo donor yang belum digunakan, sesuaikan nominal pada barisnya. Realokasi belum dapat dikonfirmasi selama kebutuhan belum terpenuhi.':remaining>0&&entries.length>=50?'Batas 50 donor tercapai; realokasi belum dapat dikonfirmasi':remaining>0?'Gunakan tombol + untuk menambahkan donor lain jika diperlukan':'';
  const submit=document.getElementById('approvalActionSubmit');
  if(submit&&activeApprovalAction==='reallocate')submit.disabled=!canConfirm||reallocationSubmitting||reallocationConfirmed;
  return state;
@@ -2230,7 +2269,7 @@ async function loadReallocationSources(){
    const r=await fetch(`/api/approval/requests/${requestId}/reallocation-sources`);
    const d=await r.json();
    if(loadId!==reallocationSourceLoadId||requestId!==activeApprovalRequestId||activeApprovalAction!=='reallocate')return;
-   if(!r.ok) throw Error(d.error||'Gagal memuat sumber budget.');
+   if(!r.ok) throw Error(d.error||'Gagal memuat sumber budget');
    reallocationSourceItems=(d.items||[]).filter(x=>donorCapacityCents(x)>0);
    reallocationBudgetScope=d.budget_scope||activeApprovalRequest?.budget_scope||'';
    renderReallocationTableHead();
@@ -2265,12 +2304,12 @@ async function submitApprovalAction(){
    payload.allocation_date=payload.allocations[0]?.allocation_date||'';
    payload.instruction=payload.allocations.map((x,i)=>x.instruction?`Baris ${i+1}: ${x.instruction}`:'').filter(Boolean).join(' | ');
    if(!payload.allocations.length || payload.allocations.some(x=>!x.source_budget_id || !x.amount || Number(x.amount)<=0 || !x.allocation_date)){
-     feedback.className='ma-action-feedback error';feedback.textContent='Lengkapi tanggal, pilih donor Entity/Biro yang valid, dan isi nominal positif pada setiap baris.';return;
+     feedback.className='ma-action-feedback error';feedback.textContent='Lengkapi tanggal, pilih donor Entity/Biro yang valid, dan isi nominal positif pada setiap baris';return;
    }
    const state=updateReallocationTotals();
    if(!state.canConfirm){
      feedback.className='ma-action-feedback error';
-     feedback.textContent='Pastikan setiap donor berbeda, nominal tidak melebihi saldo donor, dan total realokasi tepat sama dengan kebutuhan.';
+     feedback.textContent='Pastikan setiap donor berbeda, nominal tidak melebihi saldo donor, dan total realokasi tepat sama dengan kebutuhan';
      return;
    }
  }else return;
@@ -2280,7 +2319,7 @@ async function submitApprovalAction(){
  submit.disabled=true;submit.textContent='Memproses...';feedback.className='ma-action-feedback';feedback.textContent='';
  try{
    const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':csrfToken},body:JSON.stringify(payload)});
-   const d=await r.json(); if(!r.ok) throw Error(d.error||'Tindakan approval gagal diproses.');
+   const d=await r.json(); if(!r.ok) throw Error(d.error||'Tindakan approval gagal diproses');
    if(isReallocation)reallocationConfirmed=true;
    feedback.className='ma-action-feedback success';feedback.textContent=`${d.message} Status: ${d.request_status}. Dibuka dari Hold: ${money(d.opened_from_hold||0)}. Realokasi: ${money(d.allocated_amount||0)}. Sisa shortage: ${money(d.remaining_shortage||0)}.`;
    await Promise.all([loadRequests(), activeBatchId ? openBatchDetail(activeBatchId) : Promise.resolve()]);
@@ -2406,7 +2445,7 @@ function historyIndexRow(items,number,id,key,expanded,detail,isBatch=false,isChi
 }
 function renderHistoryPreview(){
  const body=document.getElementById('approvalHistoryRows');
- if(!historyItems.length){body.innerHTML='<div class="ma-empty">Belum ada pengajuan yang sesuai filter.</div>';return;}
+ if(!historyItems.length){body.innerHTML='<div class="ma-empty">Belum ada pengajuan yang sesuai filter</div>';return;}
  const expanded=new Set([...body.querySelectorAll('.ma-history-toggle[aria-expanded="true"]')].map(d=>d.dataset.group));
  const groups=new Map();
  historyItems.forEach(x=>{
@@ -2467,7 +2506,7 @@ function updateHistoryExportLink(){
 }
 function applyHistoryFilters(){
  const next=Object.fromEntries(Object.entries(historyControls).map(([key,id])=>[key,document.getElementById(id).value.trim()]));
- if(next.from&&next.to&&next.from>next.to){alert('Tanggal awal tidak boleh melebihi tanggal akhir.');return;}
+ if(next.from&&next.to&&next.from>next.to){alert('Tanggal awal tidak boleh melebihi tanggal akhir');return;}
  historyApplied=next;
  const count=Object.entries(next).filter(([k,v])=>k!=='q'&&v&&v!=='ALL').length;
  document.getElementById('historyFilterCount').textContent=count?'('+count+')':'';
@@ -2487,7 +2526,7 @@ async function loadApprovalHistory(){
    const response=await fetch('/api/approval/history?'+params);
    const data=await response.json();
    if(loadId!==historyLoadId)return;
-   if(!response.ok)throw Error(data.error||'Gagal memuat riwayat.');
+   if(!response.ok)throw Error(data.error||'Gagal memuat riwayat');
    historyItems=data.items||[];
    const pg=data.pagination||{}, summary=data.summary||{};
    historyPage=Number(pg.page||1);
@@ -2505,7 +2544,7 @@ async function loadApprovalHistory(){
    updateHistoryExportLink();
  }catch(e){if(loadId===historyLoadId){
    body.innerHTML=`<div class="ma-empty">${esc(e.message)}</div>`;
-   document.getElementById('approvalHistoryInfo').textContent='Gagal memuat riwayat.';
+   document.getElementById('approvalHistoryInfo').textContent='Gagal memuat riwayat';
    document.getElementById('historyCount').textContent='—';
  }}
 }
@@ -2525,7 +2564,7 @@ document.addEventListener('click',e=>{const popup=document.getElementById('histo
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('historyFilterPopup').open=false;});
 document.getElementById('refreshSingleBtn').addEventListener('click',async()=>{
   try{await Promise.all([loadRequests()]);}
-  catch(e){alert(e.message||'Gagal memuat ulang pengajuan.');}
+  catch(e){alert(e.message||'Gagal memuat ulang pengajuan');}
 });
 document.getElementById('refreshBatchesBtn').addEventListener('click',loadBatches);
 document.getElementById('applyBatchFilter').addEventListener('click',()=>{batchPage=1;renderBatchListPage();});
@@ -2567,7 +2606,7 @@ document.getElementById('refreshBtn').addEventListener('click', async () => {
     const result = await response.json();
 
     if (!response.ok || !result.success) {
-      throw new Error(result.message || 'Refresh data gagal.');
+      throw new Error(result.message || 'Refresh data gagal');
     }
 
     // Setelah pipeline selesai, muat ulang data yang tampil
@@ -2581,10 +2620,10 @@ document.getElementById('refreshBtn').addEventListener('click', async () => {
       await loadRequests();
     }
 
-    alert('Refresh data berhasil.');
+    alert('Refresh data berhasil');
 
   } catch (e) {
-    alert(e.message || 'Terjadi kesalahan saat refresh data.');
+    alert(e.message || 'Terjadi kesalahan saat refresh data');
   } finally {
     btn.disabled = false;
   }

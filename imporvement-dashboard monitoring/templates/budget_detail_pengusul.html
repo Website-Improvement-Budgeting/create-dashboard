@@ -898,6 +898,8 @@
             .budget-detail-page .budget-detail-shell { padding: 8px; }
         }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/silog-base.css') }}">
+    <script src="{{ url_for('static', filename='js/silog-ui.js') }}" defer></script>
 </head>
 
 <body class="budget-detail-page">
@@ -911,7 +913,7 @@
     <aside class="sidebar">
 
         <div class="sidebar-brand">
-            <div class="brand-icon">S</div>
+            <div class="brand-icon"><img src="{{ url_for('static', filename='images/logo-silog-white.png') }}" alt="PT Semen Indonesia Logistik"></div>
 
             <div>
                 <strong>SILOG</strong>
@@ -1076,7 +1078,9 @@
                  PAGE TITLE
             ======================================= -->
 
-            <div class="detail-page-header">
+            <div class="detail-page-header silog-header-row">
+
+                <div class="silog-header-text">
 
                 <h1 class="section-title">
                     <i class="bi bi-wallet2 section-title-icon"></i>
@@ -1087,60 +1091,7 @@
                     Rincian penggunaan anggaran berdasarkan Commitment Item
                 </p>
 
-            </div>
-
-            <!-- ======================================
-                 BUDGET DETAIL CARD
-            ======================================= -->
-
-            <div class="detail-card">
-
-                <!-- CARD HEADER -->
-                <div class="detail-card-header">
-
-                    <!-- TITLE & TOTAL DATA -->
-                    <div class="detail-heading-row">
-
-                        <div class="detail-card-heading">
-                            <h2>Daftar Commitment Item</h2>
-                        </div>
-
-                        <span class="detail-record-count">
-                            <i class="bi bi-list-ul"></i>
-
-                            <span id="totalCiCount">
-                                {{ budget_details | length }}
-                            </span>
-
-                            Data
-                        </span>
-
-                    </div>
-
-                    <div class="detail-header-divider"></div>
-
-                    <!-- ======================================
-                         SEARCH & FILTER TOOLBAR
-                    ======================================= -->
-
-                    <div class="detail-toolbar">
-
-                        <!-- SEARCH -->
-                        <label
-                            class="detail-search"
-                            for="searchCommitment"
-                        >
-
-                            <i class="bi bi-search"></i>
-
-                            <input
-                                type="search"
-                                id="searchCommitment"
-                                placeholder="Cari Commitment Item atau Unit Entity..."
-                                autocomplete="off"
-                            >
-
-                        </label>
+                </div>
 
                         <!-- ==================================
                              FILTER TAHUN, ENTITY & TERAPKAN
@@ -1227,6 +1178,62 @@
                             </button>
 
                         </form>
+
+            </div>
+
+            <!-- ======================================
+                 BUDGET DETAIL CARD
+            ======================================= -->
+
+            <div class="detail-card">
+
+                <!-- CARD HEADER -->
+                <div class="detail-card-header">
+
+                    <!-- TITLE & TOTAL DATA -->
+                    <div class="detail-heading-row">
+
+                        <div class="detail-card-heading">
+                            <h2>Daftar Commitment Item</h2>
+                        </div>
+
+                        <span class="detail-record-count">
+                            <i class="bi bi-list-ul"></i>
+
+                            <span id="totalCiCount">
+                                {{ budget_details | length }}
+                            </span>
+
+                            Data
+                        </span>
+
+                    </div>
+
+                    <div class="detail-header-divider"></div>
+
+                    <!-- ======================================
+                         SEARCH & FILTER TOOLBAR
+                    ======================================= -->
+
+                    <div class="detail-toolbar">
+
+                        <!-- SEARCH -->
+                        <label
+                            class="detail-search"
+                            for="searchCommitment"
+                        >
+
+                            <i class="bi bi-search"></i>
+
+                            <input
+                                type="search"
+                                id="searchCommitment"
+                                placeholder="Cari Commitment Item atau Unit Entity..."
+                                autocomplete="off"
+                            >
+
+                        </label>
+
 
                     </div>
 
@@ -1495,7 +1502,7 @@
                                         </strong>
 
                                         <span id="emptyTableMessage">
-                                            Belum ada data yang dapat ditampilkan.
+                                            Belum ada data yang dapat ditampilkan
                                         </span>
 
                                     </div>
@@ -2017,7 +2024,7 @@ function renderTable() {
                 "Data budget belum tersedia";
 
             emptyTableMessage.textContent =
-                "Belum ada Commitment Item untuk filter yang dipilih.";
+                "Belum ada Commitment Item untuk filter yang dipilih";
 
         } else {
 
@@ -2025,7 +2032,7 @@ function renderTable() {
                 "Commitment Item tidak ditemukan";
 
             emptyTableMessage.textContent =
-                "Coba cari menggunakan kode, nama CI, atau Unit Entity.";
+                "Coba cari menggunakan kode, nama CI, atau Unit Entity";
         }
     }
 

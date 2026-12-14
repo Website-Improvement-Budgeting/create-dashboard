@@ -880,6 +880,8 @@
             .pengusul-dashboard-page .dashboard-inner { padding: 8px; }
         }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/silog-base.css') }}">
+    <script src="{{ url_for('static', filename='js/silog-ui.js') }}" defer></script>
 </head>
 
 <body class="pengusul-dashboard-page">
@@ -894,7 +896,7 @@
 
         <div class="sidebar-brand">
 
-            <div class="brand-icon">S</div>
+            <div class="brand-icon"><img src="{{ url_for('static', filename='images/logo-silog-white.png') }}" alt="PT Semen Indonesia Logistik"></div>
 
             <div>
                 <strong>SILOG</strong>
@@ -1068,17 +1070,33 @@
 
                     <div class="summary-heading">
 
+                        <div class="silog-title-row">
+
                         <h1 class="section-title">
 
                             <i class="bi bi-wallet2 section-title-icon"></i>
 
-                            Ringkasan Budget
+                            Ringkasan Anggaran
 
                         </h1>
 
+                        <a href="{{ url_for('pengajuan_budget') }}" class="silog-quick-action">
+                            <i class="bi bi-plus-lg"></i>
+                            Ajukan Budget
+                        </a>
+
+                        </div>
+
                         <p class="section-caption">
-                            Overview anggaran biro
+                            Gambaran anggaran biro
                         </p>
+
+                        {% if data_as_of %}
+                        <p class="silog-data-asof">
+                            <i class="bi bi-clock-history"></i>
+                            {{ data_as_of }}
+                        </p>
+                        {% endif %}
 
                     </div>
 
@@ -1131,7 +1149,7 @@
                                         selected
                                     {% endif %}>
 
-                                    Semua Entity
+                                    Semua Unit Entity
 
                                 </option>
 
@@ -1194,6 +1212,8 @@
 
                             </h2>
 
+                            <small class="silog-kpi-note">Anggaran yang sudah dibuka untuk digunakan</small>
+
                         </div>
 
                     </div>
@@ -1220,6 +1240,8 @@
 
                             </h2>
 
+                            <small class="silog-kpi-note">Anggaran yang sudah terpakai</small>
+
                         </div>
 
                     </div>
@@ -1235,7 +1257,7 @@
                         <div class="kpi-info">
 
                             <span class="kpi-label">
-                                Available Amount
+                                Available Budget
                             </span>
 
                             <h2 class="kpi-value"
@@ -1245,6 +1267,8 @@
                                 Rp0
 
                             </h2>
+
+                            <small class="silog-kpi-note">Sisa anggaran yang masih dapat diajukan</small>
 
                         </div>
 
@@ -1262,7 +1286,7 @@
 
                         <i class="bi bi-bar-chart-line section-title-icon"></i>
 
-                        Visualisasi Budget
+                        Visualisasi Anggaran
 
                     </h2>
 
@@ -1331,7 +1355,7 @@
 
                                     <span class="legend-dot legend-available"></span>
 
-                                    Available Amount
+                                    Available Budget
 
                                 </div>
 
@@ -1343,8 +1367,7 @@
                                id="donutEmptyMessage"
                                hidden>
 
-                                Belum ada penggunaan anggaran
-                                untuk filter yang dipilih
+                                Belum Ada Penggunaan Anggaran
 
                             </p>
 
@@ -1382,7 +1405,7 @@
                         <div class="budget-chart-heading">
 
                             <h3>
-                                Top Commitment Item Berdasarkan Penggunaan
+                                Commitment Item Teratas Berdasarkan Penggunaan
                             </h3>
 
                             <p>
@@ -1447,6 +1470,7 @@
 
                                                 </span>
 
+
                                             </span>
 
                                             <!-- PROGRESS BAR -->
@@ -1462,10 +1486,23 @@
 
                                             <!-- AMOUNT -->
 
+                                            <span class="silog-amount-cell">
+
                                             <span class="top5-amount"
                                                   data-amount="{{ amount }}">
 
                                                 Rp0
+
+                                            </span>
+
+                                                {% set ci_consumable = item.consumable_budget | default(0, true) | float %}
+                                                <span class="silog-ci-sep">·</span>
+                                                {% if ci_consumable > 0 %}
+                                                {% set ci_pct = amount / ci_consumable * 100 %}
+                                                <span class="silog-ci-badge{{ ' is-empty' if ci_pct >= 99.95 else (' is-warn' if ci_pct >= 90 else '') }}" title="Pemakaian terhadap Consumable Budget">Pemakaian {{ '%.0f' % ci_pct }}%</span>
+                                                {% else %}
+                                                <span class="silog-ci-badge" title="Consumable Budget belum tersedia">Pemakaian -</span>
+                                                {% endif %}
 
                                             </span>
 
@@ -1487,8 +1524,7 @@
 
                                 <span class="chart-empty-message">
 
-                                    Belum ada penggunaan anggaran
-                                    untuk filter yang dipilih
+                                    Belum Ada Penggunaan Anggaran
 
                                 </span>
 
@@ -1794,13 +1830,13 @@ function showEmptyDonut(message) {
 if (!hasDonutData) {
 
     showEmptyDonut(
-        "Belum ada penggunaan anggaran untuk filter yang dipilih"
+        "Belum Ada Penggunaan Anggaran"
     );
 
 } else if (typeof Chart === "undefined") {
 
     showEmptyDonut(
-        "Grafik tidak dapat dimuat."
+        "Grafik Tidak Dapat Dimuat"
     );
 
 } else {
@@ -1813,7 +1849,7 @@ if (!hasDonutData) {
         data: {
             labels: [
                 "Consumed Budget",
-                "Available Amount"
+                "Available Budget"
             ],
 
             datasets: [{

@@ -1,0 +1,15 @@
+/* Halaman login SILOG: latar merah dengan watermark logo. Hanya tampilan. */
+.login-page{
+  background:url("../images/login-pattern.png") 0 0/220px 220px repeat,#ed1c24;
+}
+.login-card{box-shadow:0 20px 50px rgba(80,0,6,.28)}
+.login-heading h3{white-space:normal}
+
+/* Gambar gedung: muncul halus lalu melayang pelan */
+.login-left .silog-image{
+  animation:silog-in .9s ease-out both, silog-float 6s ease-in-out 1s infinite;
+  will-change:transform;
+}
+@keyframes silog-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes silog-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.login-left .silog-image{animation:none}}

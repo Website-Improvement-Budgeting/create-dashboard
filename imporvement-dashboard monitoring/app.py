@@ -5,6 +5,8 @@ import secrets
 import threading
 import time
 import refresh_budget_harian as nrm_refresh
+import integrated_refresh as integrated
+from refresh_master_data import MasterError
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 
@@ -284,7 +286,7 @@ def login():
     password = request.form.get("password", "")
 
     if not username or not password:
-        flash("Username dan password wajib diisi.", "danger")
+        flash("Username dan password wajib diisi", "danger")
         return redirect(url_for("login"))
 
     conn = None
@@ -314,19 +316,19 @@ def login():
             user = cursor.fetchone()
 
         if not user or not verify_password(password, user[2]):
-            flash("Username atau password tidak sesuai.", "danger")
+            flash("Username atau password tidak sesuai", "danger")
             return redirect(url_for("login"))
 
         user_id, db_username, _, role, entity_id, biro_id = user
 
         if role not in ("Pengusul", "Approval"):
-            flash("Role pengguna tidak dikenali.", "danger")
+            flash("Role pengguna tidak dikenali", "danger")
             return redirect(url_for("login"))
 
         if role == "Pengusul":
 
             if entity_id is None or biro_id is None:
-                flash("Identitas Biro belum tersedia.", "danger")
+                flash("Identitas Biro belum tersedia", "danger")
                 return redirect(url_for("login"))
 
             # validasi relasi biro akun sebelum masuk ke website
@@ -342,7 +344,7 @@ def login():
                 )
 
                 if cursor.fetchone() is None:
-                    flash("Identitas Biro tidak ditemukan.", "danger")
+                    flash("Identitas Biro tidak ditemukan", "danger")
                     return redirect(url_for("login"))
 
         # simpan session pengguna
@@ -358,7 +360,7 @@ def login():
 
     except psycopg2.Error:
         app.logger.exception("Gagal melakukan login")
-        flash("Login gagal diproses.", "danger")
+        flash("Login gagal diproses", "danger")
         return redirect(url_for("login"))
 
     finally:
@@ -388,15 +390,15 @@ def register_approval():
     approval_code = request.form.get("approval_code", "")
 
     if not username or len(username) > 255:
-        flash("Username wajib diisi dan maksimal 255 karakter.", "danger")
+        flash("Username wajib diisi dan maksimal 255 karakter", "danger")
         return redirect(url_for("register_approval"))
 
     if len(password) < 8:
-        flash("Password minimal 8 karakter.", "danger")
+        flash("Password minimal 8 karakter", "danger")
         return redirect(url_for("register_approval"))
 
     if password != confirm_password:
-        flash("Konfirmasi password tidak sesuai.", "danger")
+        flash("Konfirmasi password tidak sesuai", "danger")
         return redirect(url_for("register_approval"))
 
     # validasi kode registrasi approval
@@ -406,7 +408,7 @@ def register_approval():
         raise RuntimeError("APPROVAL_CODE belum diatur di .env")
 
     if not hmac.compare_digest(approval_code, valid_code):
-        flash("Kode Approval tidak sesuai.", "danger")
+        flash("Kode Approval tidak sesuai", "danger")
         return redirect(url_for("register_approval"))
 
     conn = None
@@ -431,7 +433,7 @@ def register_approval():
                 )
 
                 if cursor.fetchone():
-                    flash("Username sudah digunakan.", "danger")
+                    flash("Username sudah digunakan", "danger")
                     return redirect(url_for("register_approval"))
 
                 # simpan akun approval baru
@@ -457,12 +459,12 @@ def register_approval():
         return redirect(url_for("login"))
 
     except psycopg2.errors.UniqueViolation:
-        flash("Username sudah digunakan.", "danger")
+        flash("Username sudah digunakan", "danger")
         return redirect(url_for("register_approval"))
 
     except psycopg2.Error:
         app.logger.exception("Registrasi approval gagal")
-        flash("Registrasi gagal diproses.", "danger")
+        flash("Registrasi gagal diproses", "danger")
         return redirect(url_for("register_approval"))
 
     finally:
@@ -475,7 +477,7 @@ def register_approval():
 def profil():
 
     if not session.get("user_id"):
-        flash("Silakan login terlebih dahulu.", "danger")
+        flash("Silakan login terlebih dahulu", "warning")
         return redirect(url_for("login"))
 
     if session.get("role") != "Pengusul":
@@ -511,7 +513,7 @@ def profil():
 
         if result is None:
             session.clear()
-            flash("Akun Pengusul tidak ditemukan.", "danger")
+            flash("Akun Pengusul tidak ditemukan", "danger")
             return redirect(url_for("login"))
 
         user = {
@@ -528,7 +530,7 @@ def profil():
 
     except psycopg2.Error:
         app.logger.exception("Gagal mengambil profil pengusul")
-        flash("Data profil gagal dimuat.", "danger")
+        flash("Data profil gagal dimuat", "danger")
         return redirect(url_for("dashboard"))
 
     finally:
@@ -541,7 +543,7 @@ def profil():
 def ubah_password():
 
     if not session.get("user_id"):
-        flash("Silakan login terlebih dahulu.", "danger")
+        flash("Silakan login terlebih dahulu", "warning")
         return redirect(url_for("login"))
 
     if session.get("role") != "Pengusul":
@@ -552,19 +554,19 @@ def ubah_password():
     konfirmasi = request.form.get("konfirmasi_password", "")
 
     if not password_lama or not password_baru or not konfirmasi:
-        flash("Semua kolom password wajib diisi.", "danger")
+        flash("Semua kolom password wajib diisi", "danger")
         return redirect(url_for("profil"))
 
     if len(password_baru) < 8:
-        flash("Password baru minimal 8 karakter.", "danger")
+        flash("Password baru minimal 8 karakter", "danger")
         return redirect(url_for("profil"))
 
     if password_baru != konfirmasi:
-        flash("Konfirmasi password baru tidak sesuai.", "danger")
+        flash("Konfirmasi password baru tidak sesuai", "danger")
         return redirect(url_for("profil"))
 
     if password_baru == password_lama:
-        flash("Password baru harus berbeda dari password lama.", "danger")
+        flash("Password baru harus berbeda dari password lama", "danger")
         return redirect(url_for("profil"))
 
     conn = None
@@ -595,7 +597,7 @@ def ubah_password():
                     password_lama,
                     result[0]
                 ):
-                    flash("Password lama tidak sesuai.", "danger")
+                    flash("Password lama tidak sesuai", "danger")
                     return redirect(url_for("profil"))
 
                 # simpan password baru
@@ -612,12 +614,12 @@ def ubah_password():
                     )
                 )
 
-        flash("Password berhasil diperbarui.", "success")
+        flash("Password berhasil diperbarui", "success")
         return redirect(url_for("profil"))
 
     except psycopg2.Error:
         app.logger.exception("Gagal mengubah password")
-        flash("Password gagal diperbarui.", "danger")
+        flash("Password gagal diperbarui", "danger")
         return redirect(url_for("profil"))
 
     finally:
@@ -1574,7 +1576,7 @@ def get_approval_budget_detail(
 @app.route("/budget-detail-approval", methods=["GET"])
 def budget_detail_approval():
     if not session.get("user_id"):
-        flash("Silakan login terlebih dahulu.", "danger")
+        flash("Silakan login terlebih dahulu", "warning")
         return redirect(url_for("login"))
 
     if session.get("role") != "Approval":
@@ -1583,7 +1585,7 @@ def budget_detail_approval():
     try:
         options = get_approval_budget_options()
         if not options["years"]:
-            flash("Data budget NRM belum tersedia.", "warning")
+            flash("Data budget NRM belum tersedia", "warning")
             return redirect(url_for("profil_approval"))
 
         selected_year = request.args.get("year", type=int)
@@ -1645,7 +1647,7 @@ def budget_detail_approval():
         )
     except psycopg2.Error:
         app.logger.exception("Gagal memuat Budget Detail Approval")
-        flash("Data Budget Detail Approval gagal dimuat.", "danger")
+        flash("Data Budget Detail Approval gagal dimuat", "danger")
         return redirect(url_for("dashboard"))
 
 
@@ -1702,7 +1704,7 @@ def build_dashboard_approval_monitor(rows, budget_year, as_of=None, entity_optio
     rejection_notes = {}
     missing_rejection_notes = 0
     processing_counts = [0]*5
-    aging_counts = [0]*4
+    aging_counts = [0]*3
     seen_request_ids = set()
     first_submission = None
     for row in rows:
@@ -1782,7 +1784,7 @@ def build_dashboard_approval_monitor(rows, budget_year, as_of=None, entity_optio
         days = (today-submitted).days if submitted else None
         if days is not None:
             aging.append(days)
-            aging_counts[bucket(days,(3,7,14))] += 1
+            aging_counts[bucket(days,(1,3))] += 1
         else:
             result["missing_pending_date"] += 1
         condition, condition_class = "Perlu Review", "review"
@@ -1847,7 +1849,7 @@ def build_dashboard_approval_monitor(rows, budget_year, as_of=None, entity_optio
         missing=missing_rejection_notes, remaining=sum(g["count"] for g in ranked_notes[12:]),
         unique=len(ranked_notes))
     result["aging"] = dict(oldest=max(aging) if aging else None, median=median(aging) if aging else None,
-        count=len(aging), buckets=[dict(label=l,count=c) for l,c in zip(("0–3 Hari","4–7 Hari","8–14 Hari",">14 Hari"),aging_counts)])
+        count=len(aging), buckets=[dict(label=l,count=c) for l,c in zip(("0–1 Hari","2–3 Hari",">3 Hari"),aging_counts)])
     # JSON-safe monetary values: preserve exact decimal strings until chart presentation.
     def serial(g):
         return {k:str(v) if isinstance(v,Decimal) else v for k,v in g.items()}
@@ -2750,12 +2752,37 @@ def get_budget_pnl_comparison(year, entity_id='all', biro_id='all', ci='all'):
 
 
 # halaman dashboard berdasarkan role
+# ---- Waktu Refresh Data Budget terakhir (hanya untuk tampilan) ----
+REFRESH_STATUS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "refresh_status.json")
+BULAN_INDONESIA = ("Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli",
+                   "Agustus", "September", "Oktober", "November", "Desember")
+
+
+def simpan_waktu_refresh(waktu):
+    try:
+        import json
+        with open(REFRESH_STATUS_FILE, "w", encoding="utf-8") as f:
+            json.dump({"last_refresh_at": waktu.isoformat()}, f)
+    except Exception:
+        app.logger.warning("Gagal mencatat waktu refresh", exc_info=True)
+
+
+def baca_waktu_refresh():
+    try:
+        import json
+        with open(REFRESH_STATUS_FILE, encoding="utf-8") as f:
+            waktu = datetime.fromisoformat(json.load(f)["last_refresh_at"])
+        return f"Data {waktu.day} {BULAN_INDONESIA[waktu.month - 1]} {waktu.year}, {waktu:%H.%M} WIB"
+    except Exception:
+        return None
+
+
 @app.route("/dashboard")
 def dashboard():
 
     # Validasi login
     if not session.get("user_id"):
-        flash("Silakan login terlebih dahulu.", "danger")
+        flash("Silakan login terlebih dahulu", "warning")
         return redirect(url_for("login"))
 
     role = session.get("role")
@@ -2769,7 +2796,7 @@ def dashboard():
 
             if not options["years"]:
                 flash(
-                    "Data budget NRM belum tersedia.",
+                    "Data budget NRM belum tersedia",
                     "warning"
                 )
                 return redirect(url_for("profil_approval"))
@@ -2964,7 +2991,8 @@ def dashboard():
                 budget_movement=budget_movement,
                 summary=dashboard_data["summary"],
                 scope_summary=dashboard_data["scope_summary"],
-                visualization_data=dashboard_data["visualization_data"]
+                visualization_data=dashboard_data["visualization_data"],
+                data_as_of=baca_waktu_refresh()
             )
 
         except psycopg2.Error:
@@ -2973,7 +3001,7 @@ def dashboard():
             )
 
             flash(
-                "Dashboard Budgeting Approval gagal dimuat.",
+                "Dashboard Budgeting Approval gagal dimuat",
                 "danger"
             )
 
@@ -2993,7 +3021,7 @@ def dashboard():
 
         if not budget_years:
             flash(
-                "Data budget untuk Biro ini belum tersedia.",
+                "Data budget untuk Biro ini belum tersedia",
                 "warning"
             )
             return redirect(url_for("profil"))
@@ -3025,7 +3053,7 @@ def dashboard():
 
             if selected_entity_id not in allowed_entity_ids:
                 flash(
-                    "Unit Entity tidak valid.",
+                    "Unit Entity tidak valid",
                     "danger"
                 )
                 return redirect(url_for("dashboard"))
@@ -3067,7 +3095,9 @@ def dashboard():
 
             selected_entity_id=selected_entity_id,
 
-            top5_details=top5_details
+            top5_details=top5_details,
+
+            data_as_of=baca_waktu_refresh()
         )
 
     except psycopg2.Error:
@@ -3077,7 +3107,7 @@ def dashboard():
         )
 
         flash(
-            "Dashboard gagal dimuat.",
+            "Dashboard gagal dimuat",
             "danger"
         )
 
@@ -3091,8 +3121,8 @@ def budget_detail_pengusul():
     # Validasi login
     if not session.get("user_id"):
         flash(
-            "Silakan login terlebih dahulu.",
-            "danger"
+            "Silakan login terlebih dahulu",
+            "warning"
         )
         return redirect(url_for("login"))
 
@@ -3109,7 +3139,7 @@ def budget_detail_pengusul():
 
         if not budget_years:
             flash(
-                "Data budget untuk Biro ini belum tersedia.",
+                "Data budget untuk Biro ini belum tersedia",
                 "warning"
             )
             return redirect(url_for("dashboard"))
@@ -3144,7 +3174,7 @@ def budget_detail_pengusul():
             if selected_entity_id not in allowed_entity_ids:
 
                 flash(
-                    "Unit Entity tidak valid.",
+                    "Unit Entity tidak valid",
                     "danger"
                 )
 
@@ -3183,7 +3213,7 @@ def budget_detail_pengusul():
         )
 
         flash(
-            "Data Budget Detail gagal dimuat.",
+            "Data Budget Detail gagal dimuat",
             "danger"
         )
 
@@ -3213,9 +3243,9 @@ def pengajuan_csrf_token():
 
 def pengajuan_api_guard():
     if not session.get("user_id"):
-        return jsonify({"error": "Silakan login terlebih dahulu."}), 401
+        return jsonify({"error": "Silakan login terlebih dahulu"}), 401
     if session.get("role") != "Pengusul":
-        return jsonify({"error": "Akses ditolak."}), 403
+        return jsonify({"error": "Akses ditolak"}), 403
     if request.method == "POST":
         expected = session.get("pengajuan_csrf", "")
         supplied = request.headers.get("X-CSRFToken", "")
@@ -3587,7 +3617,7 @@ def pengajuan_check(cursor, user_id, data):
 @app.route("/pengajuan-budget", methods=["GET"])
 def pengajuan_budget():
     if not session.get("user_id"):
-        flash("Silakan login terlebih dahulu.", "danger")
+        flash("Silakan login terlebih dahulu", "warning")
         return redirect(url_for("login"))
     if session.get("role") != "Pengusul":
         return redirect(url_for("dashboard"))
@@ -3600,7 +3630,7 @@ def pengajuan_budget():
         )
     except psycopg2.Error:
         app.logger.exception("Gagal memuat Pengajuan Budget")
-        flash("Halaman Pengajuan Budget gagal dimuat.", "danger")
+        flash("Halaman Pengajuan Budget gagal dimuat", "danger")
         return redirect(url_for("dashboard"))
 
 
@@ -3617,11 +3647,11 @@ def pengajuan_master_options():
         "ci": ("master_ci", "from_gl_account"),
     }
     if master_type not in config:
-        return jsonify({"error": "Jenis master tidak valid."}), 400
+        return jsonify({"error": "Jenis master tidak valid"}), 400
     if len(keyword) < 2:
         return jsonify({"results": []})
     if len(keyword) > 100:
-        return jsonify({"error": "Kata pencarian terlalu panjang."}), 400
+        return jsonify({"error": "Kata pencarian terlalu panjang"}), 400
     table, column = config[master_type]  # whitelist, bukan input bebas
     sql = f"""
         SELECT DISTINCT {column} AS code FROM public.{table}
@@ -3638,7 +3668,7 @@ def pengajuan_master_options():
         ]})
     except psycopg2.Error:
         app.logger.exception("Gagal memuat Master Mapping")
-        return jsonify({"error": "Data master gagal dimuat."}), 500
+        return jsonify({"error": "Data master gagal dimuat"}), 500
     finally:
         if conn is not None:
             conn.close()
@@ -3656,7 +3686,7 @@ def pengajuan_mapping():
         "gl_account": str(payload.get("gl_account") or "").strip(),
     }
     if any(not v or len(v) > 100 for v in data.values()):
-        return jsonify({"error": "Semua kode master harus valid."}), 400
+        return jsonify({"error": "Semua kode master harus valid"}), 400
     conn = None
     try:
         conn = get_db_connection()
@@ -3667,7 +3697,7 @@ def pengajuan_mapping():
         return jsonify({"error": str(exc), "mapping_status": "Not Found"}), exc.status_code
     except psycopg2.Error:
         app.logger.exception("Gagal mapping")
-        return jsonify({"error": "Mapping gagal diproses."}), 500
+        return jsonify({"error": "Mapping gagal diproses"}), 500
     finally:
         if conn is not None:
             conn.close()
@@ -3694,7 +3724,7 @@ def pengajuan_shortage():
         return jsonify({"error": str(exc), "shortage_amount": None}), exc.status_code
     except psycopg2.Error:
         app.logger.exception("Gagal hitung shortage")
-        return jsonify({"error": "Shortage gagal dihitung."}), 500
+        return jsonify({"error": "Shortage gagal dihitung"}), 500
     finally:
         if conn is not None:
             conn.close()
@@ -3726,7 +3756,7 @@ def pengajuan_periksa():
         return jsonify({"error": str(exc), "can_submit": False}), exc.status_code
     except psycopg2.Error:
         app.logger.exception("Gagal periksa budget")
-        return jsonify({"error": "Pemeriksaan budget gagal."}), 500
+        return jsonify({"error": "Pemeriksaan budget gagal"}), 500
     finally:
         if conn is not None:
             conn.close()
@@ -3746,7 +3776,7 @@ def pengajuan_submit():
     if request.files:
         return jsonify({
             "success": False,
-            "error": "Upload lampiran belum tersedia."
+            "error": "Upload lampiran belum tersedia"
         }), 422
 
     payload = request.get_json(silent=True) or {}
@@ -3754,7 +3784,7 @@ def pengajuan_submit():
     if payload.get("lampiran") or payload.get("attachment"):
         return jsonify({
             "success": False,
-            "error": "Upload lampiran belum tersedia."
+            "error": "Upload lampiran belum tersedia"
         }), 422
 
     conn = None
@@ -3965,7 +3995,7 @@ def pengajuan_submit():
 
             "message": (
                 "Pengajuan berhasil dikirim "
-                "dan menunggu keputusan Approval."
+                "dan menunggu keputusan Approval"
             )
         }), 201
 
@@ -3993,7 +4023,7 @@ def pengajuan_submit():
 
         return jsonify({
             "success": False,
-            "error": "Pengajuan gagal disimpan."
+            "error": "Pengajuan gagal disimpan"
         }), 500
 
     except Exception:
@@ -4007,7 +4037,7 @@ def pengajuan_submit():
 
         return jsonify({
             "success": False,
-            "error": "Terjadi kesalahan saat memproses pengajuan."
+            "error": "Terjadi kesalahan saat memproses pengajuan"
         }), 500
 
     finally:
@@ -4256,10 +4286,10 @@ def pengajuan_import_preview():
         return guard
     uploaded = request.files.get("file")
     if not uploaded or not uploaded.filename.lower().endswith(".xlsx"):
-        return jsonify({"error": "Pilih file Excel berformat .xlsx."}), 400
+        return jsonify({"error": "Pilih file Excel berformat .xlsx"}), 400
     raw = uploaded.read(20 * 1024 * 1024 + 1)
     if len(raw) > 20 * 1024 * 1024:
-        return jsonify({"error": "Ukuran file maksimal 20 MB."}), 413
+        return jsonify({"error": "Ukuran file maksimal 20 MB"}), 413
     try:
         wb = load_workbook(BytesIO(raw), read_only=True, data_only=True)
         ws = wb["Data Pengajuan"] if "Data Pengajuan" in wb.sheetnames else wb.active
@@ -4293,7 +4323,7 @@ def pengajuan_import_preview():
                 item["message"] = "Gagal memeriksa data ke database."
             parsed.append(item)
         if not parsed:
-            return jsonify({"error": "File tidak berisi baris pengajuan."}), 422
+            return jsonify({"error": "File tidak berisi baris pengajuan"}), 422
         original_filename = str(uploaded.filename or "").replace("\\", "/").rsplit("/", 1)[-1][:255]
         return jsonify({"success": True, "filename": original_filename, "total": len(parsed), "ready": sum(1 for x in parsed if x["status"] == "Siap"), "failed": sum(1 for x in parsed if x["status"] != "Siap"), "rows": parsed})
     except (ValueError, KeyError, OSError):
@@ -4314,7 +4344,7 @@ def pengajuan_import_submit():
     payload = request.get_json(silent=True) or {}
     rows = payload.get("rows")
     if not isinstance(rows, list) or not rows:
-        return jsonify({"error": "Data import tidak valid atau kosong."}), 400
+        return jsonify({"error": "Data import tidak valid atau kosong"}), 400
 
     # Nama file hanya metadata. Hilangkan path agar tidak menyimpan path lokal klien.
     uploaded_filename = str(payload.get("filename") or "").replace("\\", "/").rsplit("/", 1)[-1][:255] or None
@@ -4451,11 +4481,11 @@ def _pengusul_history_breakdown(item, allocations):
 def riwayat_pengajuan_pengusul():
 
     if not session.get("user_id"):
-        flash("Silakan login terlebih dahulu.", "danger")
+        flash("Silakan login terlebih dahulu", "warning")
         return redirect(url_for("login"))
 
     if session.get("role") != "Pengusul":
-        flash("Halaman hanya untuk Pengusul.", "danger")
+        flash("Halaman hanya untuk Pengusul", "danger")
         return redirect(url_for("dashboard"))
 
     user_id = session["user_id"]
@@ -4810,7 +4840,7 @@ def riwayat_pengajuan_pengusul():
         )
 
         flash(
-            "Riwayat Pengajuan belum dapat dimuat.",
+            "Riwayat Pengajuan belum dapat dimuat",
             "danger"
         )
 
@@ -4827,7 +4857,7 @@ def logout():
 
     session.clear()
 
-    flash("Berhasil logout.", "info")
+    flash("Berhasil logout", "success")
 
     return redirect(url_for("login"))
 
@@ -4844,7 +4874,7 @@ def profil_approval():
 
     # 1. Pastikan pengguna sudah login
     if not session.get("user_id"):
-        flash("Silakan login terlebih dahulu.", "danger")
+        flash("Silakan login terlebih dahulu", "warning")
         return redirect(url_for("login"))
 
     # 2. Halaman ini hanya untuk Approval
@@ -4875,7 +4905,7 @@ def profil_approval():
         if result is None:
             session.clear()
             flash(
-                "Akun Approval tidak ditemukan.",
+                "Akun Approval tidak ditemukan",
                 "danger"
             )
             return redirect(url_for("login"))
@@ -4899,7 +4929,7 @@ def profil_approval():
         )
 
         flash(
-            "Data Profil Approval gagal dimuat.",
+            "Data Profil Approval gagal dimuat",
             "danger"
         )
 
@@ -4919,7 +4949,7 @@ def ubah_password_approval():
 
     # 1. Validasi login
     if not session.get("user_id"):
-        flash("Silakan login terlebih dahulu.", "danger")
+        flash("Silakan login terlebih dahulu", "warning")
         return redirect(url_for("login"))
 
     # 2. Validasi role
@@ -4970,7 +5000,7 @@ def ubah_password_approval():
     # 5. Validasi kelengkapan
     if not password_lama or not password_baru or not konfirmasi:
         flash(
-            "Semua kolom password wajib diisi.",
+            "Semua kolom password wajib diisi",
             "danger"
         )
         return redirect(url_for("profil_approval"))
@@ -4978,7 +5008,7 @@ def ubah_password_approval():
     # 6. Validasi panjang password
     if len(password_baru) < 8:
         flash(
-            "Password baru minimal 8 karakter.",
+            "Password baru minimal 8 karakter",
             "danger"
         )
         return redirect(url_for("profil_approval"))
@@ -4986,7 +5016,7 @@ def ubah_password_approval():
     # 7. Validasi konfirmasi
     if password_baru != konfirmasi:
         flash(
-            "Konfirmasi password baru tidak sesuai.",
+            "Konfirmasi password baru tidak sesuai",
             "danger"
         )
         return redirect(url_for("profil_approval"))
@@ -4994,7 +5024,7 @@ def ubah_password_approval():
     # 8. Password baru harus berbeda
     if password_baru == password_lama:
         flash(
-            "Password baru harus berbeda dari password lama.",
+            "Password baru harus berbeda dari password lama",
             "danger"
         )
         return redirect(url_for("profil_approval"))
@@ -5024,7 +5054,7 @@ def ubah_password_approval():
 
                 if result is None:
                     flash(
-                        "Akun Approval tidak ditemukan.",
+                        "Akun Approval tidak ditemukan",
                         "danger"
                     )
                     return redirect(
@@ -5037,7 +5067,7 @@ def ubah_password_approval():
                     result[0]
                 ):
                     flash(
-                        "Password lama tidak sesuai.",
+                        "Password lama tidak sesuai",
                         "danger"
                     )
                     return redirect(
@@ -5072,7 +5102,7 @@ def ubah_password_approval():
         session.pop("approval_password_csrf", None)
 
         flash(
-            "Password berhasil diperbarui.",
+            "Password berhasil diperbarui",
             "success"
         )
 
@@ -5086,7 +5116,7 @@ def ubah_password_approval():
         )
 
         flash(
-            "Password gagal diperbarui.",
+            "Password gagal diperbarui",
             "danger"
         )
 
@@ -5108,19 +5138,19 @@ def ubah_password_approval():
 
 def approval_page_guard():
     if not session.get("user_id"):
-        flash("Silakan login terlebih dahulu.", "danger")
+        flash("Silakan login terlebih dahulu", "warning")
         return redirect(url_for("login"))
     if session.get("role") != "Approval":
-        flash("Akses hanya untuk pengguna Approval.", "danger")
+        flash("Akses hanya untuk pengguna Approval", "danger")
         return redirect(url_for("dashboard"))
     return None
 
 
 def approval_api_guard():
     if not session.get("user_id"):
-        return jsonify({"error": "Silakan login terlebih dahulu."}), 401
+        return jsonify({"error": "Silakan login terlebih dahulu"}), 401
     if session.get("role") != "Approval":
-        return jsonify({"error": "Akses hanya untuk pengguna Approval."}), 403
+        return jsonify({"error": "Akses hanya untuk pengguna Approval"}), 403
     return None
 
 
@@ -5164,7 +5194,7 @@ def api_approval_summary():
         })
     except psycopg2.Error:
         app.logger.exception("Gagal memuat ringkasan Manajemen Approval")
-        return jsonify({"error": "Ringkasan pengajuan gagal dimuat."}), 500
+        return jsonify({"error": "Ringkasan pengajuan gagal dimuat"}), 500
     finally:
         if conn is not None:
             conn.close()
@@ -5186,13 +5216,13 @@ def api_approval_requests():
 
     allowed_status = {"ALL", "Pending", "Approved", "Rejected"}
     if status not in allowed_status:
-        return jsonify({"error": "Filter status tidak valid."}), 400
+        return jsonify({"error": "Filter status tidak valid"}), 400
     if entity_id and not entity_id.isdigit():
-        return jsonify({"error": "Filter Unit Entity tidak valid."}), 400
+        return jsonify({"error": "Filter Unit Entity tidak valid"}), 400
     if biro_id and not biro_id.isdigit():
-        return jsonify({"error": "Filter Biro tidak valid."}), 400
+        return jsonify({"error": "Filter Biro tidak valid"}), 400
     if len(keyword) > 150:
-        return jsonify({"error": "Kata pencarian terlalu panjang."}), 400
+        return jsonify({"error": "Kata pencarian terlalu panjang"}), 400
 
     where = ["br.batch_id IS NULL"]
     params = []
@@ -5316,7 +5346,7 @@ def api_approval_requests():
         })
     except psycopg2.Error:
         app.logger.exception("Gagal memuat daftar pengajuan Approval")
-        return jsonify({"error": "Daftar pengajuan gagal dimuat."}), 500
+        return jsonify({"error": "Daftar pengajuan gagal dimuat"}), 500
     finally:
         if conn is not None:
             conn.close()
@@ -5368,7 +5398,7 @@ def api_approval_request_detail(request_id):
             """, (request_id,))
             row = cursor.fetchone()
             if row is None:
-                return jsonify({"error": "Pengajuan tidak ditemukan."}), 404
+                return jsonify({"error": "Pengajuan tidak ditemukan"}), 404
 
             cursor.execute("""
                 SELECT
@@ -5500,7 +5530,7 @@ def api_approval_request_detail(request_id):
         })
     except psycopg2.Error:
         app.logger.exception("Gagal memuat detail pengajuan Approval")
-        return jsonify({"error": "Detail pengajuan gagal dimuat."}), 500
+        return jsonify({"error": "Detail pengajuan gagal dimuat"}), 500
     finally:
         if conn is not None:
             conn.close()
@@ -5625,11 +5655,11 @@ def api_approval_reallocation_sources(request_id):
             """, (request_id,))
             target = cursor.fetchone()
             if not target:
-                return jsonify({"error": "Pengajuan atau budget tujuan tidak ditemukan."}), 404
+                return jsonify({"error": "Pengajuan atau budget tujuan tidak ditemukan"}), 404
             if target["request_status"] != "Pending":
-                return jsonify({"error": "Hanya pengajuan Pending yang dapat diproses."}), 409
+                return jsonify({"error": "Hanya pengajuan Pending yang dapat diproses"}), 409
             if not target["budget_id"]:
-                return jsonify({"error": "Pengajuan tidak memiliki sumber budget tujuan."}), 409
+                return jsonify({"error": "Pengajuan tidak memiliki sumber budget tujuan"}), 409
 
             scope = target["budget_scope"]
             if scope == "CI_ONLY":
@@ -5641,7 +5671,7 @@ def api_approval_reallocation_sources(request_id):
                 scope_condition = "AND bm.funds_center_id = %s AND bm.commitment_item_id = %s"
                 scope_params = (target["funds_center_id"], target["commitment_item_id"])
             else:
-                return jsonify({"error": "Budget Scope target tidak dikenali."}), 409
+                return jsonify({"error": "Budget Scope target tidak dikenali"}), 409
 
             cursor.execute(f"""
                 SELECT
@@ -5739,7 +5769,7 @@ def api_approval_reallocation_sources(request_id):
         return jsonify({"items": items, "budget_scope": scope})
     except psycopg2.Error:
         app.logger.exception("Gagal memuat sumber realokasi")
-        return jsonify({"error": "Sumber realokasi gagal dimuat."}), 500
+        return jsonify({"error": "Sumber realokasi gagal dimuat"}), 500
     finally:
         if conn is not None:
             conn.close()
@@ -5751,7 +5781,7 @@ def api_approval_direct_approve(request_id):
     if guard is not None: return guard
     payload=request.get_json(silent=True) or {}
     instruction=str(payload.get('instruction') or '').strip()
-    if len(instruction)>2000: return jsonify({'error':'Instruksi maksimal 2.000 karakter.'}),400
+    if len(instruction)>2000: return jsonify({'error':'Instruksi maksimal 2.000 karakter'}),400
     conn=None
     try:
         conn=get_db_connection()
@@ -6057,7 +6087,7 @@ def api_approval_history():
             "pagination":{"page":page,"per_page":per_page,"total":total,"pages":pages}})
     except psycopg2.Error:
         app.logger.exception("Gagal memuat preview riwayat Approval")
-        return jsonify({"error":"Gagal memuat riwayat Approval."}),500
+        return jsonify({"error":"Gagal memuat riwayat Approval"}),500
     finally:
         if conn is not None:
             conn.close()
@@ -6126,7 +6156,7 @@ def api_approval_batches():
         return jsonify({"items": items, "total": len(items)})
     except psycopg2.Error:
         app.logger.exception("Gagal memuat daftar batch approval")
-        return jsonify({"error": "Daftar Batch Approval gagal dimuat."}), 500
+        return jsonify({"error": "Daftar Batch Approval gagal dimuat"}), 500
     finally:
         if conn is not None:
             conn.close()
@@ -6153,7 +6183,7 @@ def api_approval_batch_detail(batch_id):
             """, (batch_id,))
             batch = cursor.fetchone()
             if not batch:
-                return jsonify({"error": "Batch tidak ditemukan."}), 404
+                return jsonify({"error": "Batch tidak ditemukan"}), 404
 
             cursor.execute("""
                 SELECT
@@ -6225,7 +6255,7 @@ def api_approval_batch_detail(batch_id):
                         "mass_plan": mass_plan})
     except psycopg2.Error:
         app.logger.exception("Gagal memuat detail batch approval %s", batch_id)
-        return jsonify({"error": "Detail Batch Approval gagal dimuat."}), 500
+        return jsonify({"error": "Detail Batch Approval gagal dimuat"}), 500
     finally:
         if conn is not None:
             conn.close()
@@ -6271,7 +6301,7 @@ def _batch_preview_rows(rows, ids, batch_id):
             try:
                 bid = row["budget_id"]
                 if bid is None:
-                    raise ApprovalEngineError("Budget target tidak ditemukan.")
+                    raise ApprovalEngineError("Budget target tidak ditemukan")
                 if bid not in balances:
                     balances[bid] = [row["available_amount"], row["current_budget"],
                                      row["consumable_budget"]]
@@ -6306,7 +6336,7 @@ def _stage_batch_plan(rows):
     def get_plan(row):
         bid = row["budget_id"]
         if bid is None or row["live_available"] is None:
-            raise ApprovalEngineError("Budget target tidak ditemukan atau mapping tidak valid.")
+            raise ApprovalEngineError("Budget target tidak ditemukan atau mapping tidak valid")
         if bid not in balances:
             balances[bid] = [Decimal(str(row[k])) for k in
                              ("live_available", "live_current", "live_consumable")]
@@ -6370,11 +6400,11 @@ def api_approval_batch_mass_confirm(batch_id):
         return guard
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict) or payload.get("stage") not in ("approve", "open"):
-        return jsonify({"error": "Tahap approval massal tidak valid."}), 400
+        return jsonify({"error": "Tahap approval massal tidak valid"}), 400
     stage = payload["stage"]
     expected = payload.get("plans")
     if not isinstance(expected, list) or not expected or any(not isinstance(p, dict) for p in expected):
-        return jsonify({"error": "Muat ulang rincian batch sebelum konfirmasi."}), 400
+        return jsonify({"error": "Muat ulang rincian batch sebelum konfirmasi"}), 400
 
     conn = None
     try:
@@ -6416,7 +6446,7 @@ def api_approval_batch_mass_confirm(batch_id):
                     ))
         return jsonify({"processed": len(results), "stage": stage,
                         "total_amount": str(sum((Decimal(r["approved_amount"]) for r in results), Decimal(0))),
-                        "message": f"{len(results)} pengajuan berhasil disetujui."})
+                        "message": f"{len(results)} pengajuan berhasil disetujui"})
     except (ApprovalEngineError, InvalidOperation, ValueError, TypeError) as exc:
         if conn is not None:
             conn.rollback()
@@ -6438,7 +6468,7 @@ def api_approval_batch_preview():
         return guard
     payload = request.get_json(silent=True) or {}
     if not isinstance(payload, dict):
-        return jsonify({"error": "Data pilihan tidak valid."}), 400
+        return jsonify({"error": "Data pilihan tidak valid"}), 400
     try:
         batch_id, ids = _batch_selected_ids(payload)
     except ValueError as exc:
@@ -6461,7 +6491,7 @@ def api_approval_batch_preview():
                         "skipped": len(items)-len(ready)})
     except psycopg2.Error:
         app.logger.exception("Pemeriksaan batch gagal")
-        return jsonify({"error": "Pemeriksaan budget gagal."}), 500
+        return jsonify({"error": "Pemeriksaan budget gagal"}), 500
     finally:
         if conn is not None:
             conn.close()
@@ -6474,7 +6504,7 @@ def api_approval_batch_confirm():
         return guard
     payload = request.get_json(silent=True) or {}
     if not isinstance(payload, dict):
-        return jsonify({"error": "Data konfirmasi tidak valid."}), 400
+        return jsonify({"error": "Data konfirmasi tidak valid"}), 400
     try:
         plans = payload.get("plans")
         if not isinstance(plans, list) or any(not isinstance(x, dict) for x in plans):
@@ -6503,12 +6533,12 @@ def api_approval_batch_confirm():
                                    FROM public.budget_request WHERE request_id=%s FOR UPDATE""", (rid,))
                     row = cur.fetchone()
                     if not row or row["batch_id"] != batch_id or row["request_status"] != "Pending":
-                        raise ApprovalEngineError("Pengajuan bukan anggota batch atau tidak lagi Pending.")
+                        raise ApprovalEngineError("Pengajuan bukan anggota batch atau tidak lagi Pending")
                     cur.execute("""SELECT available_amount, current_budget, consumable_budget
                                    FROM public.budget_master WHERE budget_id=%s FOR UPDATE""", (row["budget_id"],))
                     balance = cur.fetchone()
                     if not balance:
-                        raise ApprovalEngineError("Budget target tidak ditemukan.")
+                        raise ApprovalEngineError("Budget target tidak ditemukan")
                     plan = budget_plan(row["request_amount"], balance["available_amount"],
                                        balance["current_budget"], balance["consumable_budget"])
                     actual = _batch_plan_display(plan)
@@ -6540,14 +6570,14 @@ def api_approval_batch_approve():
     raw_batch=payload.get('batch_id')
     instruction=str(payload.get('instruction') or '').strip()
     if not isinstance(raw_ids,list) or not raw_ids or len(raw_ids)>200:
-        return jsonify({'error':'Pilih 1 sampai 200 pengajuan.'}),400
-    if len(instruction)>2000: return jsonify({'error':'Instruksi maksimal 2.000 karakter.'}),400
+        return jsonify({'error':'Pilih 1 sampai 200 pengajuan'}),400
+    if len(instruction)>2000: return jsonify({'error':'Instruksi maksimal 2.000 karakter'}),400
     if raw_batch is not None and (isinstance(raw_batch,bool) or not str(raw_batch).isdigit()):
-        return jsonify({'error':'Batch ID tidak valid.'}),400
+        return jsonify({'error':'Batch ID tidak valid'}),400
     if any(isinstance(v,bool) or not str(v).isdigit() or int(v)<=0 for v in raw_ids):
-        return jsonify({'error':'Request ID tidak valid.'}),400
+        return jsonify({'error':'Request ID tidak valid'}),400
     ids=[int(x) for x in raw_ids]
-    if len(set(ids))!=len(ids): return jsonify({'error':'Request ID duplikat.'}),400
+    if len(set(ids))!=len(ids): return jsonify({'error':'Request ID duplikat'}),400
     conn=None
     try:
         conn=get_db_connection()
@@ -6556,11 +6586,11 @@ def api_approval_batch_approve():
                 # Lock seluruh request terlebih dahulu, agar tidak ada transaksi lain
                 # mengubah status saat batch sedang diproses.
                 cur.execute('SELECT request_id FROM public.budget_request WHERE request_id=ANY(%s) ORDER BY request_id FOR UPDATE',(sorted(ids),))
-                if len(cur.fetchall())!=len(ids): raise ApprovalEngineError('Salah satu pengajuan tidak ditemukan.')
+                if len(cur.fetchall())!=len(ids): raise ApprovalEngineError('Salah satu pengajuan tidak ditemukan')
                 results=[execute_approval(cur,session['user_id'],rid,'approve',instruction=instruction,
                              expected_batch_id=int(raw_batch) if raw_batch is not None else None)
                          for rid in sorted(ids)]
-        return jsonify({'message':f'{len(results)} pengajuan berhasil disetujui dalam satu Batch Approval.',
+        return jsonify({'message':f'{len(results)} pengajuan berhasil disetujui dalam satu Batch Approval',
                         'request_status':'Approved','approved_count':len(results),
                         'approved':[{'request_id':r['request_id'],'approved_amount':r['approved_amount']} for r in results]})
     except (ApprovalEngineError,ValueError) as exc:
@@ -6581,7 +6611,7 @@ def api_approval_open_budget(request_id):
     try: amount=_approval_decimal(payload.get('amount'),'Nominal Open Budget')
     except ValueError as exc: return jsonify({'error':str(exc)}),400
     instruction=str(payload.get('instruction') or '').strip()
-    if len(instruction)>2000: return jsonify({'error':'Instruksi maksimal 2.000 karakter.'}),400
+    if len(instruction)>2000: return jsonify({'error':'Instruksi maksimal 2.000 karakter'}),400
     conn=None
     try:
         conn=get_db_connection()
@@ -6599,6 +6629,44 @@ def api_approval_open_budget(request_id):
     finally:
         if conn: conn.close()
 
+@app.route("/api/approval/requests/<int:request_id>/reject", methods=["POST"])
+def api_approval_reject(request_id):
+    """Tolak satu pengajuan Pending. Tidak mengubah saldo budget_master."""
+    guard = approval_mutation_guard()
+    if guard is not None: return guard
+    payload = request.get_json(silent=True) or {}
+    reason = str(payload.get('reason') or '').strip()
+    if not reason: return jsonify({'error': 'Alasan penolakan wajib diisi'}), 400
+    if len(reason) > 2000: return jsonify({'error': 'Alasan maksimal 2.000 karakter'}), 400
+    conn = None
+    try:
+        conn = get_db_connection()
+        with conn:
+            with conn.cursor(cursor_factory=RealDictCursor) as cur:
+                cur.execute("""SELECT request_id, request_status FROM public.budget_request
+                               WHERE request_id=%s FOR UPDATE""", (request_id,))
+                row = cur.fetchone()
+                if not row:
+                    raise ApprovalEngineError('Pengajuan tidak ditemukan.')
+                if row['request_status'] != 'Pending':
+                    raise ApprovalEngineError('Hanya pengajuan Pending yang dapat ditolak.')
+                cur.execute("""UPDATE public.budget_request SET request_status='Rejected'
+                               WHERE request_id=%s""", (request_id,))
+                _approval_record_decision(cur, request_id, 'Reject', None, reason)
+        return jsonify({'request_id': request_id, 'request_status': 'Rejected',
+                        'approval_decision': 'Reject',
+                        'message': 'Pengajuan berhasil ditolak. Saldo anggaran tidak berubah.'})
+    except ApprovalEngineError as exc:
+        if conn: conn.rollback()
+        return jsonify({'error': str(exc)}), 409
+    except psycopg2.Error:
+        if conn: conn.rollback()
+        app.logger.exception('Reject gagal')
+        return jsonify({'error': 'Penolakan gagal diproses. Tidak ada perubahan disimpan.'}), 500
+    finally:
+        if conn: conn.close()
+
+
 @app.route("/api/approval/requests/<int:request_id>/reallocate", methods=["POST"])
 def api_approval_reallocate(request_id):
     guard=approval_mutation_guard()
@@ -6609,9 +6677,9 @@ def api_approval_reallocate(request_id):
         raw=[{'source_budget_id':payload.get('source_budget_id'),
               'amount':payload.get('amount'),'allocation_date':payload.get('allocation_date'),
               'instruction':payload.get('instruction','')}]
-    if len(raw)>50: return jsonify({'error':'Maksimal 50 baris realokasi.'}),400
+    if len(raw)>50: return jsonify({'error':'Maksimal 50 baris realokasi'}),400
     instruction=str(payload.get('instruction') or '').strip()
-    if len(instruction)>2000: return jsonify({'error':'Instruksi maksimal 2.000 karakter.'}),400
+    if len(instruction)>2000: return jsonify({'error':'Instruksi maksimal 2.000 karakter'}),400
     try:
         allocs=[]
         for idx,item in enumerate(raw,1):
@@ -6656,11 +6724,11 @@ def api_approval_excel_upload(batch_id):
     conn = None
     file = request.files.get("file")
     if not file or not file.filename or not file.filename.lower().endswith(".xlsx"):
-        return jsonify({"error": "Pilih file template Approval berformat .xlsx."}), 400
+        return jsonify({"error": "Pilih file template Approval berformat .xlsx"}), 400
 
     raw = file.read(15 * 1024 * 1024 + 1)
     if len(raw) > 15 * 1024 * 1024:
-        return jsonify({"error": "Ukuran file maksimal 15 MB."}), 413
+        return jsonify({"error": "Ukuran file maksimal 15 MB"}), 413
 
     filename = file.filename.replace("\\", "/").rsplit("/", 1)[-1][:255]
     digest = hashlib.sha256(raw).hexdigest()
@@ -6679,12 +6747,12 @@ def api_approval_excel_upload(batch_id):
                 header_row = rn
                 break
         if not header_row:
-            return jsonify({"error": "Susunan kolom sheet APPROVAL tidak sesuai template SILOG."}), 422
+            return jsonify({"error": "Susunan kolom sheet APPROVAL tidak sesuai template SILOG"}), 422
 
         map_ws = wb["REQUEST_MAP"]
         map_headers = [str(c.value or "").strip().upper() for c in next(map_ws.iter_rows(min_row=1, max_row=1))]
         if map_headers[:5] != ["REQUEST ID", "BATCH ID", "STATUS", "APPROVAL ROW START", "APPROVAL ROW END"]:
-            return jsonify({"error": "Susunan kolom REQUEST_MAP tidak sesuai template SILOG."}), 422
+            return jsonify({"error": "Susunan kolom REQUEST_MAP tidak sesuai template SILOG"}), 422
 
         mappings = []
         seen_ids = set()
@@ -6695,23 +6763,23 @@ def api_approval_excel_upload(batch_id):
                 rid, map_batch = int(vals[0]), int(vals[1])
                 row_start, row_end = int(vals[3]), int(vals[4])
             except (TypeError, ValueError, IndexError):
-                return jsonify({"error": "REQUEST_MAP berisi Request ID, Batch ID, atau rentang baris yang tidak valid."}), 422
+                return jsonify({"error": "REQUEST_MAP berisi Request ID, Batch ID, atau rentang baris yang tidak valid"}), 422
             if rid in seen_ids or row_start < header_row + 1 or row_end < row_start:
-                return jsonify({"error": f"REQUEST_MAP duplikat atau rentang baris tidak valid untuk Request ID {rid}."}), 422
+                return jsonify({"error": f"REQUEST_MAP duplikat atau rentang baris tidak valid untuk Request ID {rid}"}), 422
             seen_ids.add(rid)
             mappings.append({"request_id": rid, "batch_id": map_batch, "start": row_start, "end": row_end})
 
         if not mappings:
-            return jsonify({"error": "REQUEST_MAP tidak berisi pengajuan."}), 422
+            return jsonify({"error": "REQUEST_MAP tidak berisi pengajuan"}), 422
 
         # A row may belong to exactly one Request ID; overlapping ranges are ambiguous.
         occupied_rows = {}
         for mapping in mappings:
             if mapping["end"] > (ws.max_row or header_row):
-                return jsonify({"error": f"Rentang APPROVAL untuk REQ-{mapping['request_id']} melebihi jumlah baris."}), 422
+                return jsonify({"error": f"Rentang APPROVAL untuk REQ-{mapping['request_id']} melebihi jumlah baris"}), 422
             for excel_row in range(mapping["start"], mapping["end"] + 1):
                 if excel_row in occupied_rows:
-                    return jsonify({"error": f"Rentang APPROVAL tumpang tindih antara REQ-{occupied_rows[excel_row]} dan REQ-{mapping['request_id']}."}), 422
+                    return jsonify({"error": f"Rentang APPROVAL tumpang tindih antara REQ-{occupied_rows[excel_row]} dan REQ-{mapping['request_id']}"}), 422
                 occupied_rows[excel_row] = mapping["request_id"]
 
         for rn in range(header_row + 1, (ws.max_row or header_row) + 1):
@@ -6774,13 +6842,13 @@ def api_approval_excel_upload(batch_id):
             parsed_rows.append(item)
 
         if not parsed_rows:
-            return jsonify({"error": "Tidak ada instruksi pada sheet APPROVAL."}), 422
+            return jsonify({"error": "Tidak ada instruksi pada sheet APPROVAL"}), 422
 
         parsed_request_ids = {row["request_id"] for row in parsed_rows if row["request_id"] is not None}
         missing_instruction_ids = [m["request_id"] for m in mappings if m["request_id"] not in parsed_request_ids]
         if missing_instruction_ids:
             labels = ", ".join(f"REQ-{rid}" for rid in missing_instruction_ids)
-            return jsonify({"error": f"REQUEST_MAP memiliki pengajuan tanpa instruksi APPROVAL: {labels}."}), 422
+            return jsonify({"error": f"REQUEST_MAP memiliki pengajuan tanpa instruksi APPROVAL: {labels}"}), 422
 
         # Ensure the workbook belongs to the selected batch and each mapped request is a member.
         conn = get_db_connection()
@@ -6788,10 +6856,10 @@ def api_approval_excel_upload(batch_id):
             with conn.cursor(cursor_factory=RealDictCursor) as cur:
                 cur.execute("SELECT batch_id FROM public.budget_request_batch WHERE batch_id = %s", (batch_id,))
                 if not cur.fetchone():
-                    return jsonify({"error": "Batch tidak ditemukan."}), 404
+                    return jsonify({"error": "Batch tidak ditemukan"}), 404
 
                 if any(m["batch_id"] != batch_id for m in mappings):
-                    return jsonify({"error": "REQUEST_MAP memuat Batch ID yang berbeda dari batch yang sedang dibuka."}), 422
+                    return jsonify({"error": "REQUEST_MAP memuat Batch ID yang berbeda dari batch yang sedang dibuka"}), 422
 
                 cur.execute("""
                     SELECT request_id, batch_id, request_status, budget_id,
@@ -6801,12 +6869,12 @@ def api_approval_excel_upload(batch_id):
                 """, ([m["request_id"] for m in mappings],))
                 reqs = {r["request_id"]: r for r in cur.fetchall()}
                 if len(reqs) != len(mappings):
-                    return jsonify({"error": "Ada Request ID pada REQUEST_MAP yang tidak ditemukan."}), 422
+                    return jsonify({"error": "Ada Request ID pada REQUEST_MAP yang tidak ditemukan"}), 422
 
                 for m in mappings:
                     req = reqs[m["request_id"]]
                     if req["batch_id"] != batch_id:
-                        return jsonify({"error": f"REQ-{m['request_id']} bukan anggota batch ini."}), 422
+                        return jsonify({"error": f"REQ-{m['request_id']} bukan anggota batch ini"}), 422
                     if req["request_status"] != "Pending":
                         for row in parsed_rows:
                             if row["request_id"] == m["request_id"]:
@@ -7057,9 +7125,9 @@ def api_approval_excel_confirm(batch_id, import_id):
             cur.execute('''SELECT approval_import_id,import_status FROM public.approval_import_batches
                 WHERE approval_import_id=%s AND batch_id=%s''',(import_id,batch_id))
             imp=cur.fetchone()
-            if not imp: return jsonify({'error':'Preview import tidak ditemukan.'}),404
+            if not imp: return jsonify({'error':'Preview import tidak ditemukan'}),404
             if imp['import_status'] not in ('previewed','partially_processed'):
-                return jsonify({'error':'File sudah diproses atau tidak dapat diproses ulang.'}),409
+                return jsonify({'error':'File sudah diproses atau tidak dapat diproses ulang'}),409
             cur.execute('''SELECT request_id,instruction,fund_code,funds_center_code,
                            commitment_item_code,amount,source_budget_id,validation_status
                            FROM public.approval_import_rows WHERE approval_import_id=%s
@@ -7083,7 +7151,7 @@ def api_approval_excel_confirm(batch_id, import_id):
             try:
                 allocs=[]
                 for x in minus:
-                    if x['source_budget_id'] is None: raise ApprovalEngineError('Donor belum tervalidasi.')
+                    if x['source_budget_id'] is None: raise ApprovalEngineError('Donor belum tervalidasi')
                     allocs.append({'source_budget_id':int(x['source_budget_id']),
                                    'amount':x['amount'],'allocation_date':date.today(),
                                    'instruction':f'Excel Approval Import {import_id}',
@@ -7118,7 +7186,7 @@ def api_approval_excel_confirm(batch_id, import_id):
                     WHERE approval_import_id=%s AND batch_id=%s FOR UPDATE''',(import_id,batch_id))
                 current=cur.fetchone()
                 if not current or current['import_status'] not in ('previewed','partially_processed'):
-                    raise ApprovalEngineError('Preview sudah diproses oleh proses lain.')
+                    raise ApprovalEngineError('Preview sudah diproses oleh proses lain')
                 for result in results:
                     cur.execute('''UPDATE public.approval_import_rows
                         SET validation_status=%s,validation_message=%s
@@ -7848,7 +7916,7 @@ def export_approval_history_audit():
                          mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     except psycopg2.Error:
         app.logger.exception("Gagal mengekspor audit riwayat Approval")
-        return jsonify({"error": "Laporan Riwayat Approval gagal dibuat."}), 500
+        return jsonify({"error": "Laporan Riwayat Approval gagal dibuat"}), 500
     finally:
         if conn is not None:
             conn.close()
@@ -8148,7 +8216,7 @@ def export_approval_history_format():
                          mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
     except psycopg2.Error:
         app.logger.exception('Gagal mengekspor riwayat Approval terpadu')
-        return jsonify({'error': 'Laporan Riwayat Approval gagal dibuat.'}), 500
+        return jsonify({'error': 'Laporan Riwayat Approval gagal dibuat'}), 500
     finally:
         if conn is not None:
             conn.close()
@@ -8247,13 +8315,12 @@ def refresh_budget():
                 filename = uploaded.filename.rsplit("/",1)[-1].rsplit(chr(92),1)[-1][:200]
                 blob = uploaded.stream.read(nrm_refresh.MAX_UPLOAD+1)
                 conn = get_db_connection()
-                preview = nrm_refresh.prepare(conn,blob,year,cutoff)
+                conn.set_session(isolation_level="REPEATABLE READ", readonly=True, autocommit=False)
+                preview = integrated.prepare(conn,blob,year,cutoff)
                 conn.rollback()  # End the read transaction before storing preview.
-                if preview["ready"] and preview["counts"]["changed"]:
+                if preview["ready"]:
                     token = _refresh_preview_store(owner,dict(blob=blob,year=year,cutoff=cutoff,
-                        fingerprint=preview["fingerprint"],filename=filename,
-                        partial=preview["partial"],counts=preview["counts"],
-                        warning_counts={g["kind"]:g["count"] for g in preview["groups"] if g["severity"]=="warn"}))
+                        fingerprint=preview["fingerprint"],filename=filename))
             elif action == "confirm":
                 if request.form.get("ack") != "yes":
                     raise nrm_refresh.RefreshError("Konfirmasi bahwa data SAP terbaru, approval sebelumnya tercermin, dan posisi yang dikecualikan tetap menggunakan data lama.")
@@ -8266,22 +8333,23 @@ def refresh_budget():
                 # A fresh transaction owns every write; disable autocommit if configured.
                 conn.set_session(isolation_level="READ COMMITTED", readonly=False, autocommit=False)
                 with conn:
-                    updated = nrm_refresh.apply(conn,item["blob"],year,item["cutoff"],item["fingerprint"])
+                    result = integrated.apply(conn,item["blob"],year,item["cutoff"],item["fingerprint"])
                     commit_started = True
                 committed = True
+                updated = result["budget_updated"]
+                inserted = result["budget_inserted"]
+                targets = sum(v["targets"] for v in result["master_added"].values())
+                mappings = sum(v["mappings"] for v in result["master_added"].values())
+                simpan_waktu_refresh(datetime.now(nrm_refresh.JAKARTA))
                 session["refresh_last"] = dict(year=year,cutoff=item["cutoff"].isoformat(),
                     at=datetime.now(nrm_refresh.JAKARTA).strftime("%d/%m/%Y %H:%M WIB"),
-                    updated=updated,partial=item["partial"])
-                app.logger.info("Refresh budget user=%s year=%s cutoff=%s updated=%s partial=%s counts=%s warnings=%s",
-                                owner[0],year,item["cutoff"].isoformat(),updated,item["partial"],item["counts"],item["warning_counts"])
-                if item["partial"]:
-                    flash(f"Refresh berhasil sebagian. {updated:,} posisi anggaran diperbarui; posisi lain tetap menggunakan data sebelumnya.", "warning")
-                else:
-                    flash(f"Refresh berhasil. {updated:,} posisi anggaran diperbarui.", "success")
+                    updated=updated,inserted=inserted,targets=targets,mappings=mappings)
+                app.logger.info("Integrated refresh user=%s year=%s result=%s", owner[0],year,result)
+                flash(f"Refresh berhasil. {targets} master baru, {mappings} mapping baru, {updated} posisi diperbarui, {inserted} posisi ditambahkan. Data yang dikecualikan tetap tidak diproses.", "success")
                 return redirect(url_for("refresh_budget",year=year))
             else:
                 raise nrm_refresh.RefreshError("Aksi refresh tidak dikenal.")
-        except nrm_refresh.RefreshError as exc:
+        except (nrm_refresh.RefreshError, MasterError) as exc:
             error = str(exc)
         except psycopg2.errors.LockNotAvailable:
             app.logger.exception("Refresh budget gagal memperoleh lock.")
@@ -8330,10 +8398,53 @@ def refresh_budget():
         finally:
             if conn is not None:
                 conn.close()
+    if preview is not None:
+        grouped = {}
+        for item in (preview.get("budget") or {}).get("findings", []):
+            kind = item["kind"]
+            if kind == "new":  # Valid new positions are shown in the INSERT plan, not exclusions.
+                continue
+            title, severity = nrm_refresh.FINDING_TYPES[kind]
+            grouped.setdefault((severity,title), []).append(item)
+        for severity, items in (("block", preview["master"]["errors"]), ("warn", preview["master"]["warnings"])):
+            for item in items:
+                grouped.setdefault((severity,"Master Data — " + item["kind"]), []).append(item)
+        # Additional integrated validation errors (e.g. code length).
+        known = preview["master"]["errors"] + (preview.get("budget") or {}).get("errors", [])
+        for item in preview["errors"]:
+            if item not in known:
+                grouped.setdefault(("block","Validasi Integrasi"), []).append(item)
+        preview["ui_groups"] = [dict(severity=k[0],title=k[1],count=len(v),details=v[:200]) for k,v in grouped.items()]
     return render_template("refresh_budget.html",username=session.get("username",""),tab=tab,
         years=years,year=year,summary=summary,preview=preview,preview_token=token,error=error,
         filename=filename,cutoff=cutoff_value,csrf=session["refresh_csrf"],
         last=session.get("refresh_last"),today=datetime.now(nrm_refresh.JAKARTA).strftime("%Y-%m-%dT%H:%M"))
+
+
+# ===== Cache opsi filter (tahun, entity, biro, FC, CI) =====
+# Opsi filter hanya berubah saat Refresh Data Budget, jadi disimpan 5 menit
+# supaya tidak query ulang ke database di setiap pergantian tab.
+import copy as _opt_copy
+_OPTIONS_CACHE = {"time": 0.0, "value": None}
+_OPTIONS_TTL_SECONDS = 300
+_get_approval_budget_options_db = get_approval_budget_options
+
+def get_approval_budget_options():
+    now = time.monotonic()
+    if _OPTIONS_CACHE["value"] is None or now - _OPTIONS_CACHE["time"] > _OPTIONS_TTL_SECONDS:
+        _OPTIONS_CACHE["value"] = _get_approval_budget_options_db()
+        _OPTIONS_CACHE["time"] = now
+    return _opt_copy.deepcopy(_OPTIONS_CACHE["value"])
+
+@app.after_request
+def _clear_options_cache_after_refresh(resp):
+    # Setiap POST ke halaman Refresh Data Budget mengosongkan cache opsi.
+    if request.method == "POST" and request.path.startswith("/refresh-budget"):
+        _OPTIONS_CACHE["value"] = None
+    return resp
+# ===== akhir cache opsi filter =====
+
+
 
 
 # menjalankan aplikasi flask lokal

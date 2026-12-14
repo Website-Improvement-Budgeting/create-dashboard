@@ -618,10 +618,14 @@
             line-height: 1.55;
         }
 
-        .modal-result.success,
-        .modal-result.warning {
+        .modal-result.success {
             background: #edf8f2;
             color: #216b4d;
+        }
+
+        .modal-result.warning {
+            background: #fff8e6;
+            color: #8a5a00;
         }
 
         .modal-result.error {
@@ -787,6 +791,8 @@
         .pengajuan-page .entry-mode button { padding: 8px 10px; }
     }
 </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/silog-base.css') }}">
+    <script src="{{ url_for('static', filename='js/silog-ui.js') }}" defer></script>
 </head>
 
 <body class="pengajuan-page">
@@ -796,7 +802,7 @@
     <!-- SIDEBAR -->
     <aside class="sidebar">
         <div class="sidebar-brand">
-            <div class="brand-icon">S</div>
+            <div class="brand-icon"><img src="{{ url_for('static', filename='images/logo-silog-white.png') }}" alt="PT Semen Indonesia Logistik"></div>
             <div>
                 <strong>SILOG</strong>
                 <small>Budget Monitoring & Approval</small>
@@ -940,7 +946,7 @@
 
                             <div>
                                 <h2>Pengajuan Anggaran</h2>
-                                <p>Lengkapi identitas dan kebutuhan anggaran.</p>
+                                <p>Lengkapi identitas dan kebutuhan anggaran</p>
                             </div>
                         </div>
 
@@ -1160,7 +1166,7 @@
                         <button type="button" class="btn-outline-red" id="previewExcelBtn"><i class="bi bi-search"></i> Pemeriksaan Budget</button>
                         <button type="button" class="btn-red" id="submitExcelBtn" disabled><i class="bi bi-send"></i> Ajukan Budget</button>
                     </div>
-                    <div id="excelImportSummary" class="import-summary" aria-live="polite">Unduh template, isi data, lalu lakukan validasi sebelum mengirim.</div>
+                    <div id="excelImportSummary" class="import-summary" aria-live="polite">Unduh template, isi data, lalu lakukan validasi sebelum mengirim</div>
                     <div class="import-table-wrap" id="excelImportTableWrap" hidden>
                         <table class="import-table">
                             <thead><tr><th>Baris Excel</th><th>Status</th><th>Nominal</th><th>Status Budget</th><th>Pesan Validasi</th></tr></thead>
@@ -1247,7 +1253,7 @@
                     <div>
                         <strong id="modalResultTitle">Belum Diperiksa</strong>
                         <p id="modalResultMessage">
-                            Hasil pemeriksaan akan ditampilkan di sini.
+                            Hasil pemeriksaan akan ditampilkan di sini
                         </p>
                     </div>
                 </div>
@@ -1427,7 +1433,7 @@ async function postJSON(url, payload) {
         result = await response.json();
     } catch (_) {
         throw new Error(
-            "Server tidak mengembalikan respons JSON yang valid."
+            "Server tidak mengembalikan respons JSON yang valid"
         );
     }
 
@@ -1435,7 +1441,7 @@ async function postJSON(url, payload) {
         throw new Error(
             result.error ||
             result.message ||
-            "Permintaan tidak berhasil diproses."
+            "Permintaan tidak berhasil diproses"
         );
     }
 
@@ -1490,7 +1496,7 @@ function initializeMasterSelect(id, type) {
             })
             .then(async response => {
                 if (!response.ok) {
-                    throw new Error("Pilihan kode master gagal dimuat.");
+                    throw new Error("Pilihan kode master gagal dimuat");
                 }
 
                 return response.json();
@@ -1560,27 +1566,27 @@ function validateForShortage(data) {
 }
 
 function validateFullForm(data) {
-    if (!data.tanggal) return "Tanggal transaksi wajib diisi.";
-    if (!data.entity_id) return "Unit Entity wajib dipilih.";
-    if (!data.pic) return "PIC wajib diisi.";
-    if (!data.profit_center) return "Pilih Profit Center dari data master.";
-    if (!data.cost_center) return "Pilih Cost Center dari data master.";
-    if (!data.gl_account) return "Pilih GL Account dari data master.";
+    if (!data.tanggal) return "Tanggal transaksi wajib diisi";
+    if (!data.entity_id) return "Unit Entity wajib dipilih";
+    if (!data.pic) return "PIC wajib diisi";
+    if (!data.profit_center) return "Pilih Profit Center dari data master";
+    if (!data.cost_center) return "Pilih Cost Center dari data master";
+    if (!data.gl_account) return "Pilih GL Account dari data master";
 
     if (!hasValidAmount(data.request_amount)) {
-        return "Nominal Pengajuan harus berupa bilangan bulat positif.";
+        return "Nominal Pengajuan harus berupa bilangan bulat positif";
     }
 
     if (!data.keterangan) {
-        return "Keterangan pengajuan wajib diisi.";
+        return "Keterangan pengajuan wajib diisi";
     }
 
     if (data.pic.length > 150) {
-        return "Nama PIC maksimal 150 karakter.";
+        return "Nama PIC maksimal 150 karakter";
     }
 
     if (data.keterangan.length > 2000) {
-        return "Keterangan maksimal 2000 karakter.";
+        return "Keterangan maksimal 2000 karakter";
     }
 
     return null;
@@ -1617,7 +1623,7 @@ function invalidateForm() {
     clearTimeout(shortageTimer);
     updateSubmitButton();
 
-    setShortage("—", "Menunggu pemeriksaan sumber budget.");
+    setShortage("—", "Menunggu pemeriksaan sumber budget");
 
     setStatus(
         "info",
@@ -1649,7 +1655,7 @@ function scheduleShortage() {
 
         setShortage(
             "Menghitung...",
-            "Memeriksa sumber budget secara otomatis."
+            "Memeriksa sumber budget secara otomatis"
         );
 
         try {
@@ -1664,7 +1670,7 @@ function scheduleShortage() {
             ) {
                 setShortage(
                     "—",
-                    result.message || "Sumber budget tidak ditemukan."
+                    result.message || "Sumber budget tidak ditemukan"
                 );
                 return;
             }
@@ -1674,8 +1680,8 @@ function scheduleShortage() {
             setShortage(
                 moneyValue(shortage),
                 shortage > 0
-                    ? "Kekurangan anggaran akan diteruskan untuk review Approval."
-                    : "Tidak ada kekurangan anggaran.",
+                    ? "Kekurangan anggaran akan diteruskan untuk review Approval"
+                    : "Tidak ada kekurangan anggaran",
                 shortage > 0
             );
 
@@ -1684,7 +1690,7 @@ function scheduleShortage() {
 
             setShortage(
                 "—",
-                error.message || "Perhitungan Kekurangan Anggaran gagal."
+                error.message || "Perhitungan Kekurangan Anggaran gagal"
             );
         }
     }, SHORTAGE_DELAY);
@@ -1709,7 +1715,7 @@ function resetModal() {
     showModalResult(
         "",
         "Sedang Diperiksa",
-        "Sistem sedang memeriksa hasil mapping dan sumber budget."
+        "Sistem sedang memeriksa hasil mapping dan sumber budget"
     );
 }
 
@@ -1731,7 +1737,7 @@ function fillModal(result, data) {
         showModalResult(
             "error",
             "Sumber Budget Tidak Ditemukan",
-            result.message || "Pengajuan belum bisa diproses."
+            result.message || "Pengajuan belum bisa diproses"
         );
 
         confirmBtn.disabled = true;
@@ -1806,7 +1812,7 @@ checkBtn.addEventListener("click", async () => {
         fillModal(result, data);
 
         setStatus(
-            "info",
+            "success",
             "Pemeriksaan selesai. Periksa hasil mapping pada popup."
         );
 
@@ -1908,7 +1914,7 @@ submitBtn.addEventListener("click", async () => {
 
         if (!response.success) {
             throw new Error(
-                response.error || "Pengajuan gagal disimpan."
+                response.error || "Pengajuan gagal disimpan"
             );
         }
 
@@ -1934,7 +1940,7 @@ submitBtn.addEventListener("click", async () => {
     } catch (error) {
         setStatus(
             "error",
-            error.message || "Pengajuan belum berhasil disimpan."
+            error.message || "Pengajuan belum berhasil disimpan"
         );
 
     } finally {
@@ -2075,11 +2081,11 @@ document.getElementById("excelPreviewNext").addEventListener("click", () => {
 previewExcelBtn.addEventListener("click", async () => {
     const file = excelFileInput.files?.[0];
     if (!file) {
-        excelSummary.textContent = "Pilih file Excel terlebih dahulu.";
+        excelSummary.textContent = "Pilih file Excel terlebih dahulu";
         return;
     }
     if (!file.name.toLowerCase().endsWith(".xlsx")) {
-        excelSummary.textContent = "File harus berformat .xlsx.";
+        excelSummary.textContent = "File harus berformat .xlsx";
         return;
     }
     const body = new FormData();
@@ -2097,7 +2103,7 @@ previewExcelBtn.addEventListener("click", async () => {
             headers: { "X-CSRFToken": CSRF_TOKEN }, body
         });
         const result = await response.json();
-        if (!response.ok) throw new Error(result.error || "Validasi Excel gagal.");
+        if (!response.ok) throw new Error(result.error || "Validasi Excel gagal");
         excelPreviewRows = result.rows || [];
         excelUploadFilename = result.filename || file.name;
         renderExcelRows(excelPreviewRows);
