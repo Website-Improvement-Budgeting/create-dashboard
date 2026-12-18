@@ -1,4 +1,4 @@
-"""SILOG integrated refresh V1. Preview-only CLI; apply is for a trusted caller.
+"""SILOG integrated refresh V2 (master full sync + CI from budget sheets). Preview-only CLI; apply is for a trusted caller.
 Caller commits only on success. On failure apply rolls back the transaction.
 No changes to the three locked modules. PostgreSQL READ COMMITTED for apply.
 """
@@ -15,7 +15,7 @@ import refresh_master_data as m
 import refresh_budget_harian as r
 import budget_position_manager as p
 
-VERSION = 'INTEGRATED_REFRESH_V1'
+VERSION = 'INTEGRATED_REFRESH_V2'
 
 
 def digest(value):
@@ -51,12 +51,10 @@ def project(master, master_report):
     """Temporary negative IDs exist only in memory, never in SQL."""
     ents,biros,fcs,cis,ranges,old=master
     fcs,cis=dict(fcs),dict(cis)
-    for x in master_report['inserts']:
-        target=x['target']
-        dest={'MASTER CI':cis,'MASTER FC':fcs}.get(x['sheet'])
-        if dest is not None and target not in dest:
-            candidate=min([0,*dest.values()])-1
-            dest[target]=candidate
+    for sheet,dest in (('MASTER CI',cis),('MASTER FC',fcs)):
+        for target in master_report.get('new_targets',{}).get(sheet,[]):
+            if target not in dest:
+                dest[target]=min([0,*dest.values()])-1
     return ents,biros,fcs,cis,ranges,old
 
 
@@ -87,25 +85,29 @@ def prepare(conn,blob,year,cutoff):
     has_budget=bool(set(names)&set(r.ACTIVE_ENTITIES))
     with conn.cursor() as cur:
         state=m.snapshot(cur)
-        master_report=m.plan(blob,state)
+        budget_names=m.budget_ci_names(blob,r.ACTIVE_ENTITIES) if has_budget else None
+        master_report=m.plan(blob,state,budget_names)
         master=r.load_master(cur,year)
         if set(master[0])!=set(r.ACTIVE_ENTITIES) or any(x['entity_id'] not in master[0].values() for x in master[5]):
             raise r.RefreshError('Target bukan enam Entity aktif SILOG-CLEAN.')
         late=late_count(cur,year,cutoff) if has_budget else 0
     # Validate DB code length against the actual varchar(50) schema before publish.
     master_errors=list(master_report['errors'])
-    for x in master_report['inserts']:
-        if any(len(x[k])>50 for k in ('source_from','source_to','target')):
+    for x in master_report['inserts']+master_report['remaps']:
+        if any(len(str(x.get(k) or ''))>50 for k in ('source_from','source_to','target','new_target')):
             master_errors.append(m.issue('code_length',x['sheet'],'Kode melebihi varchar(50).',line=x['line']))
+    for sheet,codes in master_report['new_targets'].items():
+        for c in codes:
+            if len(c)>50: master_errors.append(m.issue('code_length',sheet,f'Kode {c} melebihi varchar(50).'))
     projected=project(master,master_report) if not master_errors else master
     budget=None
     if has_budget:
         rows,issues,notes,counts=r.read_excel(p.budget_blob(blob),daily=True)
         budget=budget_plan(rows,issues,notes,counts,projected,year,late)
     errors=master_errors+(budget['errors'] if budget else [])
-    summary=dict(master_targets=sum(x['new_targets'] for x in master_report['summary'].values()),master_mappings=len(master_report['inserts']),budget_updates=len(budget['changes']) if budget else 0,budget_inserts=len(budget['inserts']) if budget else 0,budget_existing=len(master[5]))
+    summary=dict(master_targets=sum(len(v) for v in master_report['new_targets'].values()),master_mappings=len(master_report['inserts']),master_updates=len(master_report['remaps']),master_deletes=len(master_report['deletes']),master_names=len(master_report['name_fills']),budget_updates=len(budget['changes']) if budget else 0,budget_inserts=len(budget['inserts']) if budget else 0,budget_existing=len(master[5]))
     summary['budget_after']=summary['budget_existing']+summary['budget_inserts']
-    report=dict(version=VERSION,year=year,cutoff=cutoff.isoformat(),master=master_report,budget=budget,summary=summary,errors=errors,blocking_count=len(errors),ready=not errors and any(summary[k] for k in ('master_targets','master_mappings','budget_updates','budget_inserts')),ignored_vuds='VUDS' in names)
+    report=dict(version=VERSION,year=year,cutoff=cutoff.isoformat(),master=master_report,budget=budget,summary=summary,errors=errors,blocking_count=len(errors),ready=not errors and any(summary[k] for k in ('master_targets','master_mappings','master_updates','master_deletes','master_names','budget_updates','budget_inserts')),ignored_vuds='VUDS' in names)
     report['fingerprint']=digest([hashlib.sha256(blob).hexdigest(),state,[sorted(x.items(),key=str) for x in master[:4]],sorted(master[4]),master[5],late,report])
     return report
 
@@ -135,7 +137,8 @@ def apply(conn,blob,year,cutoff,expected):
         report=prepare(conn,blob,year,cutoff)
         if not report['ready'] or report['fingerprint']!=expected:
             raise r.RefreshError('Preview berubah, tidak ada perubahan, atau terdapat blocking error.')
-        added=m.apply(conn,blob,report['master']['fingerprint']) if report['summary']['master_mappings'] else {}
+        budget_names=m.budget_ci_names(blob,r.ACTIVE_ENTITIES) if report['budget'] is not None else None
+        added=m.apply(conn,blob,report['master']['fingerprint'],budget_names) if report['master']['has_changes'] else {}
         updated=inserted=0
         if report['budget'] is not None:
             bblob=p.budget_blob(blob)

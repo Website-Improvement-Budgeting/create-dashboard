@@ -285,7 +285,7 @@
 
         .budget-kpi-grid {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0,1fr));
+            grid-template-columns: repeat(4, minmax(0,1fr));
             gap: 15px;
             margin-bottom: 30px;
         }
@@ -1190,6 +1190,34 @@
 
                 <div class="budget-kpi-grid">
 
+                    <!-- CURRENT -->
+
+                    <div class="budget-kpi-card">
+
+                        <div class="kpi-icon">
+                            <i class="bi bi-bank"></i>
+                        </div>
+
+                        <div class="kpi-info">
+
+                            <span class="kpi-label">
+                                Current Budget
+                            </span>
+
+                            <h2 class="kpi-value"
+                                id="currentValue"
+                                title="Rp0">
+
+                                Rp0
+
+                            </h2>
+
+                            <small class="silog-kpi-note">Total anggaran yang dialokasikan</small>
+
+                        </div>
+
+                    </div>
+
                     <!-- CONSUMABLE -->
 
                     <div class="budget-kpi-card">
@@ -1212,7 +1240,7 @@
 
                             </h2>
 
-                            <small class="silog-kpi-note">Anggaran yang sudah dibuka untuk digunakan</small>
+                            <small class="silog-kpi-note">Anggaran yang sudah dibuka</small>
 
                         </div>
 
@@ -1268,7 +1296,7 @@
 
                             </h2>
 
-                            <small class="silog-kpi-note">Sisa anggaran yang masih dapat diajukan</small>
+                            <small class="silog-kpi-note">Sisa anggaran yang bisa diajukan</small>
 
                         </div>
 
@@ -1573,6 +1601,10 @@ function safeBudgetNumber(value) {
     return Number.isFinite(number) ? number : 0;
 }
 
+const currentBudget = safeBudgetNumber(
+    budgetData.current_budget
+);
+
 const consumable = safeBudgetNumber(
     budgetData.consumable_budget
 );
@@ -1678,6 +1710,7 @@ function formatPercentage(value) {
 ========================================== */
 
 const kpiValues = [
+    ["currentValue", currentBudget],
     ["consumableValue", consumable],
     ["consumedValue", consumed],
     ["availableValue", available]

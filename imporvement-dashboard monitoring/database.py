@@ -41,8 +41,19 @@ def _connect_kwargs():
     )
 
 
+def _set_wib_timezone(raw):
+    # Semua jam ditampilkan dalam WIB. Kolom waktu bertipe timestamptz,
+    # jadi data tersimpan tidak berubah; hanya zona waktu sesi yang diatur
+    # sehingga nilai dikembalikan sebagai +07:00 (bukan UTC).
+    with raw.cursor() as cursor:
+        cursor.execute("SET TIME ZONE 'Asia/Jakarta'")
+    raw.commit()
+
+
 def _new_raw_connection():
-    return psycopg2.connect(_database_url(), **_connect_kwargs())
+    raw = psycopg2.connect(_database_url(), **_connect_kwargs())
+    _set_wib_timezone(raw)
+    return raw
 
 
 def _discard(raw):
@@ -85,6 +96,8 @@ class PooledConnection:
             # Kembalikan pengaturan sesi ke default bila sempat diubah.
             if raw.autocommit or raw.readonly or raw.isolation_level is not None or raw.deferrable:
                 raw.reset()
+                # reset() menjalankan RESET ALL, jadi zona waktu WIB dipasang lagi.
+                _set_wib_timezone(raw)
         except Exception:
             _discard(raw)
             return

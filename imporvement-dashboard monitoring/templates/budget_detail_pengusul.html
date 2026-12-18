@@ -442,7 +442,7 @@
 
         .budget-table {
             width: 100%;
-            min-width: 1100px;
+            min-width: 1200px;
             margin: 0;
             border-collapse: collapse;
         }
@@ -497,19 +497,19 @@
         }
 
         .ci-column {
-            width: 25%;
+            width: 22%;
         }
 
         .entity-column {
-            width: 16%;
-        }
-
-        .amount-column {
             width: 14%;
         }
 
+        .amount-column {
+            width: 12%;
+        }
+
         .utilization-column {
-            width: 17%;
+            width: 16%;
         }
 
         /* ==========================================
@@ -1291,6 +1291,25 @@
 
                                 </th>
 
+                                <!-- CURRENT -->
+                                <th
+                                    scope="col"
+                                    class="amount-column text-right"
+                                    data-column="current"
+                                    aria-sort="none"
+                                >
+
+                                    <button
+                                        type="button"
+                                        class="sort-button align-right"
+                                        data-sort="current"
+                                    >
+                                        CURRENT
+                                        <i class="bi bi-arrow-down-up"></i>
+                                    </button>
+
+                                </th>
+
                                 <!-- CONSUMABLE -->
                                 <th
                                     scope="col"
@@ -1379,6 +1398,7 @@
                                     data-ci-code="{{ item.commitment_item_code }}"
                                     data-ci-name="{{ item.commitment_item_name }}"
                                     data-entity="{{ item.unit_entity }}"
+                                    data-current="{{ item.current_budget }}"
                                     data-consumable="{{ item.consumable_budget }}"
                                     data-consumed="{{ item.consumed_budget }}"
                                     data-available="{{ item.available_amount }}"
@@ -1403,6 +1423,15 @@
 
                                         <span class="entity-name">
                                             {{ item.unit_entity }}
+                                        </span>
+
+                                    </td>
+
+                                    <!-- CURRENT -->
+                                    <td class="text-right">
+
+                                        <span class="amount-value">
+                                            Rp{{ "{:,.0f}".format(item.current_budget).replace(",", ".") }}
                                         </span>
 
                                     </td>
@@ -1491,7 +1520,7 @@
                                 hidden
                             >
 
-                                <td colspan="6">
+                                <td colspan="7">
 
                                     <div class="empty-table-content">
 
@@ -2106,6 +2135,288 @@ searchInput.addEventListener(
 updateSortIndicators();
 renderTable();
 
+</script>
+
+
+<!-- ======================================
+     ASISTEN BUDGET (rule-based, hanya baca)
+======================================= -->
+<style>
+    .asisten-fab {
+        position: fixed; right: 22px; bottom: 22px; z-index: 1050;
+        display: inline-flex; align-items: center; gap: 8px;
+        height: 44px; padding: 0 18px; border: none; border-radius: 22px;
+        background: var(--silog-red, #c8102e); color: #fff;
+        font-size: 13px; font-weight: 600; cursor: pointer;
+        box-shadow: 0 6px 18px rgba(0,0,0,.18);
+    }
+    .asisten-fab:hover { background: var(--silog-red-dark, #a00d25); }
+    .asisten-fab i { font-size: 16px; }
+    .asisten-panel {
+        position: fixed; right: 22px; bottom: 76px; z-index: 1051;
+        width: 440px; max-width: calc(100vw - 32px);
+        height: 640px; max-height: calc(100vh - 110px);
+        display: none; flex-direction: column;
+        background: #fff; border: 1px solid var(--silog-border, #e5e9ef);
+        border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,.18);
+        overflow: hidden; font-size: 13px; color: var(--silog-text, #1f2937);
+    }
+    .asisten-panel.open { display: flex; }
+    .asisten-panel.besar {
+        width: min(760px, calc(100vw - 48px));
+        height: calc(100vh - 110px);
+        font-size: 14px;
+    }
+    .asisten-panel.besar .asisten-msg { max-width: 75%; }
+    .asisten-head-aksi { display: flex; align-items: center; gap: 4px; }
+    .asisten-head-aksi button { width: 32px; height: 32px; border-radius: 6px; }
+    .asisten-head-aksi button:hover { background: rgba(255,255,255,.15); }
+    .asisten-head {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 12px 14px; background: var(--silog-red, #c8102e); color: #fff;
+    }
+    .asisten-head strong { font-size: 14px; }
+    .asisten-head small { display: block; opacity: .85; font-size: 11px; }
+    .asisten-close, .asisten-perbesar { background: none; border: none; color: #fff; font-size: 16px; cursor: pointer; }
+    .asisten-body { flex: 1; overflow-y: auto; padding: 12px; background: #f8f9fb; }
+    .asisten-msg { max-width: 88%; margin-bottom: 10px; padding: 9px 11px; border-radius: 10px; line-height: 1.45; white-space: pre-wrap; word-wrap: break-word; }
+    .asisten-msg.user { margin-left: auto; background: var(--silog-red, #c8102e); color: #fff; border-bottom-right-radius: 3px; }
+    .asisten-msg.bot { background: #fff; border: 1px solid #e5e9ef; border-bottom-left-radius: 3px; }
+    .asisten-msg.error { background: #fff1f2; border: 1px solid #ffd3d7; color: #9f1239; }
+    .asisten-items { margin: 6px 0 0; padding: 0; list-style: none; }
+    .asisten-items li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-top: 1px dashed #e5e9ef; }
+    .asisten-items li span:last-child { font-weight: 700; white-space: nowrap; }
+    .asisten-note { margin-top: 6px; font-size: 11px; color: var(--silog-muted, #6b7280); }
+    .asisten-link { display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--silog-red, #c8102e); }
+    .asisten-opsi { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .asisten-opsi button {
+        padding: 5px 10px; border-radius: 14px; font-size: 12px; cursor: pointer;
+        background: #fff; border: 1px solid var(--silog-red, #c8102e); color: var(--silog-red, #c8102e);
+        text-align: left;
+    }
+    .asisten-opsi button:hover { background: var(--silog-red-soft, #fff0f1); }
+    .asisten-opsi button:disabled { opacity: .5; cursor: default; }
+    .asisten-form { display: flex; gap: 6px; padding: 10px; border-top: 1px solid #e5e9ef; background: #fff; }
+    .asisten-form input { flex: 1; height: 36px; padding: 0 10px; border: 1px solid #dce3eb; border-radius: 8px; font-size: 13px; }
+    .asisten-form input:focus { outline: none; border-color: var(--silog-red, #c8102e); }
+    .asisten-form button { width: 40px; height: 36px; border: none; border-radius: 8px; background: var(--silog-red, #c8102e); color: #fff; cursor: pointer; }
+    .asisten-form button:disabled { opacity: .5; }
+    .asisten-hint { padding: 0 12px 8px; font-size: 10.5px; color: var(--silog-muted, #6b7280); background: #fff; }
+    @media (max-width: 576px) {
+        .asisten-fab span { display: none; }
+        .asisten-fab { padding: 0 14px; }
+        .asisten-panel { right: 16px; bottom: 72px; }
+    }
+</style>
+
+<button type="button" class="asisten-fab" id="asistenFab" aria-controls="asistenPanel" aria-expanded="false">
+    <i class="bi bi-chat-dots"></i><span>Asisten Budget</span>
+</button>
+
+<section class="asisten-panel" id="asistenPanel" role="dialog" aria-label="Asisten Budget">
+    <div class="asisten-head">
+        <div>
+            <strong><i class="bi bi-robot"></i> Asisten Budget</strong>
+            <small>Tanya posisi budget biro Anda</small>
+        </div>
+        <div class="asisten-head-aksi">
+            <button type="button" class="asisten-perbesar" id="asistenPerbesar" aria-label="Perbesar" title="Perbesar">
+                <i class="bi bi-arrows-angle-expand"></i>
+            </button>
+            <button type="button" class="asisten-close" id="asistenClose" aria-label="Tutup" title="Tutup">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+    </div>
+    <div class="asisten-body" id="asistenBody" aria-live="polite"></div>
+    <form class="asisten-form" id="asistenForm" autocomplete="off">
+        <input type="text" id="asistenInput" maxlength="300"
+               placeholder="Contoh: sisa budget gaji berapa?" aria-label="Pertanyaan">
+        <button type="submit" id="asistenKirim" aria-label="Kirim"><i class="bi bi-send"></i></button>
+    </form>
+    <div class="asisten-hint">Hanya membaca data, tidak mengubah budget. Riwayat chat tidak disimpan.</div>
+</section>
+
+<script>
+(function () {
+    "use strict";
+
+    const ASISTEN_URL = "{{ url_for('api_asisten_budget') }}";
+    const CSRF_TOKEN = {{ csrf_token | default('') | tojson }};
+    const KONTEKS = {
+        year: {{ selected_year | default(none) | tojson }},
+        entity_id: {{ selected_entity_id | default('all') | string | tojson }}
+    };
+
+    const fab = document.getElementById("asistenFab");
+    const panel = document.getElementById("asistenPanel");
+    const body = document.getElementById("asistenBody");
+    const form = document.getElementById("asistenForm");
+    const input = document.getElementById("asistenInput");
+    const kirimBtn = document.getElementById("asistenKirim");
+    let sibuk = false;
+    let sudahSapa = false;
+
+    function el(tag, cls, teks) {
+        const node = document.createElement(tag);
+        if (cls) node.className = cls;
+        if (teks !== undefined && teks !== null) node.textContent = teks;
+        return node;
+    }
+
+    function gulir() { body.scrollTop = body.scrollHeight; }
+
+    function tambahUser(teks) {
+        body.appendChild(el("div", "asisten-msg user", teks));
+        gulir();
+    }
+
+    function linkAman(url) {
+        return typeof url === "string" && url.startsWith("/") && !url.startsWith("//");
+    }
+
+    function tambahBot(data, pesanAsal) {
+        const box = el("div", "asisten-msg bot");
+        box.appendChild(el("div", null, data.text || ""));
+
+        if (Array.isArray(data.items) && data.items.length) {
+            const ul = el("ul", "asisten-items");
+            data.items.forEach(item => {
+                const li = el("li");
+                li.appendChild(el("span", null, item.label));
+                li.appendChild(el("span", null, item.value));
+                ul.appendChild(li);
+            });
+            box.appendChild(ul);
+        }
+
+        if (data.note) box.appendChild(el("div", "asisten-note", data.note));
+
+        if (data.link && linkAman(data.link.url)) {
+            const a = el("a", "asisten-link", (data.link.label || "Lihat") + " →");
+            a.href = data.link.url;
+            box.appendChild(a);
+        }
+
+        const tombol = [];
+        if (Array.isArray(data.options) && data.options.length) {
+            const wrap = el("div", "asisten-opsi");
+            data.options.forEach(opsi => {
+                const b = el("button", null, opsi.label);
+                b.type = "button";
+                b.addEventListener("click", () => {
+                    tombol.forEach(t => { t.disabled = true; });
+                    const pilihan = {};
+                    ["year", "entity_id", "ci_code"].forEach(k => {
+                        if (opsi[k] !== undefined && opsi[k] !== null) pilihan[k] = opsi[k];
+                    });
+                    tanya(pesanAsal || "", pilihan, opsi.label);
+                });
+                tombol.push(b);
+                wrap.appendChild(b);
+            });
+            box.appendChild(wrap);
+        }
+
+        if (Array.isArray(data.suggestions) && data.suggestions.length) {
+            const wrap = el("div", "asisten-opsi");
+            data.suggestions.forEach(s => {
+                const b = el("button", null, s);
+                b.type = "button";
+                b.addEventListener("click", () => tanya(s, null, s));
+                wrap.appendChild(b);
+            });
+            box.appendChild(wrap);
+        }
+
+        body.appendChild(box);
+        gulir();
+    }
+
+    function tambahError(teks) {
+        body.appendChild(el("div", "asisten-msg error", teks));
+        gulir();
+    }
+
+    async function tanya(pesan, pilihan, labelTampil) {
+        if (sibuk) return;
+        sibuk = true;
+        kirimBtn.disabled = true;
+        tambahUser(labelTampil || pesan);
+        const tunggu = el("div", "asisten-msg bot", "Sedang memeriksa data…");
+        body.appendChild(tunggu);
+        gulir();
+        try {
+            const res = await fetch(ASISTEN_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-CSRFToken": CSRF_TOKEN },
+                body: JSON.stringify({ message: pesan, selection: pilihan || null, context: KONTEKS })
+            });
+            const data = await res.json().catch(() => ({}));
+            tunggu.remove();
+            if (!res.ok || data.error) {
+                tambahError(data.error || "Asisten sedang tidak bisa menjawab. Coba lagi.");
+            } else {
+                tambahBot(data, pesan);
+            }
+        } catch (e) {
+            tunggu.remove();
+            tambahError("Koneksi gagal. Periksa jaringan lalu coba lagi.");
+        } finally {
+            sibuk = false;
+            kirimBtn.disabled = false;
+            input.focus();
+        }
+    }
+
+    function bukaTutup(buka) {
+        panel.classList.toggle("open", buka);
+        fab.setAttribute("aria-expanded", buka ? "true" : "false");
+        if (buka) {
+            if (!sudahSapa) {
+                sudahSapa = true;
+                tambahBot({
+                    text: "Halo! Saya bisa menjawab posisi budget biro Anda: Current, Consumable, Consumed, dan Available. Contoh pertanyaan:",
+                    suggestions: ["Sisa budget gaji berapa?", "Brp yg udh kepake tahun ini?", "Pagu sewa kendaraan"]
+                });
+            }
+            input.focus();
+        }
+    }
+
+    fab.addEventListener("click", () => bukaTutup(!panel.classList.contains("open")));
+    const perbesarBtn = document.getElementById("asistenPerbesar");
+    function aturUkuran(besar) {
+        panel.classList.toggle("besar", besar);
+        perbesarBtn.querySelector("i").className = besar ? "bi bi-arrows-angle-contract" : "bi bi-arrows-angle-expand";
+        perbesarBtn.setAttribute("aria-label", besar ? "Perkecil" : "Perbesar");
+        perbesarBtn.title = besar ? "Perkecil" : "Perbesar";
+        try { localStorage.setItem("asistenBudgetBesar", besar ? "1" : "0"); } catch (e) {}
+        gulir();
+    }
+    try { if (localStorage.getItem("asistenBudgetBesar") === "1") aturUkuran(true); } catch (e) {}
+    perbesarBtn.addEventListener("click", () => aturUkuran(!panel.classList.contains("besar")));
+    document.getElementById("asistenClose").addEventListener("click", () => bukaTutup(false));
+    document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && panel.classList.contains("open")) bukaTutup(false);
+    });
+
+    form.addEventListener("submit", e => {
+        e.preventDefault();
+        const pesan = input.value.trim();
+        if (!pesan || sibuk) return;
+        input.value = "";
+        tanya(pesan.slice(0, 300), null, null);
+    });
+
+    /* Link dari asisten membawa ?q=<kode CI>: isi kolom pencarian tabel */
+    const q = new URLSearchParams(window.location.search).get("q");
+    const cari = document.getElementById("searchCommitment");
+    if (q && cari) {
+        cari.value = q.slice(0, 50);
+        cari.dispatchEvent(new Event("input"));
+    }
+})();
 </script>
 
 </body>

@@ -6,6 +6,8 @@ import threading
 import time
 import refresh_budget_harian as nrm_refresh
 import integrated_refresh as integrated
+import snapshot_budget_bulanan as snapshot_bulanan
+import refresh_tren_pnl as tren_pnl
 from refresh_master_data import MasterError
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
@@ -75,6 +77,7 @@ def get_pengusul_budget_summary(user_id, budget_year, entity_id=None):
             cursor.execute(
                 """
                 SELECT
+                    COALESCE(SUM(bm.current_budget), 0),
                     COALESCE(SUM(bm.consumable_budget), 0),
                     COALESCE(SUM(bm.consumed_budget), 0),
                     COALESCE(SUM(bm.available_amount), 0)
@@ -110,9 +113,10 @@ def get_pengusul_budget_summary(user_id, budget_year, entity_id=None):
                 )
             )
 
-            consumable, consumed, available = cursor.fetchone()
+            current, consumable, consumed, available = cursor.fetchone()
 
         return {
+            "current_budget": current,
             "consumable_budget": consumable,
             "consumed_budget": consumed,
             "available_amount": available
@@ -808,6 +812,10 @@ def get_pengusul_budget_detail(user_id, budget_year, entity_id=None):
                     ue.unit_entity,
 
                     COALESCE(
+                        SUM(bm.current_budget), 0
+                    ) AS current_budget,
+
+                    COALESCE(
                         SUM(bm.consumable_budget), 0
                     ) AS consumable_budget,
 
@@ -897,6 +905,7 @@ def get_pengusul_budget_detail(user_id, budget_year, entity_id=None):
                 ci_name,
                 entity_id_result,
                 unit_entity,
+                current,
                 consumable,
                 consumed,
                 available,
@@ -908,6 +917,7 @@ def get_pengusul_budget_detail(user_id, budget_year, entity_id=None):
                 "commitment_item_name": str(ci_name),
                 "entity_id": entity_id_result,
                 "unit_entity": str(unit_entity),
+                "current_budget": current,
                 "consumable_budget": consumable,
                 "consumed_budget": consumed,
                 "available_amount": available,
@@ -3203,7 +3213,8 @@ def budget_detail_pengusul():
             budget_years=budget_years,
             selected_year=selected_year,
             entity_options=entity_options,
-            selected_entity_id=selected_entity_id
+            selected_entity_id=selected_entity_id,
+            csrf_token=pengajuan_csrf_token()
         )
 
     except psycopg2.Error:
@@ -3221,12 +3232,167 @@ def budget_detail_pengusul():
 
 
 # ============================================================
+# ASISTEN BUDGET (rule-based, hanya baca) - Budget Detail Pengusul
+# ============================================================
+# Tidak memakai AI eksternal dan tidak menulis ke database.
+# Teks pengguna tidak pernah dipakai untuk menyusun SQL: tahun, entity,
+# dan Commitment Item dicocokkan ke master data biro pengguna sendiri,
+# lalu data diambil lewat get_pengusul_budget_detail(). Riwayat chat
+# tidak disimpan.
+import asisten_budget
+from collections import deque as _asisten_deque
+
+ASISTEN_BATAS_PER_MENIT = 20
+_asisten_log_akses = {}
+_asisten_lock = threading.Lock()
+
+
+def _asisten_lolos_rate_limit(user_id):
+    sekarang = time.monotonic()
+    with _asisten_lock:
+        antrian = _asisten_log_akses.setdefault(user_id, _asisten_deque())
+        while antrian and sekarang - antrian[0] > 60:
+            antrian.popleft()
+        if len(antrian) >= ASISTEN_BATAS_PER_MENIT:
+            return False
+        antrian.append(sekarang)
+        return True
+
+
+def _asisten_rentang_gl(kode_list):
+    """Rentang GL per kode CI dari master_ci (hanya baca, kode sudah tervalidasi)."""
+    kode_list = [k for k in kode_list if str(k).isalnum()][:20]
+    if not kode_list:
+        return {}
+    conn = get_db_connection()
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT ci.commitment_item_code, mci.from_gl_account, mci.to_gl_account
+                FROM public.master_ci AS mci
+                JOIN public.commitment_item AS ci
+                    ON ci.commitment_item_id = mci.target_commitment_item_id
+                WHERE ci.commitment_item_code = ANY(%s)
+                """,
+                (kode_list,)
+            )
+            rows = cursor.fetchall()
+    finally:
+        conn.close()
+    kumpulan = {}
+    for kode, dari, sampai in rows:
+        kumpulan.setdefault(str(kode), []).append((str(dari), str(sampai)))
+    return {k: asisten_budget.format_rentang_gl(v) for k, v in kumpulan.items()}
+
+
+def _asisten_int_atau_none(nilai):
+    try:
+        return int(str(nilai).strip())
+    except (TypeError, ValueError):
+        return None
+
+
+@app.route("/api/asisten-budget", methods=["POST"])
+def api_asisten_budget():
+    guard = pengajuan_api_guard()
+    if guard:
+        return guard
+
+    user_id = session["user_id"]
+    if not _asisten_lolos_rate_limit(user_id):
+        return jsonify({"error": "Terlalu banyak pertanyaan. Coba lagi dalam 1 menit."}), 429
+
+    data = request.get_json(silent=True) or {}
+    pesan = str(data.get("message") or "").strip()
+    if len(pesan) > asisten_budget.MAKS_PANJANG_PESAN:
+        return jsonify({
+            "error": f"Pertanyaan maksimal {asisten_budget.MAKS_PANJANG_PESAN} karakter."
+        }), 400
+
+    try:
+        tahun_tersedia = get_budget_years(user_id)
+        if not tahun_tersedia:
+            return jsonify({"status": "info", "text": "Data budget untuk biro Anda belum tersedia."})
+        entities = get_pengusul_entity_options(user_id)
+        id_entity_valid = {str(e["entity_id"]) for e in entities}
+
+        def entity_aman(nilai):
+            nilai = None if nilai in (None, "") else str(nilai)
+            if nilai is None or nilai == "all" or nilai in id_entity_valid:
+                return nilai
+            return None
+
+        def tahun_aman(nilai):
+            nilai = _asisten_int_atau_none(nilai)
+            return nilai if nilai in tahun_tersedia else None
+
+        pilihan_mentah = data.get("selection") or {}
+        if not isinstance(pilihan_mentah, dict):
+            pilihan_mentah = {}
+        kode_ci = str(pilihan_mentah.get("ci_code") or "").strip()
+        pilihan = {
+            "year": tahun_aman(pilihan_mentah.get("year")),
+            "entity_id": entity_aman(pilihan_mentah.get("entity_id")),
+            "ci_code": kode_ci if kode_ci.isalnum() and len(kode_ci) <= 20 else None,
+        }
+        pilihan = {k: v for k, v in pilihan.items() if v is not None}
+
+        konteks = data.get("context") or {}
+        if not isinstance(konteks, dict):
+            konteks = {}
+        konteks_halaman = {
+            "year": tahun_aman(konteks.get("year")),
+            "entity_id": entity_aman(konteks.get("entity_id")),
+        }
+
+        cache_rows = {}
+
+        def ambil_rows(tahun):
+            if tahun not in cache_rows:
+                cache_rows[tahun] = get_pengusul_budget_detail(user_id, tahun, None)
+            return cache_rows[tahun]
+
+        def buat_url(tahun, entity_id, q):
+            params = {"year": tahun, "entity_id": entity_id or "all"}
+            if q:
+                params["q"] = q
+            return url_for("budget_detail_pengusul", **params)
+
+        hasil = asisten_budget.jawab_pertanyaan(
+            pesan,
+            pilihan,
+            konteks_halaman,
+            tahun_tersedia,
+            entities,
+            ambil_rows,
+            baca_waktu_refresh(),
+            buat_url,
+            ambil_gl=_asisten_rentang_gl,
+        )
+        return jsonify(hasil)
+
+    except psycopg2.Error:
+        app.logger.exception("Asisten Budget gagal membaca data")
+        return jsonify({"error": "Data budget gagal dimuat. Coba lagi."}), 500
+    except Exception:
+        app.logger.exception("Asisten Budget gagal memproses pertanyaan")
+        return jsonify({"error": "Pertanyaan gagal diproses. Coba kalimat lain."}), 500
+
+
+# ============================================================
 # PENGAJUAN BUDGET - MAPPING, LOOKUP, SHORTAGE, PENDING
 # ============================================================
 # Pengiriman request tidak mengubah budget_master.
-# Waktu request_date dicatat saat submit. Tanggal transaksi yang
-# dipilih pengguna saat ini digunakan untuk menentukan budget_year;
-# jika perlu disimpan terpisah, tambah kolom transaction_date.
+# Tanggal pengajuan tidak lagi diisi pengusul. request_date (timestamp
+# lengkap jam:menit:detik) dicatat otomatis oleh database saat submit
+# (NOW()), dan transaction_date diisi tanggal sistem hari ini (WIB),
+# yang juga dipakai untuk menentukan budget_year.
+
+
+def pengajuan_system_date():
+    from zoneinfo import ZoneInfo
+    return datetime.now(ZoneInfo("Asia/Jakarta")).date()
 
 
 class PengajuanValidationError(Exception):
@@ -3266,7 +3432,7 @@ def pengajuan_parse_amount(raw):
     return value
 
 
-def pengajuan_parse_input(payload, require_details=False):
+def pengajuan_parse_input(payload, require_details=False, default_pic=None):
     if not isinstance(payload, dict):
         raise PengajuanValidationError("Format data pengajuan tidak valid.")
     try:
@@ -3282,12 +3448,9 @@ def pengajuan_parse_input(payload, require_details=False):
     }
     if any(not value or len(value) > 100 for value in inputs.values()):
         raise PengajuanValidationError("Pilih kode Profit Center, Cost Center, dan GL Account yang valid.")
-    try:
-        transaction_date = date.fromisoformat(str(payload.get("tanggal", "")))
-    except (TypeError, ValueError):
-        raise PengajuanValidationError("Tanggal transaksi tidak valid.")
-    if not 2000 <= transaction_date.year <= 2100:
-        raise PengajuanValidationError("Tahun transaksi tidak valid.")
+    # Tanggal selalu mengikuti sistem; nilai "tanggal" dari payload
+    # (mis. dari form/Excel versi lama) diabaikan.
+    transaction_date = pengajuan_system_date()
     result = {
         "entity_id": entity_id,
         "transaction_date": transaction_date,
@@ -3295,10 +3458,11 @@ def pengajuan_parse_input(payload, require_details=False):
         **inputs,
     }
     if require_details:
-        pic = str(payload.get("pic") or "").strip()
+        # PIC tidak lagi diinput maupun disimpan (pengajuan langsung diteruskan
+        # ke GM biro). Kolom pic di database dibiarkan NULL untuk data baru;
+        # data lama tetap tersimpan tetapi tidak ditampilkan.
+        pic = None
         description = str(payload.get("keterangan") or "").strip()
-        if not pic or len(pic) > 150:
-            raise PengajuanValidationError("PIC wajib diisi, maksimal 150 karakter.")
         if not description or len(description) > 2000:
             raise PengajuanValidationError("Keterangan wajib diisi, maksimal 2000 karakter.")
         result.update(pic=pic, description=description)
@@ -3622,11 +3786,15 @@ def pengajuan_budget():
     if session.get("role") != "Pengusul":
         return redirect(url_for("dashboard"))
     try:
+        safe_biro = pengajuan_safe_biro(session["user_id"])
         return render_template(
             "pengajuan_budget_pengusul.html",
             username=session.get("username", ""),
             entity_options=get_pengusul_entity_options(session["user_id"]),
             csrf_token=pengajuan_csrf_token(),
+            excel_name_example=pengajuan_excel_filename_example(
+                safe_biro, pengajuan_next_excel_seq(session["user_id"], safe_biro)
+            ),
         )
     except psycopg2.Error:
         app.logger.exception("Gagal memuat Pengajuan Budget")
@@ -3738,7 +3906,8 @@ def pengajuan_periksa():
     conn = None
     try:
         data = pengajuan_parse_input(
-            request.get_json(silent=True) or {}, require_details=True
+            request.get_json(silent=True) or {}, require_details=True,
+            default_pic=session.get("username"),
         )
         conn = get_db_connection()
         with conn.cursor(cursor_factory=RealDictCursor) as cursor:
@@ -3795,7 +3964,8 @@ def pengajuan_submit():
         # ==========================================
         data = pengajuan_parse_input(
             payload,
-            require_details=True
+            require_details=True,
+            default_pic=session.get("username"),
         )
 
         conn = get_db_connection()
@@ -4051,26 +4221,162 @@ def pengajuan_submit():
 # IMPORT EXCEL PENGAJUAN BUDGET (BATCH)
 # =====================================================
 
+# Kolom Tanggal dan PIC tidak lagi ada di template: tanggal dicatat
+# otomatis oleh sistem, PIC tidak lagi disimpan.
 PENGAJUAN_EXCEL_COLUMNS = [
-    "Tanggal Transaksi", "Unit Entity", "PIC", "Profit Center",
+    "Unit Entity", "Profit Center",
     "Cost Center", "GL Account", "Nominal Pengajuan", "Keterangan"
 ]
 
+# Template lama (dengan kolom PIC, dan versi lebih lama lagi dengan
+# "Tanggal Transaksi") tetap diterima, tetapi isi kolom Tanggal dan PIC
+# diabaikan.
+_PENGAJUAN_EXCEL_COLUMNS_DENGAN_PIC = [
+    "Unit Entity", "PIC", "Profit Center",
+    "Cost Center", "GL Account", "Nominal Pengajuan", "Keterangan"
+]
+PENGAJUAN_EXCEL_ACCEPTED_HEADERS = (
+    PENGAJUAN_EXCEL_COLUMNS,
+    _PENGAJUAN_EXCEL_COLUMNS_DENGAN_PIC,
+    ["Tanggal Transaksi"] + _PENGAJUAN_EXCEL_COLUMNS_DENGAN_PIC,
+)
 
-def _pengajuan_excel_date(value):
-    if hasattr(value, "date"):
-        value = value.date()
-    if isinstance(value, date):
-        return value.isoformat()
-    if isinstance(value, str):
-        value = value.strip()
-        # Menerima format ISO dan tanggal Indonesia.
-        for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y"):
-            try:
-                return date.fromisoformat(value) .isoformat() if fmt == "%Y-%m-%d" else __import__("datetime").datetime.strptime(value, fmt).date().isoformat()
-            except ValueError:
-                pass
-    raise PengajuanValidationError("Tanggal harus berupa tanggal Excel atau format DD/MM/YYYY.")
+def pengajuan_safe_name(value):
+    """Nama aman untuk nama file: spasi jadi underscore, hanya huruf,
+    angka, tanda minus, dan underscore yang dipertahankan."""
+    import re
+    text = re.sub(r"\s+", "_", str(value or "").strip())
+    text = re.sub(r"[^A-Za-z0-9_-]", "", text)
+    return re.sub(r"_+", "_", text).strip("_")
+
+
+def pengajuan_safe_biro(user_id):
+    """Nama biro pengusul untuk format nama file TANGGAL_NAMABIRO.
+    Jika akun tidak memiliki biro, dipakai username."""
+    conn = get_db_connection()
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute("""
+                SELECT b.biro_name
+                FROM public.users AS u
+                LEFT JOIN public.biro AS b
+                    ON u.biro_id = b.biro_id
+                   AND u.entity_id = b.entity_id
+                WHERE u.user_id = %s
+            """, (user_id,))
+            row = cursor.fetchone()
+    finally:
+        conn.close()
+    biro = pengajuan_safe_name(row[0] if row else "")
+    return biro or pengajuan_safe_name(session.get("username")) or "Pengusul"
+
+
+def pengajuan_excel_filename_example(safe_biro, seq=1):
+    return f"{pengajuan_system_date():%Y%m%d}_{safe_biro}_{seq}.xlsx"
+
+
+def pengajuan_next_excel_seq(user_id, safe_biro):
+    """Nomor urut template berikutnya untuk hari ini: nomor terbesar
+    yang sudah pernah dikirim hari ini oleh akun ini + 1 (mulai dari 1).
+    Tidak perlu tabel baru: dihitung dari budget_request_batch."""
+    import re
+    prefix = f"{pengajuan_system_date():%Y%m%d}_"
+    pattern = re.compile(
+        rf"^{re.escape(prefix)}{re.escape(safe_biro)}_(\d+)\.xlsx$", re.IGNORECASE
+    )
+    conn = get_db_connection()
+    try:
+        with conn.cursor() as cursor:
+            cursor.execute("""
+                SELECT uploaded_filename
+                FROM public.budget_request_batch
+                WHERE user_id = %s
+                  AND uploaded_filename LIKE %s
+            """, (user_id, prefix + "%"))
+            names = [row[0] for row in cursor.fetchall()]
+    finally:
+        conn.close()
+    used = [int(m.group(1)) for m in (pattern.match(n or "") for n in names) if m]
+    return max(used, default=0) + 1
+
+
+def pengajuan_excel_basename(filename):
+    return str(filename or "").replace("\\", "/").rsplit("/", 1)[-1].strip()[:255]
+
+
+def pengajuan_validate_excel_filename(filename, safe_biro, next_seq=1):
+    """Nama file wajib persis TANGGAL_NAMABIRO_NOMOR.xlsx (sesuai template), dengan
+    tanggal YYYYMMDD yang valid dan tidak melebihi hari ini (WIB).
+    Mengembalikan basename yang sudah bersih."""
+    import re
+    error = (
+        "Nama file harus sesuai template: TANGGAL_NAMABIRO_NOMOR.xlsx (contoh: "
+        + pengajuan_excel_filename_example(safe_biro, next_seq)
+        + "). Unduh template terbaru."
+    )
+    name = pengajuan_excel_basename(filename)
+    match = re.match(r"^(\d{8})_(.+)_(\d+)\.xlsx$", name, re.IGNORECASE)
+    if not match:
+        raise PengajuanValidationError(error, 422)
+    try:
+        file_date = datetime.strptime(match.group(1), "%Y%m%d").date()
+    except ValueError:
+        raise PengajuanValidationError(error, 422)
+    if file_date > pengajuan_system_date():
+        raise PengajuanValidationError(
+            "Tanggal pada nama file tidak boleh melebihi hari ini. " + error, 422
+        )
+    # Nama harus persis TANGGAL_NAMABIRO_NOMOR.xlsx seperti nama template.
+    if match.group(2).casefold() != safe_biro.casefold() or int(match.group(3)) < 1:
+        raise PengajuanValidationError(error, 422)
+    return name
+
+
+def pengajuan_check_excel_upload_name(user_id, filename):
+    """Validasi format nama file + cegah double submit. Mengembalikan
+    basename yang sudah bersih."""
+    safe_biro = pengajuan_safe_biro(user_id)
+    next_seq = pengajuan_next_excel_seq(user_id, safe_biro)
+    name = pengajuan_validate_excel_filename(filename, safe_biro, next_seq)
+    pengajuan_check_duplicate_filename(user_id, name, next_seq)
+    return name
+
+
+def pengajuan_check_duplicate_filename(user_id, filename, next_seq=None):
+    """Tolak file yang namanya sama dengan batch yang pernah dikirim
+    oleh pengusul yang sama (mencegah double submit)."""
+    conn = get_db_connection()
+    try:
+        with conn.cursor(cursor_factory=RealDictCursor) as cursor:
+            cursor.execute("""
+                SELECT bb.batch_id, MIN(br.request_date) AS sent_at
+                FROM public.budget_request_batch bb
+                LEFT JOIN public.budget_request br ON br.batch_id = bb.batch_id
+                WHERE bb.user_id = %s
+                  AND LOWER(bb.uploaded_filename) = LOWER(%s)
+                GROUP BY bb.batch_id
+                ORDER BY bb.batch_id DESC
+                LIMIT 1
+            """, (user_id, filename))
+            row = cursor.fetchone()
+    finally:
+        conn.close()
+    if row is None:
+        return
+    sent_at = row.get("sent_at")
+    if sent_at is not None:
+        from zoneinfo import ZoneInfo
+        if getattr(sent_at, "tzinfo", None) is not None:
+            sent_at = sent_at.astimezone(ZoneInfo("Asia/Jakarta"))
+        waktu = f" pada {sent_at:%d/%m/%Y %H:%M}"
+    else:
+        waktu = ""
+    raise PengajuanValidationError(
+        f"File {filename} sudah pernah dikirim{waktu} "
+        f"(batch {format_batch_code(row['batch_id'])}). "
+        "Unduh template baru untuk pengajuan berikutnya"
+        + (f" (nomor berikutnya: _{next_seq})." if next_seq else "."), 409
+    )
 
 
 def _pengajuan_excel_entity_id(entity_value, entity_lookup):
@@ -4084,9 +4390,9 @@ def _pengajuan_excel_entity_id(entity_value, entity_lookup):
 
 def _pengajuan_bulk_row_payload(row, entity_lookup):
     return {
-        "tanggal": _pengajuan_excel_date(row.get("Tanggal Transaksi")),
         "entity_id": _pengajuan_excel_entity_id(row.get("Unit Entity"), entity_lookup),
-        "pic": str(row.get("PIC") or "").strip(),
+        # PIC tidak disimpan lagi; kolom PIC di file Excel lama diabaikan.
+        "pic": None,
         "profit_center": str(row.get("Profit Center") or "").strip(),
         "cost_center": str(row.get("Cost Center") or "").strip(),
         "gl_account": str(row.get("GL Account") or "").strip(),
@@ -4158,13 +4464,18 @@ def _pengajuan_insert_one(cursor, user_id, payload, batch_id=None):
 def pengajuan_template_excel():
     if not session.get("user_id") or session.get("role") != "Pengusul":
         return redirect(url_for("login"))
+    # Nama file: TANGGAL_NAMABIRO, mis. 20261218_Biro_Keuangan.xlsx
+    safe_biro = pengajuan_safe_biro(session["user_id"])
+    download_name = pengajuan_excel_filename_example(
+        safe_biro, pengajuan_next_excel_seq(session["user_id"], safe_biro)
+    )
     wb = Workbook()
     ws = wb.active
     ws.title = "Data Pengajuan"
     ws.append(PENGAJUAN_EXCEL_COLUMNS)
     ws.freeze_panes = "A2"
-    ws.auto_filter.ref = "A1:H2"
-    widths = [20, 28, 24, 20, 20, 20, 22, 48]
+    ws.auto_filter.ref = "A1:F2"
+    widths = [28, 20, 20, 20, 22, 48]
     from openpyxl.styles import Font, PatternFill, Alignment
     for idx, width in enumerate(widths, 1):
         ws.column_dimensions[get_column_letter(idx)].width = width
@@ -4237,11 +4548,11 @@ def pengajuan_template_excel():
         entity_validation.showErrorMessage = True
         entity_validation.showInputMessage = True
         ws.add_data_validation(entity_validation)
-        entity_validation.add("B2:B1048576")
+        entity_validation.add("A2:A1048576")
     else:
         # Jika pengusul tidak memiliki pilihan entity, jangan membuat
         # dropdown kosong yang memberi kesan data bisa dipilih.
-        ws["B2"].comment = Comment(
+        ws["A2"].comment = Comment(
             "Tidak ada Unit Entity yang tersedia untuk akun ini. Hubungi administrator.",
             "SILOG"
         )
@@ -4250,19 +4561,18 @@ def pengajuan_template_excel():
 
     # Contoh format pada baris input pertama; baris berikutnya tetap
     # mengikuti format tanggal/angka yang dibaca dari Excel saat import.
-    ws["A2"].number_format = "dd/mm/yyyy"
-    ws["G2"].number_format = '#,##0'
+    ws["E2"].number_format = '#,##0'
 
     info = wb.create_sheet("Petunjuk")
     instructions = [
         ["PETUNJUK PENGISIAN TEMPLATE PENGAJUAN BUDGET"],
         ["Isi satu baris untuk satu pengajuan. Mulai pengisian pada baris kedua di sheet Data Pengajuan."],
-        ["Tanggal Transaksi", "Gunakan tanggal Excel atau format DD/MM/YYYY."],
-        ["Unit Entity", "Pilih Unit Entity melalui dropdown pada kolom B di sheet Data Pengajuan. Pilihan mengikuti akses akun pengusul."],
-        ["PIC", "Nama penanggung jawab wajib diisi."],
+        ["Tanggal Pengajuan", "Tidak perlu diisi. Tanggal dan jam pengajuan dicatat otomatis oleh sistem saat dikirim."],
+        ["Unit Entity", "Pilih Unit Entity melalui dropdown pada kolom A di sheet Data Pengajuan. Pilihan mengikuti akses akun pengusul."],
         ["Profit Center / Cost Center / GL Account", "Isi kode master yang valid, sistem akan melakukan mapping ulang."],
         ["Nominal Pengajuan", "Isi angka Rupiah bulat positif tanpa mengetik Rp."],
         ["Keterangan", "Wajib diisi, maksimal 2.000 karakter."],
+        ["Nama file", f"Wajib sesuai template: TANGGAL_NAMABIRO_NOMOR.xlsx (contoh: {download_name}). Nomor bertambah otomatis setiap kali template diunduh setelah ada pengajuan terkirim. File dengan nama yang sama tidak bisa dikirim dua kali."],
         ["Batas upload", "Tidak ada batas jumlah baris. Ukuran file maksimal 20 MB."],
         ["Catatan", "Import tidak melewati validasi. Setiap baris diperiksa mapping dan ketersediaan budget sebelum dikirim."]
     ]
@@ -4276,7 +4586,11 @@ def pengajuan_template_excel():
     output = BytesIO()
     wb.save(output)
     output.seek(0)
-    return send_file(output, as_attachment=True, download_name="Template_Pengajuan_Budget_SILOG.xlsx", mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    return send_file(output, as_attachment=True, download_name=download_name, mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+
+
+import zipfile
+from openpyxl.utils.exceptions import InvalidFileException
 
 
 @app.route("/api/pengajuan/import/preview", methods=["POST"])
@@ -4287,6 +4601,13 @@ def pengajuan_import_preview():
     uploaded = request.files.get("file")
     if not uploaded or not uploaded.filename.lower().endswith(".xlsx"):
         return jsonify({"error": "Pilih file Excel berformat .xlsx"}), 400
+    try:
+        pengajuan_check_excel_upload_name(session["user_id"], uploaded.filename)
+    except PengajuanValidationError as exc:
+        return jsonify({"error": str(exc)}), exc.status_code
+    except psycopg2.Error:
+        app.logger.exception("Gagal memeriksa nama file import")
+        return jsonify({"error": "Gagal memeriksa nama file ke database."}), 500
     raw = uploaded.read(20 * 1024 * 1024 + 1)
     if len(raw) > 20 * 1024 * 1024:
         return jsonify({"error": "Ukuran file maksimal 20 MB"}), 413
@@ -4294,7 +4615,7 @@ def pengajuan_import_preview():
         wb = load_workbook(BytesIO(raw), read_only=True, data_only=True)
         ws = wb["Data Pengajuan"] if "Data Pengajuan" in wb.sheetnames else wb.active
         headers = [str(c.value or "").strip() for c in next(ws.iter_rows(min_row=1, max_row=1))]
-        if headers != PENGAJUAN_EXCEL_COLUMNS:
+        if headers not in PENGAJUAN_EXCEL_ACCEPTED_HEADERS:
             return jsonify({"error": "Header kolom tidak sesuai template SILOG. Unduh template terbaru."}), 422
         entity_options = get_pengusul_entity_options(session["user_id"])
         entity_lookup = {str(e["unit_entity"]).strip().casefold(): e["entity_id"] for e in entity_options}
@@ -4326,7 +4647,9 @@ def pengajuan_import_preview():
             return jsonify({"error": "File tidak berisi baris pengajuan"}), 422
         original_filename = str(uploaded.filename or "").replace("\\", "/").rsplit("/", 1)[-1][:255]
         return jsonify({"success": True, "filename": original_filename, "total": len(parsed), "ready": sum(1 for x in parsed if x["status"] == "Siap"), "failed": sum(1 for x in parsed if x["status"] != "Siap"), "rows": parsed})
-    except (ValueError, KeyError, OSError):
+    except (ValueError, KeyError, OSError, zipfile.BadZipFile, InvalidFileException, StopIteration):
+        # File bukan Excel asli (mis. file lain yang diberi akhiran .xlsx)
+        # atau sheet kosong tanpa header.
         return jsonify({"error": "File Excel tidak dapat dibaca. Pastikan menggunakan template SILOG."}), 422
 
 
@@ -4346,8 +4669,16 @@ def pengajuan_import_submit():
     if not isinstance(rows, list) or not rows:
         return jsonify({"error": "Data import tidak valid atau kosong"}), 400
 
-    # Nama file hanya metadata. Hilangkan path agar tidak menyimpan path lokal klien.
-    uploaded_filename = str(payload.get("filename") or "").replace("\\", "/").rsplit("/", 1)[-1][:255] or None
+    # Nama file wajib diawali tanggal dan belum pernah dikirim (cegah double submit).
+    try:
+        uploaded_filename = pengajuan_check_excel_upload_name(
+            session["user_id"], payload.get("filename")
+        )
+    except PengajuanValidationError as exc:
+        return jsonify({"success": False, "error": str(exc)}), exc.status_code
+    except psycopg2.Error:
+        app.logger.exception("Gagal memeriksa nama file import")
+        return jsonify({"success": False, "error": "Gagal memeriksa nama file ke database."}), 500
 
     results = []
     batch_id = None
@@ -4608,7 +4939,6 @@ def riwayat_pengajuan_pengusul():
                         br.request_id::text ILIKE %s
                         OR ('REQ-' || LPAD(br.request_id::text, GREATEST(6,LENGTH(br.request_id::text)), '0')) ILIKE %s
                         OR ('BXL-' || LPAD(br.batch_id::text, GREATEST(6,LENGTH(br.batch_id::text)), '0')) ILIKE %s
-                        OR br.pic ILIKE %s
                         OR br.request_description ILIKE %s
                     )
                     """
@@ -4617,7 +4947,7 @@ def riwayat_pengajuan_pengusul():
                 search = f"%{keyword}%"
 
                 params.extend([
-                    search, search, search, search, search
+                    search, search, search, search
                 ])
 
             # Apply the same local date used by the displayed submission timestamp.
@@ -5238,13 +5568,12 @@ def api_approval_requests():
     if keyword:
         where.append("""(
             CAST(br.request_id AS TEXT) ILIKE %s
-            OR COALESCE(br.pic, '') ILIKE %s
             OR COALESCE(br.request_description, '') ILIKE %s
             OR COALESCE(u.username, '') ILIKE %s
             OR COALESCE(ci.commitment_item_code, '') ILIKE %s
             OR COALESCE(ci.commitment_item_name, '') ILIKE %s
         )""")
-        params.extend([f"%{keyword}%"] * 6)
+        params.extend([f"%{keyword}%"] * 5)
 
     where_sql = " AND ".join(where)
     offset = (page - 1) * per_page
@@ -5859,7 +6188,6 @@ def _approval_history_filters():
         where.append("""(
             br.request_id::text ILIKE %s
             OR ('REQ-' || LPAD(br.request_id::text, GREATEST(6,LENGTH(br.request_id::text)), '0')) ILIKE %s
-            OR COALESCE(br.pic,'') ILIKE %s
             OR COALESCE(br.request_description,'') ILIKE %s
             OR COALESCE(u.username,'') ILIKE %s
             OR COALESCE(bb.batch_code,'') ILIKE %s
@@ -5871,7 +6199,7 @@ def _approval_history_filters():
             OR EXISTS (SELECT 1 FROM public.funds_center fc WHERE fc.funds_center_id=br.mapped_funds_center_id AND fc.funds_center_code::text ILIKE %s)
             OR EXISTS (SELECT 1 FROM public.commitment_item ci WHERE ci.commitment_item_id=br.mapped_commitment_item_id AND ci.commitment_item_code::text ILIKE %s)
         )""")
-        params.extend([f"%{keyword}%"]*13)
+        params.extend([f"%{keyword}%"]*12)
     return kind, status, keyword, where, params
 
 
@@ -7432,11 +7760,11 @@ def _budget_export_file(user_mode=False, request_id=None, batch_id=None):
 
         ws_u.append([None, "DATABASE"])
         ws_u.append([
-            "DATE", "PIC", "PROFIT CENTER", "COST CENTER",
+            "DATE", "PROFIT CENTER", "COST CENTER",
             "GL ACCOUNT", "AMOUNT", "KETERANGAN"
         ])
         ws_u.append([
-            "(TANGGAL)", "(NAMA)", "(PROFIT CENTER)", "(COST CENTER)",
+            "(TANGGAL)", "(PROFIT CENTER)", "(COST CENTER)",
             "(KODE GL)", "(NOMINAL)", "(KETERANGAN PENGAJUAN)"
         ])
 
@@ -7444,7 +7772,6 @@ def _budget_export_file(user_mode=False, request_id=None, batch_id=None):
         for r in requests_data:
             ws_u.append([
                 r["transaction_date"] or r["request_date"],
-                r["pic"] or r["username"],
                 r["input_profit_center"],
                 r["input_cost_center"],
                 r["input_gl_account"],
@@ -7606,7 +7933,7 @@ def _budget_export_file(user_mode=False, request_id=None, batch_id=None):
 
         for ws, header_row, widths in [
             (ws_a, 2, [16, 16, 20, 22, 24, 28, 20, 18]),
-            (ws_u, 2, [16, 22, 20, 22, 20, 20, 48]),
+            (ws_u, 2, [16, 20, 22, 20, 20, 48]),
             (ws_map, 1, [18, 14, 18, 22, 22])
         ]:
             ws.freeze_panes = f"A{header_row + 1}"
@@ -7628,7 +7955,7 @@ def _budget_export_file(user_mode=False, request_id=None, batch_id=None):
                         cell.number_format = "dd/mm/yyyy"
                     if (
                         (ws.title == "APPROVAL" and cell.column == 7)
-                        or (ws.title == "USER" and cell.column == 6)
+                        or (ws.title == "USER" and cell.column == 5)
                     ):
                         cell.number_format = '#,##0.00'
             ws.row_dimensions[header_row].height = 24
@@ -7823,19 +8150,19 @@ def export_approval_history_audit():
 
         render_sheet(ws_history, "LAPORAN RIWAYAT APPROVAL — SILOG", [
             "Request ID", "Tanggal Pengajuan (WIB)", "Tanggal Keputusan (WIB)",
-            "Jenis Pengajuan", "Kode Batch", "Nama File Excel", "Pengusul", "PIC",
+            "Jenis Pengajuan", "Kode Batch", "Nama File Excel", "Pengusul",
             "Unit Entity", "Biro", "Commitment Item", "Nama Commitment Item",
             "Budget ID", "Budget Scope", "Nominal Pengajuan (Rp)",
             "Nominal Disetujui (Rp)", "Keputusan", "Status", "Approver", "Instruksi / Catatan"
         ], [(
             f"REQ-{r['request_id']}", local_dt(r['request_date']), local_dt(r['decision_date']),
             "Excel" if r['batch_id'] is not None else "Satuan", r['batch_code'], r['uploaded_filename'],
-            r['requester_username'], r['pic'], r['unit_entity'], r['biro_name'],
+            r['requester_username'], r['unit_entity'], r['biro_name'],
             r['commitment_item_code'], r['commitment_item_name'], r['budget_id'], r['budget_scope'],
             r['request_amount'], (r['request_amount'] if r['request_status'] == 'Approved' else Decimal('0')), r['approval_decision'],
             r['request_status'], r['approval_username'], r['approval_instruction']
-        ) for r in rows], [16,23,24,17,27,30,20,22,25,23,20,31,14,15,23,23,26,15,20,44],
-        money_cols=(15,16), date_cols=(2,3))
+        ) for r in rows], [16,23,24,17,27,30,20,25,23,20,31,14,15,23,23,26,15,20,44],
+        money_cols=(14,15), date_cols=(2,3))
 
         render_sheet(ws_allocation, "DETAIL ALOKASI — SILOG", [
             "Request ID", "Allocation ID", "Jenis Alokasi", "Budget Donor ID", "Entity Donor",
@@ -8001,10 +8328,10 @@ def _build_approval_history_workbook(records, allocations, filter_caption='Semua
     ws_user = wb.active
     ws_user.title = 'USER'
     ws_approval = wb.create_sheet('APPROVAL')
-    user_headers = ['No.', 'Kode Pengajuan', 'Kode Batch', 'Tanggal', 'Pengusul', 'PIC',
+    user_headers = ['No.', 'Kode Pengajuan', 'Kode Batch', 'Tanggal', 'Pengusul',
                     'Unit Entity', 'Biro', 'Profit Center', 'Cost Center',
                     'CoA / GL Account', 'Nominal Pengajuan', 'Keterangan']
-    approval_headers = ['Kode Pengajuan', 'Kode Batch', 'Tanggal Aktivitas', 'PIC',
+    approval_headers = ['Kode Pengajuan', 'Kode Batch', 'Tanggal Aktivitas',
                         'Approver', 'Keputusan Approval', 'Aktivitas', 'Instruction',
                         'Unit Entity', 'Biro', 'Fund', 'Funds Center',
                         'Commitment Item', 'Nominal', 'Tanggal Keputusan', 'Catatan']
@@ -8019,7 +8346,7 @@ def _build_approval_history_workbook(records, allocations, filter_caption='Semua
         user_rows.append([
             i, req_code, batch_code,
             _history_export_date(rec.get('transaction_date')) or _history_export_date(rec.get('request_date')),
-            rec.get('requester_username'), rec.get('pic'), rec.get('unit_entity'),
+            rec.get('requester_username'), rec.get('unit_entity'),
             rec.get('biro_name'), rec.get('input_profit_center'), rec.get('input_cost_center'),
             rec.get('input_gl_account'), req_amount, rec.get('request_description')
         ])
@@ -8034,7 +8361,7 @@ def _build_approval_history_workbook(records, allocations, filter_caption='Semua
         def emit(activity, sign=None, amount=None, mapped=mapping, activity_date=decision_day,
                  unit=entity, bureau=biro, actor=rec.get('approval_username'), note=None):
             approval_rows.append([
-                req_code, batch_code, activity_date, rec.get('pic'),
+                req_code, batch_code, activity_date,
                 actor, decision_label,
                 activity, sign, unit, bureau, *mapped, amount, decision_time, note
             ])
@@ -8130,9 +8457,9 @@ def _build_approval_history_workbook(records, allocations, filter_caption='Semua
                 color = '263445'
                 bold = False
                 if ws.title == 'APPROVAL':
-                    if j in (8, money_col):
-                        color = '08783C' if values[7] == '+' else 'C8102E' if values[7] == '-' else color
-                    bold = values[6] == 'Total Pengajuan Disetujui' or j in (8, money_col)
+                    if j in (7, money_col):
+                        color = '08783C' if values[6] == '+' else 'C8102E' if values[6] == '-' else color
+                    bold = values[5] == 'Total Pengajuan Disetujui' or j in (7, money_col)
                 c.font = Font(name='Calibri', size=11, color=color, bold=bold)
                 c.border = Border(bottom=thin)
                 if r % 2 == 0:
@@ -8142,7 +8469,7 @@ def _build_approval_history_workbook(records, allocations, filter_caption='Semua
                 if j == money_col:
                     c.number_format = '#,##0.00' if value is not None and value != value.to_integral_value() else '#,##0'
                 elif j in date_cols:
-                    c.number_format = 'dd/mm/yyyy hh:mm:ss' if j == 15 else 'dd/mm/yyyy'
+                    c.number_format = 'dd/mm/yyyy hh:mm:ss' if (ws.title == 'APPROVAL' and j == 14) else 'dd/mm/yyyy'
                 elif j in code_cols:
                     c.number_format = '@'
             ws.row_dimensions[r].height = 42 if any(len(str(values[j-1] or '')) > widths[j-1] for j in wrap_cols) else 22
@@ -8157,18 +8484,18 @@ def _build_approval_history_workbook(records, allocations, filter_caption='Semua
         ws.print_title_rows = '1:4'
 
     render(ws_user, 'DATA PENGAJUAN USER — SILOG', user_headers, user_rows,
-           [7,18,18,15,34,25,28,34,19,19,20,24,65], 12, (4,),
+           [7,18,18,15,34,28,34,19,19,20,24,65], 11, (4,),
            'Satu baris per Request ID. Nominal Pengajuan adalah nilai input tersimpan.',
-           code_cols=(2,3,9,10,11), wrap_cols=(5,6,7,8,13))
+           code_cols=(2,3,8,9,10), wrap_cols=(5,6,7,12))
     render(ws_approval, 'DATA RIWAYAT APPROVAL — SILOG', approval_headers, approval_rows,
-           [18,18,16,25,25,30,34,14,28,34,17,19,22,24,25,75], 14, (3,15),
+           [18,18,16,25,30,34,14,28,34,17,19,22,24,25,75], 13, (3,14),
            'Untuk total disetujui, filter Aktivitas = Total Pengajuan Disetujui. Untuk pemenuhan, jumlahkan Available Budget Awal, Open Budget dan Realokasi Masuk per request; jangan jumlahkan semua baris. Nilai kosong = tidak tersedia.',
-           code_cols=(1,2,8,11,12,13), wrap_cols=(4,5,6,7,9,10,16))
-    ws_approval['N4'].comment = Comment(
+           code_cols=(1,2,7,10,11,12), wrap_cols=(4,5,6,8,9,15))
+    ws_approval['M4'].comment = Comment(
         'Nominal adalah nilai positif. Instruction menentukan arah (+/-). '
         'Baris total bukan tambahan budget; realokasi keluar dan masuk adalah satu pasangan.',
         'SILOG')
-    ws_approval['O4'].comment = Comment('Tanggal dan waktu keputusan tersimpan, mengikuti tampilan Riwayat Approval.', 'SILOG')
+    ws_approval['N4'].comment = Comment('Tanggal dan waktu keputusan tersimpan, mengikuti tampilan Riwayat Approval.', 'SILOG')
     return wb
 
 
@@ -8338,14 +8665,19 @@ def refresh_budget():
                 committed = True
                 updated = result["budget_updated"]
                 inserted = result["budget_inserted"]
-                targets = sum(v["targets"] for v in result["master_added"].values())
-                mappings = sum(v["mappings"] for v in result["master_added"].values())
+                master_added = {k:v for k,v in result["master_added"].items() if isinstance(v,dict)}
+                targets = sum(v["targets"] for v in master_added.values())
+                mappings = sum(v["mappings"] for v in master_added.values())
+                remapped = sum(v.get("updated",0) for v in master_added.values())
+                removed = sum(v.get("deleted",0) for v in master_added.values())
+                ci_names = result["master_added"].get("ci_names",0)
                 simpan_waktu_refresh(datetime.now(nrm_refresh.JAKARTA))
                 session["refresh_last"] = dict(year=year,cutoff=item["cutoff"].isoformat(),
                     at=datetime.now(nrm_refresh.JAKARTA).strftime("%d/%m/%Y %H:%M WIB"),
-                    updated=updated,inserted=inserted,targets=targets,mappings=mappings)
+                    updated=updated,inserted=inserted,targets=targets,mappings=mappings,
+                    remapped=remapped,removed=removed,ci_names=ci_names)
                 app.logger.info("Integrated refresh user=%s year=%s result=%s", owner[0],year,result)
-                flash(f"Refresh berhasil. {targets} master baru, {mappings} mapping baru, {updated} posisi diperbarui, {inserted} posisi ditambahkan. Data yang dikecualikan tetap tidak diproses.", "success")
+                flash(f"Refresh berhasil. {targets} master baru, {mappings} mapping baru, {remapped} mapping diubah, {removed} mapping dihapus, {ci_names} nama CI diisi, {updated} posisi diperbarui, {inserted} posisi ditambahkan. Data yang dikecualikan tetap tidak diproses.", "success")
                 return redirect(url_for("refresh_budget",year=year))
             else:
                 raise nrm_refresh.RefreshError("Aksi refresh tidak dikenal.")
@@ -8418,7 +8750,214 @@ def refresh_budget():
     return render_template("refresh_budget.html",username=session.get("username",""),tab=tab,
         years=years,year=year,summary=summary,preview=preview,preview_token=token,error=error,
         filename=filename,cutoff=cutoff_value,csrf=session["refresh_csrf"],
-        last=session.get("refresh_last"),today=datetime.now(nrm_refresh.JAKARTA).strftime("%Y-%m-%dT%H:%M"))
+        last=session.get("refresh_last"),today=datetime.now(nrm_refresh.JAKARTA).strftime("%Y-%m-%dT%H:%M"),
+        **(_snapshot_page_context(year) if tab == "snapshot" else {}),
+        **(_tren_page_context(year) if tab == "trend" else {}))
+
+
+def _tren_page_context(year, **extra):
+    """Data tab Refresh Data Tren: tahun dan status realisasi/RKAP aktif per bulan."""
+    now_year = datetime.now(nrm_refresh.JAKARTA).year
+    ctx = dict(tren_years=list(range(2026, now_year + 2)), tren_year=year, tren_status=None, tren_months=tren_pnl.MONTHS)
+    if ctx["tren_year"] not in ctx["tren_years"]:
+        ctx["tren_year"] = now_year if now_year in ctx["tren_years"] else ctx["tren_years"][-1]
+    conn = None
+    try:
+        conn = get_db_connection()
+        with conn.cursor() as cur:
+            ctx["tren_status"] = tren_pnl.current_status(cur, ctx["tren_year"])
+        conn.rollback()
+    except Exception:
+        app.logger.exception("Gagal membaca status tren PnL.")
+    finally:
+        if conn is not None:
+            conn.close()
+    ctx.update(extra)
+    return ctx
+
+
+@app.route("/refresh-budget/tren", methods=["POST"])
+def refresh_budget_tren():
+    """Upload Tren PnL bulanan: pembersihan otomatis, Preview, lalu Simpan ke tabel tren."""
+    guard = approval_page_guard()
+    if guard is not None:
+        return guard
+    if "refresh_csrf" not in session:
+        return redirect(url_for("refresh_budget", tab="trend"))
+    if request.content_length is not None and request.content_length > tren_pnl.MAX_UPLOAD + 1024*1024:
+        flash("File terlalu besar. Maksimum 40 MB.", "danger")
+        return redirect(url_for("refresh_budget", tab="trend"))
+    if not hmac.compare_digest(str(request.form.get("csrf","")), session["refresh_csrf"]):
+        return "Permintaan tidak valid.", 400
+    owner = (str(session["user_id"]), session["refresh_csrf"], "tren")
+    action = request.form.get("action")
+    preview, token, error, filename = None, None, None, ""
+    year = request.form.get("year", type=int)
+    upto = request.form.get("upto", type=int)
+    conn = None
+    committed = False
+    try:
+        if action == "preview":
+            _refresh_preview_store(owner, invalidate=True)
+            if year is None:
+                raise nrm_refresh.RefreshError("Pilih tahun.")
+            tren_pnl.normalize(year)
+            uploaded = request.files.get("file")
+            if not uploaded or not uploaded.filename.lower().endswith(".xlsx"):
+                raise nrm_refresh.RefreshError("Pilih file Tren PnL (.xlsx).")
+            filename = uploaded.filename.rsplit("/",1)[-1].rsplit(chr(92),1)[-1][:200]
+            blob = uploaded.stream.read(tren_pnl.MAX_UPLOAD+1)
+            conn = get_db_connection()
+            conn.set_session(isolation_level="REPEATABLE READ", readonly=True, autocommit=False)
+            # Bulan realisasi dideteksi otomatis: bulan yang realisasinya 0 semua dianggap belum ada.
+            preview = tren_pnl.prepare(conn, blob, year)
+            conn.rollback()
+            upto = preview["upto"]
+            if preview["ready"]:
+                token = _refresh_preview_store(owner, dict(blob=blob, year=year, upto=upto,
+                    fingerprint=preview["fingerprint"], filename=filename))
+        elif action == "confirm":
+            if request.form.get("ack") != "yes":
+                raise nrm_refresh.RefreshError("Centang konfirmasi sebelum menyimpan data tren.")
+            item = _refresh_preview_store(owner, token=request.form.get("preview_token"))
+            year, upto = item["year"], item["upto"]
+            conn = get_db_connection()
+            conn.set_session(isolation_level="READ COMMITTED", readonly=False, autocommit=False)
+            with conn:
+                result = tren_pnl.apply(conn, item["blob"], year, upto, item["fingerprint"],
+                                        user_id=session.get("user_id"), filename=item["filename"])
+            committed = True
+            app.logger.info("Tren PnL user=%s year=%s upto=%s result=%s", owner[0], year, upto, result)
+            flash(f"Data tren {year} tersimpan: RKAP setahun dan realisasi Januari s.d. {tren_pnl.MONTHS[upto-1]} ({result['rows']:,} baris).", "success")
+            return redirect(url_for("refresh_budget", tab="trend", year=year))
+        else:
+            raise nrm_refresh.RefreshError("Aksi tren tidak dikenal.")
+    except nrm_refresh.RefreshError as exc:
+        error = str(exc)
+    except psycopg2.errors.LockNotAvailable:
+        app.logger.exception("Tren PnL gagal memperoleh lock.")
+        error = "Database sedang digunakan transaksi lain. Coba lagi sebentar."
+    except Exception:
+        app.logger.exception("Tren PnL gagal.")
+        error = ("Data tren tersimpan, tetapi respons akhir gagal. Periksa rekap tren." if committed
+                 else "Proses tren gagal sebelum disimpan. Periksa log server.")
+    finally:
+        if conn is not None:
+            try:
+                if not committed and not conn.closed:
+                    conn.rollback()
+            finally:
+                conn.close()
+    return render_template("refresh_budget.html", username=session.get("username",""), tab="trend",
+        years=[], year=year, summary=None, preview=None, preview_token=None, error=error,
+        filename=filename, cutoff="", csrf=session["refresh_csrf"], last=session.get("refresh_last"),
+        today=datetime.now(nrm_refresh.JAKARTA).strftime("%Y-%m-%dT%H:%M"),
+        **_tren_page_context(year, tren_preview=preview, tren_token=token, tren_upto=upto))
+
+
+def _snapshot_page_context(year, **extra):
+    """Data tab Snapshot Bulanan: daftar tahun dan versi ACTIVE per bulan."""
+    ctx = dict(snap_years=[], snap_year=year, snap_list=None, snap_tables=False, snap_months=snapshot_bulanan.MONTHS)
+    conn = None
+    try:
+        conn = get_db_connection()
+        with conn.cursor() as cur:
+            cur.execute("SELECT DISTINCT budget_year FROM public.budget_master WHERE budget_year IS NOT NULL ORDER BY budget_year DESC")
+            now_year = datetime.now(nrm_refresh.JAKARTA).year
+            # Tahun 2026 s.d. tahun depan, ditambah tahun lain yang sudah ada datanya.
+            years = sorted({r[0] for r in cur.fetchall()} | set(range(2026, now_year + 2)))
+            if ctx["snap_year"] not in years:
+                ctx["snap_year"] = now_year if now_year in years else years[-1]
+            ctx["snap_years"] = years
+            ctx["snap_list"] = snapshot_bulanan.list_snapshots(cur, ctx["snap_year"])
+            ctx["snap_tables"] = ctx["snap_list"] is not None
+        conn.rollback()
+    except Exception:
+        app.logger.exception("Gagal membaca daftar snapshot bulanan.")
+    finally:
+        if conn is not None:
+            conn.close()
+    ctx.update(extra)
+    return ctx
+
+
+@app.route("/refresh-budget/snapshot", methods=["POST"])
+def refresh_budget_snapshot():
+    """Upload Snapshot Budget Bulanan: Preview lalu Publish ke tabel snapshot terpisah."""
+    guard = approval_page_guard()
+    if guard is not None:
+        return guard
+    if "refresh_csrf" not in session:
+        return redirect(url_for("refresh_budget", tab="snapshot"))
+    if request.content_length is not None and request.content_length > nrm_refresh.MAX_UPLOAD + 1024*1024:
+        flash("File terlalu besar. Maksimum 20 MB.", "danger")
+        return redirect(url_for("refresh_budget", tab="snapshot"))
+    if not hmac.compare_digest(str(request.form.get("csrf","")), session["refresh_csrf"]):
+        return "Permintaan tidak valid.", 400
+    owner = (str(session["user_id"]), session["refresh_csrf"], "snapshot")
+    action = request.form.get("action")
+    preview, token, error, filename, cutoff_value = None, None, None, "", ""
+    year = request.form.get("year", type=int)
+    month = request.form.get("month", type=int)
+    conn = None
+    committed = False
+    try:
+        if action == "preview":
+            _refresh_preview_store(owner, invalidate=True)
+            if year is None or month is None:
+                raise nrm_refresh.RefreshError("Pilih tahun dan bulan snapshot.")
+            cutoff_value = request.form.get("cutoff", "")
+            cutoff = snapshot_bulanan.normalize(year, month, cutoff_value)
+            uploaded = request.files.get("file")
+            if not uploaded or not uploaded.filename.lower().endswith(".xlsx"):
+                raise nrm_refresh.RefreshError("Pilih file .xlsx mentah SAP.")
+            filename = uploaded.filename.rsplit("/",1)[-1].rsplit(chr(92),1)[-1][:200]
+            blob = uploaded.stream.read(nrm_refresh.MAX_UPLOAD+1)
+            conn = get_db_connection()
+            conn.set_session(isolation_level="REPEATABLE READ", readonly=True, autocommit=False)
+            preview = snapshot_bulanan.prepare(conn, blob, year, month, cutoff)
+            conn.rollback()
+            if preview["ready"]:
+                token = _refresh_preview_store(owner, dict(blob=blob, year=year, month=month, cutoff=cutoff,
+                    fingerprint=preview["fingerprint"], filename=filename))
+        elif action == "confirm":
+            if request.form.get("ack") != "yes":
+                raise nrm_refresh.RefreshError("Centang konfirmasi sebelum menyimpan snapshot.")
+            item = _refresh_preview_store(owner, token=request.form.get("preview_token"))
+            year, month = item["year"], item["month"]
+            conn = get_db_connection()
+            conn.set_session(isolation_level="READ COMMITTED", readonly=False, autocommit=False)
+            with conn:
+                result = snapshot_bulanan.apply(conn, item["blob"], year, month, item["cutoff"], item["fingerprint"],
+                                                user_id=session.get("user_id"), filename=item["filename"])
+            committed = True
+            app.logger.info("Snapshot bulanan user=%s year=%s month=%s result=%s", owner[0], year, month, result)
+            flash(f"Snapshot {snapshot_bulanan.MONTHS[month-1]} {year} tersimpan (versi {result['version']}, {result['rows']:,} baris)."
+                  + (" Versi sebelumnya diarsipkan." if result["archived"] else ""), "success")
+            return redirect(url_for("refresh_budget", tab="snapshot", year=year))
+        else:
+            raise nrm_refresh.RefreshError("Aksi snapshot tidak dikenal.")
+    except nrm_refresh.RefreshError as exc:
+        error = str(exc)
+    except psycopg2.errors.LockNotAvailable:
+        app.logger.exception("Snapshot bulanan gagal memperoleh lock.")
+        error = "Database sedang digunakan transaksi lain. Coba lagi sebentar."
+    except Exception:
+        app.logger.exception("Snapshot bulanan gagal.")
+        error = ("Snapshot tersimpan, tetapi respons akhir gagal. Periksa daftar snapshot." if committed
+                 else "Proses snapshot gagal sebelum disimpan. Periksa log server.")
+    finally:
+        if conn is not None:
+            try:
+                if not committed and not conn.closed:
+                    conn.rollback()
+            finally:
+                conn.close()
+    return render_template("refresh_budget.html", username=session.get("username",""), tab="snapshot",
+        years=[], year=year, summary=None, preview=None, preview_token=None, error=error,
+        filename=filename, cutoff=cutoff_value, csrf=session["refresh_csrf"], last=session.get("refresh_last"),
+        today=datetime.now(nrm_refresh.JAKARTA).strftime("%Y-%m-%dT%H:%M"),
+        **_snapshot_page_context(year, snap_preview=preview, snap_token=token, snap_month=month))
 
 
 # ===== Cache opsi filter (tahun, entity, biro, FC, CI) =====
@@ -8449,4 +8988,4 @@ def _clear_options_cache_after_refresh(resp):
 
 # menjalankan aplikasi flask lokal
 if __name__ == "__main__":
-    app.run(debug=True, port=5001)
+    app.run(debug=True, port=5000)

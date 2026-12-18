@@ -250,6 +250,14 @@
             gap: 14px;
         }
 
+        .pengajuan-page .field-grid-four {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .pengajuan-page .field-span-2 {
+            grid-column: span 2;
+        }
+
         .pengajuan-page .field-group {
             min-width: 0;
             margin-bottom: 16px;
@@ -669,6 +677,10 @@
             .pengajuan-page .field-grid-three {
                 grid-template-columns: 1fr;
             }
+
+            .pengajuan-page .field-span-2 {
+                grid-column: auto;
+            }
         }
 
         @media (max-width: 650px) {
@@ -950,20 +962,8 @@
                             </div>
                         </div>
 
-                        <!-- BARIS 1 -->
-                        <div class="field-grid-three">
-
-                            <div class="field-group">
-                                <label for="tanggal" class="field-label">
-                                    Tanggal Transaksi
-                                    <span class="required">*</span>
-                                </label>
-                                <input type="date"
-                                       id="tanggal"
-                                       name="tanggal"
-                                       class="form-control"
-                                       required>
-                            </div>
+                        <!-- BARIS 1: Unit Entity, Profit Center, Cost Center, GL Account -->
+                        <div class="field-grid-three field-grid-four">
 
                             <div class="field-group">
                                 <label for="entity_id" class="field-label">
@@ -985,24 +985,6 @@
                                 </select>
                             </div>
 
-                            <div class="field-group">
-                                <label for="pic" class="field-label">
-                                    PIC
-                                    <span class="required">*</span>
-                                </label>
-
-                                <input type="text"
-                                       id="pic"
-                                       name="pic"
-                                       class="form-control"
-                                       maxlength="150"
-                                       placeholder="Nama penanggung jawab"
-                                       required>
-                            </div>
-                        </div>
-
-                        <!-- BARIS 2 -->
-                        <div class="field-grid-three">
 
                             <div class="field-group">
                                 <label for="profit_center" class="field-label">
@@ -1044,8 +1026,8 @@
                             </div>
                         </div>
 
-                        <!-- BARIS 3 -->
-                        <div class="field-grid-three">
+                        <!-- BARIS 2: Nominal, Kekurangan Anggaran, Keterangan -->
+                        <div class="field-grid-three field-grid-four">
 
                             <div class="field-group">
                                 <label for="requestAmount" class="field-label">
@@ -1092,7 +1074,7 @@
                                 </p>
                             </div>
 
-                            <div class="field-group">
+                            <div class="field-group field-span-2">
                                 <label for="keterangan" class="field-label">
                                     Keterangan
                                     <span class="required">*</span>
@@ -1161,6 +1143,7 @@
                         <div style="font-size:13px;font-weight:700;color:#465263;margin-top:7px">Pilih File Pengajuan (.XLSX)</div>
                         <input type="file" id="excelImportFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
                         <small style="display:block;color:#98a3b0;margin-top:8px">Tidak ada batas jumlah baris • Maksimal 20 MB</small>
+                        <small style="display:block;color:#98a3b0;margin-top:4px">Nama file wajib sesuai template. Nomor akhir file akan bertambah sesuai setiap template di unduh dan pengajuan terkirim. File dengan nama yang sama tidak dapat dikirim 2 kali.</small>
                     </div>
                     <div class="import-actions">
                         <button type="button" class="btn-outline-red" id="previewExcelBtn"><i class="bi bi-search"></i> Pemeriksaan Budget</button>
@@ -1404,17 +1387,6 @@ function showModalResult(type, title, message) {
         "bi bi-info-circle";
 }
 
-function localDateString() {
-    const date = new Date();
-
-    return [
-        date.getFullYear(),
-        String(date.getMonth() + 1).padStart(2, "0"),
-        String(date.getDate()).padStart(2, "0")
-    ].join("-");
-}
-
-document.getElementById("tanggal").value = localDateString();
 
 async function postJSON(url, payload) {
     const response = await fetch(url, {
@@ -1538,9 +1510,7 @@ if (typeof TomSelect !== "undefined") {
 
 function collectData() {
     return {
-        tanggal: document.getElementById("tanggal").value,
         entity_id: document.getElementById("entity_id").value,
-        pic: document.getElementById("pic").value.trim(),
         profit_center: profitSelect ? profitSelect.getValue() : "",
         cost_center: costSelect ? costSelect.getValue() : "",
         gl_account: glSelect ? glSelect.getValue() : "",
@@ -1556,7 +1526,6 @@ function hasValidAmount(value) {
 
 function validateForShortage(data) {
     return Boolean(
-        data.tanggal &&
         data.entity_id &&
         data.profit_center &&
         data.cost_center &&
@@ -1566,9 +1535,7 @@ function validateForShortage(data) {
 }
 
 function validateFullForm(data) {
-    if (!data.tanggal) return "Tanggal transaksi wajib diisi";
     if (!data.entity_id) return "Unit Entity wajib dipilih";
-    if (!data.pic) return "PIC wajib diisi";
     if (!data.profit_center) return "Pilih Profit Center dari data master";
     if (!data.cost_center) return "Pilih Cost Center dari data master";
     if (!data.gl_account) return "Pilih GL Account dari data master";
@@ -1579,10 +1546,6 @@ function validateFullForm(data) {
 
     if (!data.keterangan) {
         return "Keterangan pengajuan wajib diisi";
-    }
-
-    if (data.pic.length > 150) {
-        return "Nama PIC maksimal 150 karakter";
     }
 
     if (data.keterangan.length > 2000) {
@@ -1955,9 +1918,7 @@ submitBtn.addEventListener("click", async () => {
 ================================================= */
 
 [
-    "tanggal",
     "entity_id",
-    "pic",
     "requestAmount",
     "keterangan"
 ].forEach(id => {
@@ -2110,6 +2071,7 @@ previewExcelBtn.addEventListener("click", async () => {
         excelSummary.textContent = `Total ${result.total} baris • Siap dikirim ${result.ready} • Perlu diperbaiki ${result.failed}. Hanya baris berstatus Siap yang dapat dikirim.`;
         submitExcelBtn.disabled = result.ready === 0;
     } catch (error) {
+        setExcelSummaryTone("error");
         excelSummary.textContent = error.message;
         excelTableWrap.hidden = true;
     } finally {

@@ -1258,7 +1258,6 @@
                                     <th>Tanggal Pengajuan</th>
                                     <th>Tanggal Keputusan</th>
                                     <th>Unit Entity</th>
-                                    <th>PIC</th>
                                     <th>Nominal Pengajuan</th>
                                     <th>Status</th>
                                     <th>Aksi</th>
@@ -1282,7 +1281,6 @@
                                         {% else %}—{% endif %}
                                     </td>
                                     <td class="request-entity">{{ item.unit_entity or "—" }}</td>
-                                    <td>{{ item.pic or "—" }}</td>
                                     <td class="money-value">{{ format_rupiah(item.request_amount) }}</td>
                                     <td><span class="status-pill {{ (item.request_status or '')|lower }}">{{ item.request_status or "—" }}</span></td>
                                     <td><button type="button" class="btn-detail" data-bs-toggle="modal"
@@ -1455,13 +1453,6 @@
                     </div>
 
                     <div>
-                        <span class="detail-label">PIC</span>
-                        <strong class="detail-value">
-                            {{ item.pic or "—" }}
-                        </strong>
-                    </div>
-
-                    <div>
                         <span class="detail-label">Profit Center</span>
                         <strong class="detail-value">
                             {{ item.input_profit_center or "—" }}
@@ -1591,11 +1582,10 @@
                     <h4 class="detail-section-title history-subtitle">Data Pengajuan User</h4>
                     <div class="approval-table-wrap">
                         <table class="approval-detail-table">
-                            <thead><tr><th>Tanggal</th><th>PIC</th><th>Profit Center</th><th>Cost Center</th><th>CoA / GL Account</th><th>Nominal</th></tr></thead>
+                            <thead><tr><th>Tanggal</th><th>Profit Center</th><th>Cost Center</th><th>CoA / GL Account</th><th>Nominal</th></tr></thead>
                             <tbody><tr>
                                 {% set transaction_date = item.transaction_date or item.request_date_local %}
                                 <td>{{ transaction_date.strftime('%d/%m/%Y') if transaction_date else "—" }}</td>
-                                <td>{{ item.pic or "—" }}</td>
                                 <td>{{ item.input_profit_center or "—" }}</td>
                                 <td>{{ item.input_cost_center or "—" }}</td>
                                 <td>{{ item.input_gl_account or "—" }}</td>

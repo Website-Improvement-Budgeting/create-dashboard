@@ -1089,7 +1089,7 @@ body.ma-approval-page.ma-history-page .ma-content{height:auto!important;max-heig
       <label class="ma-search-wrap ma-history-search" for="searchInput">
         <i class="bi bi-search"></i>
         <input class="ma-search-input" id="searchInput" type="search"
-               placeholder="Cari Request ID, PIC, Pengusul, Commitment Item..." autocomplete="off">
+               placeholder="Cari Request ID, Pengusul, Commitment Item..." autocomplete="off">
       </label>
       <div class="ma-history-filterbar">
         <div class="ma-history-filtergroup">
@@ -1109,7 +1109,7 @@ body.ma-approval-page.ma-history-page .ma-content{height:auto!important;max-heig
     <div class="ma-table-wrap">
       <table class="ma-table">
         <colgroup><col style="width:15%"><col style="width:17%"><col style="width:20%"><col style="width:14%"><col style="width:11%"><col style="width:14%"><col style="width:9%"></colgroup>
-        <thead><tr><th scope="col">Request ID / Tanggal</th><th scope="col">Pengusul / PIC</th><th scope="col">Unit Entity / Biro</th><th scope="col">Total Nominal</th><th scope="col">Status Pengajuan</th><th scope="col">Keputusan Approval</th><th scope="col">Aksi</th></tr></thead>
+        <thead><tr><th scope="col">Request ID / Tanggal</th><th scope="col">Pengusul</th><th scope="col">Unit Entity / Biro</th><th scope="col">Total Nominal</th><th scope="col">Status Pengajuan</th><th scope="col">Keputusan Approval</th><th scope="col">Aksi</th></tr></thead>
         <tbody id="requestRows"><tr><td colspan="7" class="ma-loading"><i class="bi bi-arrow-repeat me-1"></i>Memuat pengajuan...</td></tr></tbody>
       </table>
     </div>
@@ -1125,7 +1125,7 @@ body.ma-approval-page.ma-history-page .ma-content{height:auto!important;max-heig
       <label class="ma-search-wrap ma-history-search" for="batchSearchInput">
         <i class="bi bi-search"></i>
         <input class="ma-search-input" id="batchSearchInput" type="search"
-               placeholder="Cari Kode Batch, Pengusul, PIC..." autocomplete="off">
+               placeholder="Cari Kode Batch, Pengusul..." autocomplete="off">
       </label>
       <div class="ma-history-filterbar">
         <div class="ma-history-filtergroup">
@@ -1145,7 +1145,7 @@ body.ma-approval-page.ma-history-page .ma-content{height:auto!important;max-heig
     <div class="ma-table-wrap">
       <table class="ma-table" style="min-width:900px">
         <colgroup><col style="width:16%"><col style="width:21%"><col style="width:15%"><col style="width:15%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:9%"></colgroup>
-        <thead><tr><th scope="col">Kode Batch / Tanggal</th><th scope="col">Pengusul / PIC</th><th scope="col">Nominal Pengajuan</th><th scope="col">Nominal Disetujui</th><th scope="col">Disetujui</th><th scope="col">Tertunda</th><th scope="col">Ditolak</th><th scope="col">Aksi</th></tr></thead>
+        <thead><tr><th scope="col">Kode Batch / Tanggal</th><th scope="col">Pengusul</th><th scope="col">Nominal Pengajuan</th><th scope="col">Nominal Disetujui</th><th scope="col">Disetujui</th><th scope="col">Tertunda</th><th scope="col">Ditolak</th><th scope="col">Aksi</th></tr></thead>
         <tbody id="batchRows"><tr><td colspan="8" class="ma-loading">Memuat batch...</td></tr></tbody>
       </table>
     </div>
@@ -1175,7 +1175,7 @@ body.ma-approval-page.ma-history-page .ma-content{height:auto!important;max-heig
     <div class="ma-table-wrap">
       <table class="ma-table">
         <colgroup><col style="width:15%"><col style="width:17%"><col style="width:20%"><col style="width:14%"><col style="width:11%"><col style="width:14%"><col style="width:9%"></colgroup>
-        <thead><tr><th scope="col">Request ID / Tanggal</th><th scope="col">Pengusul / PIC</th><th scope="col">Unit Entity / Biro</th><th scope="col">Total Nominal</th><th scope="col">Status Pengajuan</th><th scope="col">Keputusan / Rekomendasi</th><th scope="col">Aksi</th></tr></thead>
+        <thead><tr><th scope="col">Request ID / Tanggal</th><th scope="col">Pengusul</th><th scope="col">Unit Entity / Biro</th><th scope="col">Total Nominal</th><th scope="col">Status Pengajuan</th><th scope="col">Keputusan / Rekomendasi</th><th scope="col">Aksi</th></tr></thead>
         <tbody id="batchDetailRows"><tr><td colspan="7" class="ma-loading">Memuat pengajuan...</td></tr></tbody>
       </table>
     </div>
@@ -1189,7 +1189,7 @@ body.ma-approval-page.ma-history-page .ma-content{height:auto!important;max-heig
     </div></div>
     <p class="ma-preview-warning" id="historyWarning" hidden></p>
     <div class="ma-filters ma-preview-toolbar">
-      <label class="ma-search-wrap ma-history-search" for="historySearch"><i class="bi bi-search"></i><input class="ma-search-input" id="historySearch" type="search" maxlength="150" placeholder="Cari berdasarkan Request ID atau PIC..."></label>
+      <label class="ma-search-wrap ma-history-search" for="historySearch"><i class="bi bi-search"></i><input class="ma-search-input" id="historySearch" type="search" maxlength="150" placeholder="Cari berdasarkan Request ID atau Pengusul..."></label>
       <details class="ma-preview-filter" id="historyFilterPopup">
         <summary><i class="bi bi-funnel"></i> Filter <span id="historyFilterCount"></span> <i class="bi bi-chevron-down"></i></summary>
         <div class="ma-preview-filter-popup">
@@ -1297,7 +1297,7 @@ function renderBatchListPage(){
   // Filter dilakukan pada daftar batch yang diberikan API; tidak membuang
   // data Approved/Rejected dari hasil API dan tidak mengubah status transaksi.
   const filtered = batchItemsCache.filter(x => {
-    const searchText = [x.batch_code, x.batch_id, x.uploaded_filename, x.batch_date, x.requester_username, x.pic]
+    const searchText = [x.batch_code, x.batch_id, x.uploaded_filename, x.batch_date, x.requester_username]
       .filter(v => v !== null && v !== undefined).join(' ').toLocaleLowerCase('id-ID');
     if(query && !searchText.includes(query)) return false;
     const pending = Number(x.pending || 0);
@@ -1334,7 +1334,7 @@ function renderBatchListPage(){
   }else{
     body.innerHTML = visible.map(x => `<tr>
       <td><div class="ma-id">${esc(x.batch_code || `BATCH-${x.batch_id}`)}</div><div class="ma-muted">${esc(historyDate(x.batch_date))}</div></td>
-      <td class="ma-batch-requester"><strong>${esc(x.requester_username || '—')}</strong><div class="ma-muted">${esc(x.pic || '—')}</div></td>
+      <td class="ma-batch-requester"><strong>${esc(x.requester_username || '—')}</strong></td>
       <td class="ma-money">${money(x.total_amount)}</td>
       <td class="ma-money ma-batch-approved-amount${batchApprovedAmountComplete(x) ? ' is-complete' : ''}" style="color:${batchApprovedAmountComplete(x) ? '#16805d' : '#ed1c24'} !important;">${money(x.approved_amount)}</td>
       <td><span class="ma-pill ${batchCountClass('approved',x.approved,x.total_requests)}">${Number(x.approved || 0)}</span></td>
@@ -1460,7 +1460,7 @@ function renderBatchDetailRows(){
   }
   body.innerHTML=rows.slice(start,start+size).map(x=>`<tr>
     <td><div class="ma-id">REQ-${String(x.request_id).padStart(6,'0')}</div><div class="ma-muted">${esc(historyDate(x.request_date))}</div></td>
-    <td><strong>${esc(x.requester_username)}</strong><div class="ma-muted">${esc(x.pic)}</div></td>
+    <td><strong>${esc(x.requester_username)}</strong></td>
     <td>${esc(x.unit_entity)}<div class="ma-muted">${esc(x.biro_name)}</div></td>
     <td class="ma-money">${money(x.request_amount)}</td>
     <td><span class="ma-pill ${statusClass(x.request_status)}">${esc(x.request_status)}</span></td>
@@ -1609,7 +1609,7 @@ function renderSingleRequestsPage(){
  if(!items.length){body.innerHTML='<tr><td colspan="7" class="ma-empty"><i class="bi bi-inbox fs-2 d-block mb-3"></i>Belum ditemukan pengajuan sesuai pencarian atau filter yang dipilih</td></tr>';}
  else body.innerHTML=items.map(x=>`<tr>
  <td><div class="ma-id">REQ-${esc(String(x.request_id).padStart(6,'0'))}</div><div class="ma-muted">${esc(historyDate(x.request_date))}</div></td>
- <td><strong>${esc(x.requester_username)}</strong><div class="ma-muted">${esc(x.pic)}</div></td>
+ <td><strong>${esc(x.requester_username)}</strong></td>
  <td>${esc(x.unit_entity)}<div class="ma-muted">${esc(x.biro_name)}</div></td>
  <td class="ma-money">${esc(money(x.request_amount))}</td>
  <td><span class="ma-pill ${statusClass(x.request_status)}">${esc(x.request_status)}</span></td>
@@ -1766,7 +1766,6 @@ function renderApprovalDecisionHistory(data) {
   const headers = ['Tanggal','Aktivitas','Instruction','Fund','Funds Center','Commitment Item','Nominal'];
   const requestRow = [
    esc(historyDate(request.transaction_date || request.request_date)),
-   esc(historyText(request.pic)),
    esc(historyText(request.input_profit_center)),
    esc(historyText(request.input_cost_center)),
    esc(historyText(request.input_gl_account)),
@@ -1800,7 +1799,7 @@ function renderApprovalDecisionHistory(data) {
    }
   }
   detail = `<h4 class="ma-history-subtitle">Data Pengajuan User</h4>
-   ${historyTable(['Tanggal','PIC','Profit Center','Cost Center','CoA / GL Account','Nominal'],[requestRow])}
+   ${historyTable(['Tanggal','Profit Center','Cost Center','CoA / GL Account','Nominal'],[requestRow])}
    <h4 class="ma-history-subtitle">Rincian Budget Approval</h4>
    ${historyTable(headers,mappedRows,'ma-history-mapping-table')}
    <div class="ma-history-explanation">${esc(fundingNote)}</div>`;
@@ -1864,7 +1863,7 @@ async function openDetail(id){
  activeApprovalRequestId=id; activeApprovalRequest=x;
  document.getElementById('detailBody').innerHTML=`
  <div class="ma-detail-section"><h3><i class="bi bi-person"></i>Informasi Pengajuan</h3><div class="ma-detail-grid">
- ${field('Tanggal Pengajuan',x.request_date?.slice(0,19).replace('T',' '))}${field('Pengusul',x.requester_username)}${field('PIC',x.pic)}
+ ${field('Tanggal Pengajuan',x.request_date?.slice(0,19).replace('T',' '))}${field('Pengusul',x.requester_username)}
  ${field('Unit Entity',x.unit_entity)}${field('Biro',x.biro_name)}${field('Request Status',x.request_status)}
  ${field('Request Amount',money(x.request_amount))}${field('Budget Status',x.budget_status)}${field('Budget Scope',x.budget_scope)}
  <div class="ma-detail-item" style="grid-column:1/-1">${field('Keterangan',x.request_description)}</div></div></div>
@@ -2332,7 +2331,7 @@ let historyPage = 1, historyPerPage = 5, historyView = 'user', historyLoadId = 0
 let historyItems = [], historyBiros = [];
 let historyApplied = {kind:'ALL',status:'ALL',decision:'ALL',entity:'',biro:'',from:'',to:'',q:''};
 const historyControls = {kind:'historyKind',status:'historyStatus',decision:'historyDecision',entity:'historyEntity',biro:'historyBiro',from:'historyFrom',to:'historyTo',q:'historySearch'};
-const previewHeaders = ['Tanggal','PIC','Aktivitas','Instruction','Fund','Funds Center','Commitment Item','Nominal'];
+const previewHeaders = ['Tanggal','Aktivitas','Instruction','Fund','Funds Center','Commitment Item','Nominal'];
 const historyReqId = x => 'REQ-'+String(x.request_id).padStart(6,'0');
 function historyPreviewTable(headers, rows){
  return `<div class="ma-approval-history-wrap"><table class="ma-preview-table ${headers.length===8?'eight':''}">
@@ -2340,14 +2339,12 @@ function historyPreviewTable(headers, rows){
  <tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 function historyPreviewMappedRow(x,date,activity,sign,mapping,amount){
- const row=historyMappedRow(date,activity,sign,mapping,amount);
- row.splice(1,0,esc(historyText(x.pic)));
- return row;
+ return historyMappedRow(date,activity,sign,mapping,amount);
 }
 function historyPreviewUser(x){
- const row=[historyDate(x.transaction_date||x.request_date),historyText(x.pic),
+ const row=[historyDate(x.transaction_date||x.request_date),
    historyText(x.input_profit_center),historyText(x.input_cost_center),historyText(x.input_gl_account),money(x.request_amount)].map(esc);
- return historyPreviewTable(['Tanggal','PIC','Profit Center','Cost Center','CoA / GL Account','Nominal'],[row])+
+ return historyPreviewTable(['Tanggal','Profit Center','Cost Center','CoA / GL Account','Nominal'],[row])+
    `<p class="ma-preview-note"><strong>Keterangan:</strong> ${esc(historyText(x.request_description))}</p>`;
 }
 function historyPreviewApproval(x){
@@ -2413,7 +2410,7 @@ function historyIndexStatus(items){
 function historyIndexTable(rows, nested=false){
  const approval=historyView==='approval';
  const widths=[4,15,20,20,12,13,10,6];
- const headers=['No.','Kode Pengajuan / Tanggal','Pengusul / PIC','Unit Entity / Biro','Nominal Pengajuan',...(approval?['Nominal Disetujui']:[]),'Status','Rincian'];
+ const headers=['No.','Kode Pengajuan / Tanggal','Pengusul','Unit Entity / Biro','Nominal Pengajuan',...(approval?['Nominal Disetujui']:[]),'Status','Rincian'];
  return `<div class="ma-history-index-wrap"><table class="ma-history-index${nested?' is-nested':''}"><colgroup>${widths.map(w=>`<col style="width:${w}%">`).join('')}</colgroup>
  <thead><tr>${headers.map(h=>`<th scope="col"${!approval&&h==='Nominal Pengajuan'?' colspan="2"':''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
@@ -2435,7 +2432,7 @@ function historyIndexRow(items,number,id,key,expanded,detail,isBatch=false,isChi
  return `<tr class="ma-history-index-row${open?' is-open':''}">
     <td class="ma-history-center ma-history-number">${number}</td>
     <td>${pair(esc(code),esc(type))}<span class="ma-history-date" title="Tanggal pengajuan">${esc(historyIndexDate(items))}</span></td>
-    <td>${pair(values('requester_username'),values('pic'))}</td>
+    <td><span class="ma-history-main">${values('requester_username')}</span></td>
     <td><span>${values('unit_entity')}</span><span class="ma-history-secondary">${values('biro_name')}</span></td>
     <td class="ma-history-center ma-history-amount"${approval?'':' colspan="2"'}>${esc(money(total))}</td>
     ${approval?`<td class="ma-history-center ma-history-amount ${approved!==null&&total!==null&&approved===total?'is-match':'is-incomplete'}">${esc(money(approved))}</td>`:''}

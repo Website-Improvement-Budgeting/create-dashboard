@@ -224,7 +224,124 @@ body.tren-page{background:#f3f4f6;color:#252525}.tren-page .topbar.ma-topbar{hei
 {% macro rp(n) %}Rp {{ '{:,.2f}'.format(n).replace(',','_').replace('.',',').replace('_','.') }}{% endmacro %}
 {% macro compact_rp(n) -%}{% if n|abs >= 1000000000000 %}Rp{{ "%.2f"|format(n/1000000000000)|replace(".",",") }} T{% elif n|abs >= 1000000000 %}Rp{{ "%.2f"|format(n/1000000000)|replace(".",",") }} M{% elif n|abs >= 1000000 %}Rp{{ "%.2f"|format(n/1000000)|replace(".",",") }} Jt{% elif n|abs >= 1000 %}Rp{{ "%.2f"|format(n/1000)|replace(".",",") }} Rb{% else %}{{ rp(n) }}{% endif %}{%- endmacro %}
 {% set labels = [('current_budget','Current Budget'),('consumable_budget','Consumable Budget'),('consumed_budget','Consumed Budget'),('available_amount','Available Budget')] %}
-{% if tab != 'daily' %}
+{% if tab == 'snapshot' %}
+{% set sp = snap_preview %}
+{% set rb_step = 3 if (sp and sp.ready and snap_token) else (2 if sp else 1) %}
+<ol class="rb-stepper" aria-label="Tahapan snapshot">
+{% for n,label,icon in [(1,'Upload File','cloud-arrow-up'),(2,'Validasi & Preview','clipboard-check'),(3,'Simpan Snapshot','database-check')] %}
+<li class="{{ 'is-done' if rb_step>n else ('is-active' if rb_step==n else '') }}"{% if rb_step==n %} aria-current="step"{% endif %}><span class="rb-step-icon"><i class="bi bi-{{ 'check-lg' if rb_step>n else icon }}" aria-hidden="true"></i></span><span class="rb-step-label">{{ label }}</span></li>
+{% endfor %}
+</ol>
+<div class="refresh-card">
+<h2>Upload Snapshot Akhir Bulan</h2>
+<p class="muted">Format file sama dengan Refresh Budget Harian. Budget harian tidak berubah. Upload ulang bulan yang sama menjadi versi baru, sehingga versi lama diarsipkan.</p>
+<form method="POST" enctype="multipart/form-data" action="{{ url_for('refresh_budget_snapshot') }}">
+<input type="hidden" name="action" value="preview"><input type="hidden" name="csrf" value="{{ csrf }}">
+<div class="row g-3">
+<div class="col-md-2"><label class="form-label" for="snapYear">Tahun</label><select id="snapYear" name="year" class="form-select" required>{% for y in snap_years %}<option value="{{ y }}" {% if y==(year or snap_year) %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></div>
+<div class="col-md-2"><label class="form-label" for="snapMonth">Bulan</label><select id="snapMonth" name="month" class="form-select" required>{% for m in range(1,13) %}<option value="{{ m }}" {% if m==snap_month %}selected{% endif %}>{{ snap_months[m-1] }}</option>{% endfor %}</select></div>
+<div class="col-md-2"><label class="form-label" for="snapCutoff">Tanggal Posisi Data</label><input type="date" id="snapCutoff" name="cutoff" value="{{ (cutoff or '')[:10] }}" max="{{ today[:10] }}" required class="form-control"><div class="form-text">Idealnya akhir bulan</div></div>
+<div class="col-md-4"><label class="form-label" for="snapFile">File SAP (.xlsx)</label><input class="form-control rb-file-input" type="file" id="snapFile" name="file" accept=".xlsx" required><div class="form-text">Maks. 20 MB</div></div>
+<div class="col-md-2 rb-submit-col"><label class="form-label invisible" aria-hidden="true">Proses</label><button type="submit" class="btn btn-danger w-100" {% if not snap_years %}disabled{% endif %}><i class="bi bi-search"></i> Proses &amp; Preview</button></div>
+</div>
+</form>
+</div>
+<div class="refresh-card">
+<div class="summary-head">
+<div><h2>Rekap Snapshot Budget Bulanan</h2></div>
+<form method="GET" action="{{ url_for('refresh_budget') }}" class="summary-year">
+<input type="hidden" name="tab" value="snapshot"><label for="snapYearFilter">Tahun</label>
+<select id="snapYearFilter" name="year" class="form-select form-select-sm" onchange="this.form.submit()">
+{% for y in snap_years %}<option value="{{ y }}" {% if y==snap_year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select>
+<noscript><button class="btn btn-sm btn-outline-secondary">Tampilkan</button></noscript></form>
+</div>
+{% if not snap_tables %}<div class="alert alert-warning mt-2 mb-0">Tabel snapshot belum tersedia di database.</div>
+{% else %}
+{% set by_month = {} %}{% for x in snap_list %}{% set _ = by_month.update({x.month: x}) %}{% endfor %}
+<div class="snap-grid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:8px">
+{% for m in range(1,13) %}{% set x = by_month.get(m) %}<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border:1px solid #e6e9ef;border-radius:9px;background:#fff;font-size:12px"><div><strong style="font-weight:700">{{ snap_months[m-1] }}</strong><div class="text-secondary" style="font-size:11px">{{ x.position_date.strftime('%d/%m/%Y') if x else '—' }}</div></div>{% if x %}<span class="rb-pill ready">Tersimpan</span>{% else %}<span class="rb-pill">Belum Ada</span>{% endif %}</div>{% endfor %}
+</div>
+<style>@media(max-width:650px){.snap-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(6,auto)!important}}</style>
+{% endif %}
+</div>
+{% if sp %}
+<div class="refresh-card">
+<div class="summary-head"><h2>Hasil Validasi &amp; Preview</h2><span class="rb-pill {{ 'block' if sp.blocking_count else ('ready' if sp.ready else '') }}">{{ 'Wajib diperbaiki' if sp.blocking_count else ('Siap disimpan' if sp.ready else 'Tidak ada data') }}</span></div>
+<p class="muted">{{ filename }} • {{ sp.month_name }} {{ sp.year }} • Tanggal Posisi {{ sp.cutoff[:10] }}{% if sp.active %} • Sudah ada versi {{ sp.active.version }} untuk bulan ini (akan diarsipkan){% endif %}</p>
+<div class="rb-preview-grid rb-main-metrics">
+{% for key,label,desc,icon in [('rows','Baris Snapshot','Rincian CI yang disimpan','list-check'),('mapped','Cocok Master','Entity/Biro/FC/CI terdaftar','link-45deg'),('unmapped','Kode Belum Terdaftar','Tetap disimpan dengan kode asli','exclamation-circle'),('negative','Nominal Negatif','Tetap disimpan apa adanya','dash-circle')] %}
+<div class="rb-kpi"><i class="bi bi-{{ icon }}" aria-hidden="true"></i><strong>{{ '{:,}'.format(sp.counts.get(key,0)).replace(',','.') }}</strong><span class="rb-kpi-label">{{ label }}</span><small>{{ desc }}</small></div>
+{% endfor %}
+</div>
+<div class="table-responsive"><table class="rb-finding-table"><thead><tr><th>Entity</th><th>Baris</th>{% for k,label in labels %}<th>{{ label }}</th>{% endfor %}</tr></thead><tbody>
+{% for e,d in sp.per_entity.items() %}<tr><td>{{ e }}</td><td>{{ d.rows }}</td>{% for k,label in labels %}<td>{{ rp(d[k]) }}</td>{% endfor %}</tr>{% endfor %}
+<tr><td><strong>Total</strong></td><td><strong>{{ sp.counts.rows }}</strong></td>{% for k,label in labels %}<td><strong>{{ rp(sp.totals[k]) }}</strong></td>{% endfor %}</tr>
+</tbody></table></div>
+{% for g in sp.groups %}<details class="rb-finding"><summary><span class="rb-finding-name">{{ g.title }}</span><span class="rb-pill {{ g.severity }}">{{ g.count }} temuan</span><i class="bi bi-chevron-down rb-arrow"></i></summary><div class="rb-finding-body refresh-scroll"><table class="rb-finding-table"><thead><tr><th>Entity</th><th>Baris</th><th>Biro</th><th>FC</th><th>CI</th><th>Keterangan</th></tr></thead><tbody>{% for item in g.details %}<tr><td>{{ item.entity or '—' }}</td><td>{{ item.line or '—' }}</td><td>{{ item.biro or '—' }}</td><td>{{ item.fc or '—' }}</td><td>{{ item.ci or '—' }}</td><td>{{ item.message }}</td></tr>{% endfor %}</tbody></table>{% if g.truncated %}<p class="muted">Menampilkan 50 temuan pertama</p>{% endif %}</div></details>{% endfor %}
+{% if sp.notes %}<div class="rb-note"><div><strong>Catatan pemeriksaan</strong><ul>{% for note in sp.notes[:50] %}<li>{{ note }}</li>{% endfor %}</ul></div></div>{% endif %}
+</div>
+<div class="refresh-card"><h2>Simpan Snapshot</h2><p class="muted">Snapshot disimpan ke tabel terpisah. Budget harian tidak berubah.</p>
+{% if sp.ready and snap_token %}<form method="POST" action="{{ url_for('refresh_budget_snapshot') }}"><input type="hidden" name="action" value="confirm"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="preview_token" value="{{ snap_token }}"><div class="form-check my-2"><input id="snapAck" class="form-check-input" type="checkbox" name="ack" value="yes" required><label for="snapAck" class="form-check-label">Saya memastikan file ini adalah posisi SAP akhir bulan {{ sp.month_name }} {{ sp.year }}</label></div><div class="rb-confirm-actions"><button type="submit" class="btn btn-danger"><i class="bi bi-database-check"></i> Simpan Snapshot</button></div><p class="muted">Preview berlaku 15 menit.</p></form>{% else %}<div class="rb-confirm-actions"><button type="button" class="btn btn-secondary" disabled>Simpan Snapshot</button></div>{% endif %}
+</div>
+{% endif %}
+{% elif tab == 'trend' %}
+{% set tp = tren_preview %}
+{% set ts = tren_status %}
+{% set rb_step = 3 if (tp and tp.ready and tren_token) else (2 if tp else 1) %}
+<ol class="rb-stepper" aria-label="Tahapan tren">
+{% for n,label,icon in [(1,'Upload File','cloud-arrow-up'),(2,'Validasi & Preview','clipboard-check'),(3,'Simpan Data Tren','database-check')] %}
+<li class="{{ 'is-done' if rb_step>n else ('is-active' if rb_step==n else '') }}"{% if rb_step==n %} aria-current="step"{% endif %}><span class="rb-step-icon"><i class="bi bi-{{ 'check-lg' if rb_step>n else icon }}" aria-hidden="true"></i></span><span class="rb-step-label">{{ label }}</span></li>
+{% endfor %}
+</ol>
+<div class="refresh-card">
+<h2>Upload Tren PnL Bulanan</h2>
+<p class="muted">Upload file Tren PnL</p>
+<form method="POST" enctype="multipart/form-data" action="{{ url_for('refresh_budget_tren') }}">
+<input type="hidden" name="action" value="preview"><input type="hidden" name="csrf" value="{{ csrf }}">
+<div class="row g-3">
+<div class="col-md-2"><label class="form-label" for="trenYear">Tahun</label><select id="trenYear" name="year" class="form-select" required>{% for y in tren_years %}<option value="{{ y }}" {% if y==(year or tren_year) %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></div>
+<div class="col-md-8"><label class="form-label" for="trenFile">File Tren PnL (.xlsx)</label><input class="form-control rb-file-input" type="file" id="trenFile" name="file" accept=".xlsx" required><div class="form-text">Maks. 40 MB</div></div>
+<div class="col-md-2 rb-submit-col"><label class="form-label invisible" aria-hidden="true">Proses</label><button type="submit" class="btn btn-danger w-100"><i class="bi bi-search"></i> Proses &amp; Preview</button></div>
+</div>
+</form>
+</div>
+<div class="refresh-card">
+<div class="summary-head">
+<div><h2>Rekap Data Tren PnL</h2>{% if ts %}<p class="muted mb-0">RKAP {{ tren_year }}: {% if ts.rkap %}tersimpan{% if ts.rkap.uploaded_at %} ({{ ts.rkap.uploaded_at[8:10] }}/{{ ts.rkap.uploaded_at[5:7] }}/{{ ts.rkap.uploaded_at[:4] }}){% endif %}{% else %}Belum Ada{% endif %}</p>{% endif %}</div>
+<form method="GET" action="{{ url_for('refresh_budget') }}" class="summary-year">
+<input type="hidden" name="tab" value="trend"><label for="trenYearFilter">Tahun</label>
+<select id="trenYearFilter" name="year" class="form-select form-select-sm" onchange="this.form.submit()">
+{% for y in tren_years %}<option value="{{ y }}" {% if y==tren_year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select>
+<noscript><button class="btn btn-sm btn-outline-secondary">Tampilkan</button></noscript></form>
+</div>
+{% if ts is none %}<div class="alert alert-warning mt-2 mb-0">Status data tren belum dapat dimuat.</div>
+{% else %}
+<div class="snap-grid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:8px">
+{% for m in range(1,13) %}{% set x = ts.months.get(m) %}<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border:1px solid #e6e9ef;border-radius:9px;background:#fff;font-size:12px"><div><strong style="font-weight:700">{{ tren_months[m-1] }}</strong><div class="text-secondary" style="font-size:11px">{% if x and x.uploaded_at %}Diunggah {{ x.uploaded_at[8:10] }}/{{ x.uploaded_at[5:7] }}/{{ x.uploaded_at[:4] }}{% else %}—{% endif %}</div></div>{% if x %}<span class="rb-pill ready">Tersimpan</span>{% else %}<span class="rb-pill">Belum Ada</span>{% endif %}</div>{% endfor %}
+</div>
+<style>@media(max-width:650px){.snap-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(6,auto)!important}}</style>
+{% endif %}
+</div>
+{% if tp %}
+<div class="refresh-card">
+<div class="summary-head"><h2>Hasil Validasi &amp; Preview</h2><span class="rb-pill {{ 'block' if tp.blocking_count else ('ready' if tp.ready else '') }}">{{ 'Wajib diperbaiki' if tp.blocking_count else ('Siap disimpan' if tp.ready else 'Tidak ada data') }}</span></div>
+<p class="muted">{{ filename }} • Tahun {{ tp.year }} • Realisasi terisi s.d. {{ tp.upto_name }} (terdeteksi otomatis) • Format file: {{ tp.info.format or '—' }}</p>
+<div class="rb-preview-grid rb-main-metrics">
+{% for key,label,desc,icon in [('gl_rows','Baris GL','GL biaya yang disimpan','list-check'),('rkap_rows','Data RKAP','Nilai bulanan RKAP','calendar3'),('real_rows','Data Realisasi','Nilai bulanan realisasi','graph-up'),('unmapped','GL Tanpa CI','Belum ada di Master CI','exclamation-circle'),('excluded','Baris Dikecualikan','Pendapatan & pos luar usaha','dash-circle'),('last_real_month','Realisasi Terisi s.d.','Bulan setelahnya dianggap belum ada','calendar-check')] %}
+<div class="rb-kpi"><i class="bi bi-{{ icon }}" aria-hidden="true"></i><strong>{% if key=='last_real_month' %}{{ tren_months[tp.counts[key]-1] if tp.counts[key] else '—' }}{% else %}{{ '{:,}'.format(tp.counts.get(key,0)).replace(',','.') }}{% endif %}</strong><span class="rb-kpi-label">{{ label }}</span><small>{{ desc }}</small></div>
+{% endfor %}
+</div>
+<div class="table-responsive"><table class="rb-finding-table"><thead><tr><th>Entity</th><th>Baris GL</th><th>RKAP Setahun</th><th>Realisasi s.d. {{ tp.upto_name }}</th><th>GL Tanpa CI</th></tr></thead><tbody>
+{% for e,d in tp.per_entity.items() %}<tr><td>{{ e }}</td><td>{{ d.gl }}</td><td>{{ rp(d.rkap) }}</td><td>{{ rp(d.real) }}</td><td>{{ d.unmapped }}</td></tr>{% endfor %}
+<tr><td><strong>Total</strong></td><td><strong>{{ tp.counts.gl_rows }}</strong></td><td><strong>{{ rp(tp.totals.rkap) }}</strong></td><td><strong>{{ rp(tp.totals.real) }}</strong></td><td><strong>{{ tp.counts.unmapped }}</strong></td></tr>
+</tbody></table></div>
+{% if tp.findings %}<div class="rb-note"><div><strong>Hasil pemeriksaan</strong><ul>{% for f in tp.findings[:50] %}<li>{% if f.severity=='block' %}<strong class="text-danger">Wajib diperbaiki:</strong> {% endif %}{{ f.message }}{% if f.get('entity') %} ({{ f.entity }}{% if f.get('line') %}, baris {{ f.line }}{% endif %}{% if f.get('gl') %}, GL {{ f.gl }}{% endif %}){% endif %}</li>{% endfor %}</ul></div></div>{% endif %}
+</div>
+<div class="refresh-card"><h2>Simpan Data Tren</h2><p class="muted">RKAP setahun dan realisasi Januari s.d. {{ tp.upto_name }} {{ tp.year }} disimpan ke tabel tren. Versi lama tahun ini diarsipkan.</p>
+{% if tp.ready and tren_token %}<form method="POST" action="{{ url_for('refresh_budget_tren') }}"><input type="hidden" name="action" value="confirm"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="preview_token" value="{{ tren_token }}"><div class="form-check my-2"><input id="trenAck" class="form-check-input" type="checkbox" name="ack" value="yes" required><label for="trenAck" class="form-check-label">Saya memastikan file ini adalah Tren PnL {{ tp.year }} dengan realisasi sampai {{ tp.upto_name }}</label></div><div class="rb-confirm-actions"><button type="submit" class="btn btn-danger"><i class="bi bi-database-check"></i> Simpan Data Tren</button></div><p class="muted">Preview berlaku 15 menit.</p></form>{% else %}<div class="rb-confirm-actions"><button type="button" class="btn btn-secondary" disabled>Simpan Data Tren</button></div>{% endif %}
+</div>
+{% endif %}
+{% elif tab != 'daily' %}
 <div class="tren-placeholder mt-3"><i class="bi bi-hourglass-split"></i><h2>Coming Soon</h2><p>Fitur {{ 'Refresh Budget Snapshot Bulanan' if tab=='snapshot' else 'Refresh Data Tren' }} sedang dipersiapkan</p></div>
 {% else %}
 <div class="refresh-card">
@@ -245,7 +362,7 @@ body.tren-page{background:#f3f4f6;color:#252525}.tren-page .topbar.ma-topbar{hei
 </div>
 <p class="muted">{{ summary.records }} Posisi • {{ summary.entities }} Entity • Tahun {{ year }}</p>
 {% else %}<p class="muted">Posisi anggaran belum tersedia</p>{% endif %}
-{% if last %}<small class="d-block mt-3 text-secondary">Refresh terakhir pada sesi login ini: {{ last.at }} (tahun {{ last.year }}){% if last.updated is defined %} • {{ last.updated }} posisi diperbarui • {{ last.inserted|default(0) }} posisi ditambahkan • {{ last.targets|default(0) }} master baru • {{ last.mappings|default(0) }} mapping baru{% endif %}</small>{% endif %}
+{% if last %}<small class="d-block mt-3 text-secondary">Refresh terakhir pada sesi login ini: {{ last.at }} (tahun {{ last.year }}){% if last.updated is defined %} • {{ last.updated }} posisi diperbarui • {{ last.inserted|default(0) }} posisi ditambahkan • {{ last.targets|default(0) }} master baru • {{ last.mappings|default(0) }} mapping baru • {{ last.remapped|default(0) }} mapping diubah • {{ last.removed|default(0) }} mapping dihapus • {{ last.ci_names|default(0) }} nama CI diisi{% endif %}</small>{% endif %}
 </div>
 {% set rb_step = 3 if (preview and preview.ready and preview_token) else (2 if preview else 1) %}
 <ol class="rb-stepper" aria-label="Tahapan refresh">
@@ -273,13 +390,17 @@ body.tren-page{background:#f3f4f6;color:#252525}.tren-page .topbar.ma-topbar{hei
 <div class="summary-head"><h2>Hasil Validasi &amp; Preview</h2><span class="rb-pill {{ 'block' if preview.blocking_count else ('ready' if preview.ready else '') }}">{{ 'Wajib diperbaiki' if preview.blocking_count else ('Siap dipublikasikan' if preview.ready else 'Tidak ada perubahan') }}</span></div>
 <p class="muted">{{ filename }} • Tahun {{ year }} • Tanggal Posisi {{ cutoff[:10] }}</p>
 <div class="rb-preview-grid rb-main-metrics">
-{% for key,label,desc,icon in [('master_targets','Master Baru','Jumlah Target Master Baru','database-add'),('master_mappings','Mapping Baru','Jumlah Mapping Baru','link-45deg'),('budget_updates','Posisi Diperbarui','Posisi Existing Yang Berubah','arrow-repeat'),('budget_inserts','Posisi Ditambahkan','Posisi Anggaran Baru','plus-square'),('budget_existing','Posisi Saat Ini','Total Posisi Di Database','database'),('budget_after','Proyeksi Posisi Akhir','Total Posisi Setelah Publish','bar-chart')] %}
+{% for key,label,desc,icon in [('master_targets','Master Baru','Jumlah Target Master Baru','database-add'),('master_mappings','Mapping Baru','Jumlah Mapping Baru','link-45deg'),('master_updates','Mapping Diubah','Target Mapping Yang Berubah','shuffle'),('master_deletes','Mapping Dihapus','Tidak Ada Lagi Di File SAP','trash'),('master_names','Nama CI Diisi','Nama CI Yang Sebelumnya Kosong','tag'),('budget_updates','Posisi Diperbarui','Posisi Existing Yang Berubah','arrow-repeat'),('budget_inserts','Posisi Ditambahkan','Posisi Anggaran Baru','plus-square'),('budget_existing','Posisi Saat Ini','Total Posisi Di Database','database'),('budget_after','Proyeksi Posisi Akhir','Total Posisi Setelah Publish','bar-chart')] %}
 <div class="rb-kpi"><i class="bi bi-{{ icon }}" aria-hidden="true"></i><strong>{{ '{:,}'.format(s[key]).replace(',','.') }}</strong><span class="rb-kpi-label">{{ label }}</span><small>{{ desc }}</small></div>
 {% endfor %}
 </div>
 <details class="rb-check-panel"><summary><span class="rb-check-title"><i class="bi bi-diagram-3" aria-hidden="true"></i> Sinkronisasi Master Data</span><i class="bi bi-chevron-down rb-panel-arrow" aria-hidden="true"></i></summary><div class="rb-panel-body">
-{% if preview.master.summary %}<div class="table-responsive"><table class="rb-finding-table"><thead><tr><th>Sheet</th><th>Master baru</th><th>Mapping baru</th><th>Tidak berubah</th><th>Perubahan target</th></tr></thead><tbody>{% for sheet,m in preview.master.summary.items() %}<tr><td>{{ sheet }}</td><td>{{ m.new_targets }}</td><td>{{ m.new_mappings }}</td><td>{{ m.unchanged }}</td><td>{{ m.changed_targets }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="muted">Tidak ada sheet master untuk disinkronisasi</p>{% endif %}
+{% if preview.master.summary %}<div class="table-responsive"><table class="rb-finding-table"><thead><tr><th>Sheet</th><th>Master baru</th><th>Mapping baru</th><th>Tidak berubah</th><th>Target diubah</th><th>Dihapus</th></tr></thead><tbody>{% for sheet,m in preview.master.summary.items() %}<tr><td>{{ sheet }}</td><td>{{ m.new_targets }}</td><td>{{ m.new_mappings }}</td><td>{{ m.unchanged }}</td><td>{{ m.changed_targets }}</td><td>{{ m.deleted }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="muted">Tidak ada sheet master untuk disinkronisasi</p>{% endif %}
 {% if preview.master.inserts %}<details class="rb-finding"><summary><span class="rb-finding-name">Rencana Mapping Baru</span><span class="rb-pill">{{ preview.master.inserts|length }}</span><i class="bi bi-chevron-down rb-arrow"></i></summary><div class="rb-finding-body refresh-scroll"><table class="rb-finding-table"><thead><tr><th>Sheet</th><th>Baris</th><th>From</th><th>To</th><th>Target</th></tr></thead><tbody>{% for m in preview.master.inserts[:200] %}<tr><td>{{ m.sheet }}</td><td>{{ m.line }}</td><td>{{ m.source_from }}</td><td>{{ m.source_to }}</td><td>{{ m.target }}</td></tr>{% endfor %}</tbody></table>{% if preview.master.inserts|length>200 %}<p class="muted">Menampilkan 200 baris pertama</p>{% endif %}</div></details>{% endif %}
+{% if preview.master.remaps %}<details class="rb-finding"><summary><span class="rb-finding-name">Rencana Perubahan Target</span><span class="rb-pill">{{ preview.master.remaps|length }}</span><i class="bi bi-chevron-down rb-arrow"></i></summary><div class="rb-finding-body refresh-scroll"><table class="rb-finding-table"><thead><tr><th>Sheet</th><th>Baris</th><th>From</th><th>To</th><th>Target lama</th><th>Target baru</th></tr></thead><tbody>{% for m in preview.master.remaps[:200] %}<tr><td>{{ m.sheet }}</td><td>{{ m.line }}</td><td>{{ m.source_from }}</td><td>{{ m.source_to }}</td><td>{{ m.old_target }}</td><td>{{ m.new_target }}</td></tr>{% endfor %}</tbody></table>{% if preview.master.remaps|length>200 %}<p class="muted">Menampilkan 200 baris pertama</p>{% endif %}</div></details>{% endif %}
+{% if preview.master.deletes %}<details class="rb-finding"><summary><span class="rb-finding-name">Rencana Mapping Dihapus</span><span class="rb-pill">{{ preview.master.deletes|length }}</span><i class="bi bi-chevron-down rb-arrow"></i></summary><div class="rb-finding-body refresh-scroll"><table class="rb-finding-table"><thead><tr><th>Sheet</th><th>From</th><th>To</th><th>Target lama</th></tr></thead><tbody>{% for m in preview.master.deletes[:200] %}<tr><td>{{ m.sheet }}</td><td>{{ m.source_from or '-' }}</td><td>{{ m.source_to or '-' }}</td><td>{{ m.old_target or '-' }}</td></tr>{% endfor %}</tbody></table>{% if preview.master.deletes|length>200 %}<p class="muted">Menampilkan 200 baris pertama</p>{% endif %}</div></details>{% endif %}
+{% if preview.master.new_ci %}<details class="rb-finding"><summary><span class="rb-finding-name">Commitment Item Baru</span><span class="rb-pill">{{ preview.master.new_ci|length }}</span><i class="bi bi-chevron-down rb-arrow"></i></summary><div class="rb-finding-body refresh-scroll"><table class="rb-finding-table"><thead><tr><th>Kode CI</th><th>Nama</th><th>Sumber</th></tr></thead><tbody>{% for m in preview.master.new_ci[:200] %}<tr><td>{{ m.code }}</td><td>{{ m.name or '(tanpa nama)' }}</td><td>{{ m.source }}</td></tr>{% endfor %}</tbody></table>{% if preview.master.new_ci|length>200 %}<p class="muted">Menampilkan 200 baris pertama</p>{% endif %}</div></details>{% endif %}
+{% if preview.master.name_fills %}<details class="rb-finding"><summary><span class="rb-finding-name">Nama CI Diisi</span><span class="rb-pill">{{ preview.master.name_fills|length }}</span><i class="bi bi-chevron-down rb-arrow"></i></summary><div class="rb-finding-body refresh-scroll"><table class="rb-finding-table"><thead><tr><th>Kode CI</th><th>Nama</th></tr></thead><tbody>{% for m in preview.master.name_fills[:200] %}<tr><td>{{ m.code }}</td><td>{{ m.name }}</td></tr>{% endfor %}</tbody></table>{% if preview.master.name_fills|length>200 %}<p class="muted">Menampilkan 200 baris pertama</p>{% endif %}</div></details>{% endif %}
 </div></details>
 <details class="rb-check-panel"><summary><span class="rb-check-title"><i class="bi bi-wallet2" aria-hidden="true"></i> Proyeksi Anggaran</span><i class="bi bi-chevron-down rb-panel-arrow" aria-hidden="true"></i></summary><div class="rb-panel-body">
 {% if b %}
